@@ -46,6 +46,9 @@ try {
         $files=Get-FileHash -Algorithm SHA256 -LiteralPath "artifacts/$artifact.zip","artifacts/$artifact-source.zip"
         $files | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } |
             Set-Content -Encoding ascii -LiteralPath "artifacts/$artifact-SHA256.txt"
+        # This tracked copy is the input to the Nexus publish workflow.
+        New-Item -ItemType Directory -Force release | Out-Null
+        Copy-Item -LiteralPath "artifacts/$artifact.zip" -Destination release/CelesteSilk.zip -Force
         $files
     }
 } finally { Pop-Location }

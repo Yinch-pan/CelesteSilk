@@ -1,0 +1,60 @@
+name: Publish to Nexus Mods
+
+on:
+  push:
+    branches: [main]
+    paths: ['release/CelesteSilk.zip']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: celestesilk-nexus-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Yinch-pan/CelesteSilk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify installation archive and read changelog
+        id: package
+        shell: pwsh
+        run: ./.github/scripts/prepare-nexus.ps1
+
+      - name: Check published version
+        id: remote
+        shell: pwsh
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          if (!$env:NEXUS_API_KEY) { throw 'Set the NEXUSMODS_API_KEY repository secret.' }
+          $uri = 'https://api.nexusmods.com/v1/games/hollowknightsilksong/mods/1595.json'
+          $mod = Invoke-RestMethod -Uri $uri -Headers @{ apikey = $env:NEXUS_API_KEY }
+          $published = [version]::Parse($mod.version)
+          $candidate = [version]::Parse($env:VERSION)
+          if ($candidate -lt $published) { throw "Nexus already has newer version $published." }
+          if ($candidate -eq $published) { Write-Host "Version $published is already live." }
+          "upload=$($candidate -gt $published)" >> $env:GITHUB_OUTPUT
+
+      - name: Update the existing main file
+        if: steps.remote.outputs.upload == 'True'
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: '8632569'
+          mod_id: '34943853921851'
+          filename: ${{ steps.package.outputs.filename }}
+          version: ${{ steps.package.outputs.version }}
+          display_name: CelesteSilk ${{ steps.package.outputs.version }}
+          category: main
+          primary_mod_manager_download: 'true'
+          update_mod_version: 'true'
+          changelog: ${{ steps.package.outputs.notes }}
