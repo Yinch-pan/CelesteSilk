@@ -1,0 +1,10 @@
+# Local inspection of installed game files; never distribute these materials.
+.local-analysis/
+.local-game/
+**/bin/
+**/obj/
+artifacts/
+.vs/
+
+# Optional player-supplied audio
+src/CelesteSilk/Audio/

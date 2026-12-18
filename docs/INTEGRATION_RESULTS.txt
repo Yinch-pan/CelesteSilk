@@ -1,0 +1,67 @@
+[Info   :Celeste Silk] SELFTEST waiting for controllable hero.
+[Info   :Celeste Silk] SELFTEST scene=Tut_01 origin=(47.94, 4.57) scale=0.1889205 collider=BoxCollider2D
+[Info   :Celeste Silk] SELFTEST feet offset=0,-1.550781
+[Info   :Celeste Silk] SELFTEST PASS full movement owns native rigidbody and detects floor
+[Info   :Celeste Silk] SELFTEST PASS native physics cannot double-integrate movement
+[Info   :Celeste Silk] SELFTEST PASS handoff clears stale moving-platform displacement
+[Info   :Celeste Silk] SELFTEST PASS moving platform carries grounded player once
+[Info   :Celeste Silk] SELFTEST PASS run reaches Celeste 90 px/s
+[Info   :Celeste Silk] SELFTEST PASS jump survives native FixedUpdate
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction -1,-1 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction -1,0 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction -1,1 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction 0,-1 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction 0,1 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction 1,-1 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction 1,0 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS eight-way dash direction 1,1 has normalized 240 speed
+[Info   :Celeste Silk] SELFTEST PASS fast fall reaches 240 through Unity runtime
+[Info   :Celeste Silk] SELFTEST PASS crouch jump keeps short collider and full jump speed
+[Info   :Celeste Silk] SELFTEST PASS crouch physical height is six pixels
+[Info   :Celeste Silk] SELFTEST PASS crouch damage height is four pixels
+[Info   :Celeste Silk] SELFTEST PASS low ceiling prevents standing
+[Info   :Celeste Silk] SELFTEST PASS disable restores native body type
+[Info   :Celeste Silk] SELFTEST PASS disable under ceiling defers unsafe expansion
+[Info   :Celeste Silk] SELFTEST PASS dedicated demo enters crouched dash
+[Info   :Celeste Silk] SELFTEST PASS demohyper dispatches through native jump FX
+[Info   :Celeste Silk] SELFTEST PASS extended super retains momentum
+[Info   :Celeste Silk] SELFTEST PASS extended dash charge survives native state synchronization
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=False reverse=False extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=False reverse=False extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=False reverse=False extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=False reverse=False extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=False reverse=True extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=False reverse=True extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=False reverse=True extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=False reverse=True extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=True reverse=False extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=True reverse=False extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=True reverse=False extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=True reverse=False extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=True reverse=True extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=True reverse=True extended=False
+[Info   :Celeste Silk] SELFTEST PASS hyper chain demo=True reverse=True extended=True
+[Info   :Celeste Silk] SELFTEST PASS hyper refill window demo=True reverse=True extended=True
+[Info   :Celeste Silk] SELFTEST PASS wavedash lands and jumps with refilled dash
+[Info   :Celeste Silk] SELFTEST PASS ultra carries speed and multiplies on landing
+[Info   :Celeste Silk] SELFTEST PASS pause preserves dash state and position
+[Info   :Celeste Silk] SELFTEST PASS resume continues airborne dash
+[Info   :Celeste Silk] SELFTEST PASS continuous slope climbs without blocking ordinary run
+[Info   :Celeste Silk] SELFTEST PASS grab and climb consume stamina
+[Info   :Celeste Silk] SELFTEST PASS climbing physically rises along Unity wall
+[Info   :Celeste Silk] SELFTEST climb y=-206.938 floor=-219.938 speed=45 grounded=False
+[Info   :Celeste Silk] SELFTEST climb input=1 query=-40.75568,-38.9059..-39.24432,-36.82777 contactOffset=0.01
+[Info   :Celeste Silk] SELFTEST PASS neutral wall jump needs no directional input
+[Info   :Celeste Silk] SELFTEST PASS wallbounce uses original launch speeds
+[Info   :Celeste Silk] SELFTEST PASS native handoff restores gravity
+[Info   :Celeste Silk] SELFTEST PASS native dash state cleared on handoff
+[Info   :Celeste Silk] SELFTEST PASS native attack eligibility remains available
+[Info   :Celeste Silk] SELFTEST PASS native attack starts while movement is owned
+[Info   :Celeste Silk] SELFTEST PASS native control loss releases the movement body
+[Info   :Celeste Silk] SELFTEST PASS native regain control reacquires movement
+[Info   :Celeste Silk] SELFTEST PASS ability gate uses native progress without writing unlocks
+[Info   :Celeste Silk] SELFTEST freeze timeScale=0 state=Dash owned=True charges=0
+[Info   :Celeste Silk] SELFTEST PASS dash freeze owns a TimeManager time control
+[Info   :Celeste Silk] SELFTEST PASS dash freeze releases automatically
+[Info   :Celeste Silk] SELFTEST PASS disable during dash freeze releases time control
+[Info   :Celeste Silk] SELFTEST COMPLETE passed=60 failed=0; restored original position and settings.

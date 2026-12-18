@@ -1,0 +1,29 @@
+Celeste Silk 0.6.3  |  蔚蓝 / Madeline
+Windows Mono · Hollow Knight Silksong 1.1.33404 (Steam build 27374781)
+
+中文
+先备份存档，再安装 BepInExPack Silksong（BepInEx 5）。退出游戏后，将压缩包内的 BepInEx 文件夹合并至游戏根目录。更新时只保留一份 CelesteSilk.dll，并保留自己的配置和 WAV。
+
+在长椅打开工具页，选择「蔚蓝」。红色工具在星辰上方，丝技在山体中央，两侧上方为蓝槽，下方为黄槽。旧七槽若三个黄槽都已装备，中间护符会卸下并保留在背包中。两侧有空位时优先补入空位。
+
+解锁冲刺后，方向加冲刺可以攻击，按住攻击键抓墙。解锁二段跳后获得第二次冲刺。斗篷冰蓝、红、玫粉分别表示剩余 0、1、2 次冲刺。H 穿脱已解锁的披风，B 蹲冲，F8 开关模组。保留原版挥针可将 DashOnly 设为 false。
+
+可选音频（不随包提供）
+将自己的 16 位 PCM WAV 放到 CelesteSilk.dll 旁。每个文件最大 8 MiB，单声道或双声道，8–96 kHz。
+普通演奏  Needolin.wav
+按上演奏  Needolin-BeastlingCall.wav
+按下演奏  Needolin-ElegyOfTheDeep.wav
+
+需先解锁对应能力。各路独立生效，文件缺失或格式不支持时沿用游戏原声。检查 BepInEx/config/yinch.celestesilk.cfg 中的 NeedolinVoice = true，VoiceVolume 默认 0.75。安装可选的 ConfigurationManager 后可按 F1 调节。
+卸载前请换回原版纹章并在长椅保存，退出游戏后移除插件 DLL。
+
+English
+Back up your saves. Install BepInExPack Silksong (BepInEx 5). With the game closed, merge the archive's BepInEx folder into your game directory. Keep one copy of CelesteSilk.dll and preserve personal config and audio files.
+
+Select Madeline on the Tools page at a bench. The red tool sits above the star and the silk skill inside the mountain. Blue slots sit above yellow slots on each side. When upgrading a full seven-slot crest the middle yellow item returns to your inventory. It moves into a free yellow slot if one is available.
+
+After unlocking dash, aim and dash to strike. Hold Attack to climb. Double jump unlocks a second dash. Blue, red and pink mean zero, one and two charges. H detaches or recalls the unlocked cloak, B crouch-dashes and F8 toggles the mod. Set DashOnly to false for normal needle attacks.
+
+Optional local audio is not included. Place your own 16-bit PCM WAV files beside CelesteSilk.dll (mono or stereo, 8–96 kHz, 8 MiB maximum each). The three filenames above correspond to regular, up and down. Native unlocks apply. Missing or invalid files keep their original audio. Check NeedolinVoice = true under Audio in BepInEx/config/yinch.celestesilk.cfg. VoiceVolume defaults to 0.75. Optional ConfigurationManager provides an F1 menu.
+
+To uninstall, equip a native crest, save at a bench, close the game and remove CelesteSilk.dll.

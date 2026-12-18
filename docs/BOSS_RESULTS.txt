@@ -1,0 +1,145 @@
+Celeste Silk 0.5.6 / Windows Mono 1.0.30000
+战斗与 Boss 回归。dancers56b 为控制条件下的双舞者测试，live56 在原版战斗第一轮命中。shared 为临时共享血量目标，projectile 为弹幕与拼刀测试。
+
+[dancers56b]
+SELFTEST PASS boss scene loaded in isolated fixture count=2
+SELFTEST PASS boss slash clash action=parry hp=190 dash=1 active=True
+SELFTEST PASS boss clash protection expired before body strike
+SELFTEST PASS dancer Dancer A hp=190 to=146 state=Rest action=rebound dash=1 vx=-170.6823 silk=1
+SELFTEST PASS boss counterpart Dancer A other=190 to=190 state=Rest ownProtection=True otherProtection=False
+SELFTEST PASS boss ordinary nonlethal hit
+SELFTEST PASS dancer Dancer B hp=1 to=99999 state=Stun Stagger action=rebound dash=1 vx=170.6823 silk=1
+SELFTEST PASS boss counterpart Dancer B other=146 to=99999 state=Rest ownProtection=True otherProtection=False
+SELFTEST PASS phase reset counts as one hit without piercing
+SELFTEST COMPLETE passed=9 failed=0
+
+[live56]
+SELFTEST PASS boss scene loaded in isolated fixture count=2
+SELFTEST PASS dancer active first sequence Sequence 1C 1 Aiming
+SELFTEST PASS dancer live strike Dancer A hp=190 to=146 state=Aiming action=rebound dash=1
+SELFTEST COMPLETE passed=3 failed=0
+
+[battle56]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS combat normal hp=79 base=21 action=rebound dash=1 v=-135,80
+SELFTEST PASS native hit generates silk 0 -> 1
+SELFTEST PASS combat fast hp=68 base=21 action=rebound dash=1 v=-151.3854,90.08333
+SELFTEST PASS combat kill hp=-31 base=21 action=rebound dash=2 v=-151.3854,90.08333
+SELFTEST PASS combat guard hp=100 base=21 action=guard dash=1 v=-151.3854,90.08333
+SELFTEST PASS combat invulnerable hp=100 base=21 action= dash=0 v=290.3333,-120.0002
+SELFTEST PASS combat phase hp=-54 base=21 action=rebound dash=1 v=-186.9323,111.9583
+SELFTEST PASS combat chain hp=-54 base=21 action=rebound dash=2 v=-185.1719,110.875
+SELFTEST PASS combat slow hp=100 base=21 action= dash=0 v=204.3333,-120.0002
+SELFTEST PASS combat down hp=79 base=21 action=rebound dash=2 v=0,225
+SELFTEST PASS first hit deals damage and restores a charge
+SELFTEST PASS same-direction redash still launches on third tick
+SELFTEST PASS early redash bounces without damage, silk or refund dt=0.116721301020409 action=too-early hp=79 silk=1 dash=0
+SELFTEST PASS switching to speed damage cannot bypass cooldown or refresh protection dt=0.192823696145123
+SELFTEST PASS different target takes damage during first target cooldown dt=0.273170996315191
+SELFTEST PASS retry damages after original deadline dt=0.432845797902495
+SELFTEST PASS pierce preserves motion and time scale vx=395.6667 scale=1
+SELFTEST PASS rebound starts hit stop scale=0
+SELFTEST PASS buffered redash on third movement tick
+SELFTEST PASS combat freeze releases time control
+SELFTEST PASS shared overlap loss=44 expectedBaseHit=44 action=rebound dash=1 silk=1
+SELFTEST PASS shared contact protection excludes separate health
+SELFTEST PASS shared contact protection excludes weapon
+SELFTEST PASS shared cooldown survives switching colliders
+SELFTEST PASS shared redirect loss=44 expectedBaseHit=44 action=rebound dash=1 silk=1
+SELFTEST PASS shared guard loss=0 expectedBaseHit=44 action=guard dash=1 silk=0
+SELFTEST PASS shared immune loss=0 expectedBaseHit=44 action= dash=0 silk=0
+SELFTEST PASS shared exposed loss=44 expectedBaseHit=44 action=rebound dash=1 silk=1
+SELFTEST PASS shared nail immune loss=0 expectedBaseHit=44 action= dash=0 silk=0
+SELFTEST PASS shared dead loss=0 expectedBaseHit=44 action= dash=0 silk=0
+SELFTEST PASS shared phase loss=44 expectedBaseHit=44 action=rebound dash=1 silk=1
+SELFTEST PASS shared lethal loss=44 expectedBaseHit=44 action=pierce dash=2 silk=1
+SELFTEST PASS projectile return action=parry dash=1 projectile vx=12 reactions=0
+SELFTEST PASS projectile locked action= dash=0 projectile vx=0 reactions=0
+SELFTEST PASS projectile unreactive action= dash=0 projectile vx=0 reactions=0
+SELFTEST PASS projectile clash action=parry dash=1 projectile vx=0 reactions=0
+SELFTEST PASS projectile compound action=parry dash=1 projectile vx=0 reactions=1
+SELFTEST PASS projectile owner action= dash=0 projectile vx=0 reactions=0
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=51 failed=0; restored original position and settings.
+
+[guard56]
+SELFTEST scene=Cog_08 actual=Cog_08 hero=(31.50, 76.82)
+SELFTEST shield Shield Collider scene=Cog_08 active=False
+SELFTEST scene=Cog_08 active=True enabled=True center=(33.82, 75.03, 0.00) body=(34.85, 75.71, 0.00) tink=True
+SELFTEST PASS native shield stops piercing speed action=guard vx=-165.7396 dash=1
+SELFTEST PASS shield protects both sides hp=55 hero=10
+SELFTEST PASS native Cogwork Defender available
+SELFTEST COMPLETE passed=3 failed=0
+
+[spikes56]
+SELFTEST loaded Bone_01 hero=(0.76, 7.57) scene=Bone_01
+SELFTEST candidate Spike Collider (1) scene=Bone_01 layer=17 active=True tink=True
+SELFTEST scene=Bone_01 surface=Spike Collider (1) layer=17 bounds=Center: (57.45, 49.97, -0.01), Extents: (5.37, 0.86, 0.00)
+SELFTEST candidate Spike Collider scene=Bone_01 layer=17 active=True tink=True
+SELFTEST scene=Bone_01 surface=Spike Collider layer=17 bounds=Center: (53.50, 31.85, -0.01), Extents: (3.46, 0.81, 0.00)
+SELFTEST PASS native spike chain 0 action=pogo dash=2 hp=10
+SELFTEST PASS native spike chain 1 action=pogo dash=2 hp=10
+SELFTEST PASS native spike chain 2 action=pogo dash=2 hp=10
+SELFTEST PASS native spike separation prevents delayed damage
+SELFTEST PASS native diagonal sign=-1 vx=-84.85281 vy=225 remaining=2 hp=10
+SELFTEST PASS native diagonal sign=1 vx=84.85281 vy=225 remaining=2 hp=10
+SELFTEST PASS found an exposed native spike collider
+SELFTEST COMPLETE passed=7 failed=0
+
+[env56]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS environment plain hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from plain dash=0
+SELFTEST PASS environment solid hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from solid dash=0
+SELFTEST PASS environment behind hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from behind dash=0
+SELFTEST PASS environment disabled hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from disabled dash=0
+SELFTEST PASS environment wrong direction hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from wrong direction dash=0
+SELFTEST PASS environment parent hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from parent dash=0
+SELFTEST PASS environment detector hits=0 enter=1 exit=1
+SELFTEST PASS no extra charge from detector dash=0
+SELFTEST PASS environment fast hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from fast dash=1
+SELFTEST PASS environment mixed hits=1 enter=0 exit=0
+SELFTEST PASS prop plus enemy deals one needle hit and refunds once hp=79
+SELFTEST PASS environment grass hits=1 enter=0 exit=0
+SELFTEST PASS tagged needle reaches native GrassWind only
+SELFTEST PASS no extra charge from grass dash=0
+SELFTEST PASS native pod bounce events=1 action=dash dash=2 vy=17.4
+SELFTEST PASS shroom launch restores both charges
+SELFTEST PASS rejected bounce grants no charges
+SELFTEST PASS plain reset still guarantees only one charge
+SELFTEST PASS high bounce tops up second charge
+SELFTEST PASS balloon launch count=1 dash=2
+SELFTEST PASS balloon returns control with two charges
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=41 failed=0; restored original position and settings.
+

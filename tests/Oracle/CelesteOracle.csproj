@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable>
+    <ReferenceRoot Condition="'$(ReferenceRoot)'==''">$(CELESTE_REFERENCE_ROOT)</ReferenceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DesktopPet.Native"><HintPath>$(ReferenceRoot)\..\..\src\DesktopPet.Native\bin\Release\net8.0-windows\DesktopPet.Native.dll</HintPath></Reference>
+    <Reference Include="FNA"><HintPath>$(ReferenceRoot)\FNA.dll</HintPath></Reference>
+    <None Include="$(ReferenceRoot)\SDL2.dll;$(ReferenceRoot)\FNA3D.dll;$(ReferenceRoot)\FAudio.dll;$(ReferenceRoot)\fmod64.dll;$(ReferenceRoot)\fmodstudio.dll;$(ReferenceRoot)\libtheorafile.dll" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+    <Compile Include="../ReplayCases.cs" Link="ReplayCases.cs" />
+    <Compile Include="../../src/Movement/PixelPlayer.cs" Link="PixelPlayer.cs" />
+    <Compile Include="../../src/Movement/SummitJelly.cs" Link="SummitJelly.cs" />
+    <Compile Include="../JellyCases.cs" Link="JellyCases.cs" />
+    <Compile Include="../../src/Movement/KeyboardAxis.cs" Link="KeyboardAxis.cs" />
+  </ItemGroup>
+<Target Name="RequireReference" BeforeTargets="ResolveReferences"><Error Condition="!Exists('$(ReferenceRoot)/FNA.dll')" Text="Set ReferenceRoot to your local celeste-movement-lab/dist/CelesteLab; see docs/TESTING.md." /></Target></Project>

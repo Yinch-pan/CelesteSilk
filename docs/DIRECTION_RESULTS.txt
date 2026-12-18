@@ -1,0 +1,197 @@
+Celeste Silk 0.5.3.2 / Windows Mono 1.0.30000
+aim 为输入方向，(0, 0) 表示停用目标的横冲反例。v 为弹出速度，单位为运动像素/秒。events 统计花苞和气球的原版竖直弹跳事件，蘑菇另验起跳状态和速度。
+
+[springs532]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS spring pod aim=(1.00, 0.00) v=(-225.00, 0.00) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (1.00, 0.00)
+SELFTEST PASS spring pod aim=(-1.00, 0.00) v=(225.00, 0.00) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (-1.00, 0.00)
+SELFTEST PASS spring pod aim=(0.00, 1.00) v=(0.00, -225.00) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (0.00, 1.00)
+SELFTEST PASS spring pod aim=(1.00, 1.00) v=(-159.10, -159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (1.00, 1.00)
+SELFTEST PASS spring pod aim=(-1.00, 1.00) v=(159.10, -159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (-1.00, 1.00)
+SELFTEST PASS spring pod aim=(1.00, -1.00) v=(-159.10, 159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (1.00, -1.00)
+SELFTEST PASS spring pod aim=(-1.00, -1.00) v=(159.10, 159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch pod (-1.00, -1.00)
+SELFTEST PASS spring pod aim=(0.00, -1.00) v=(0.00, 193.33) dash=2 events=1
+SELFTEST PASS native bounce released once pod
+SELFTEST PASS spring pod aim=(0.00, 0.00) v=(160.00, 0.00) dash=0 events=0
+SELFTEST PASS spring balloon aim=(1.00, 0.00) v=(-225.00, 0.00) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (1.00, 0.00)
+SELFTEST PASS spring balloon aim=(-1.00, 0.00) v=(225.00, 0.00) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (-1.00, 0.00)
+SELFTEST PASS spring balloon aim=(0.00, 1.00) v=(0.00, -225.00) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (0.00, 1.00)
+SELFTEST PASS spring balloon aim=(1.00, 1.00) v=(-159.10, -159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (1.00, 1.00)
+SELFTEST PASS spring balloon aim=(-1.00, 1.00) v=(159.10, -159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (-1.00, 1.00)
+SELFTEST PASS spring balloon aim=(1.00, -1.00) v=(-159.10, 159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (1.00, -1.00)
+SELFTEST PASS spring balloon aim=(-1.00, -1.00) v=(159.10, 159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch balloon (-1.00, -1.00)
+SELFTEST PASS spring balloon aim=(0.00, -1.00) v=(0.00, 188.89) dash=2 events=1
+SELFTEST PASS native bounce released once balloon
+SELFTEST PASS spring balloon aim=(0.00, 0.00) v=(160.00, 0.00) dash=0 events=0
+SELFTEST PASS spring shroom aim=(1.00, 0.00) v=(-225.00, 0.00) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (1.00, 0.00)
+SELFTEST PASS spring shroom aim=(-1.00, 0.00) v=(225.00, 0.00) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (-1.00, 0.00)
+SELFTEST PASS spring shroom aim=(0.00, 1.00) v=(0.00, -225.00) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (0.00, 1.00)
+SELFTEST PASS spring shroom aim=(1.00, 1.00) v=(-159.10, -159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (1.00, 1.00)
+SELFTEST PASS spring shroom aim=(-1.00, 1.00) v=(159.10, -159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (-1.00, 1.00)
+SELFTEST PASS spring shroom aim=(1.00, -1.00) v=(-159.10, 159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (1.00, -1.00)
+SELFTEST PASS spring shroom aim=(-1.00, -1.00) v=(159.10, 159.10) dash=2 events=0
+SELFTEST PASS no delayed second launch shroom (-1.00, -1.00)
+SELFTEST PASS spring shroom aim=(0.00, -1.00) v=(0.00, 277.78) dash=2 events=0
+SELFTEST PASS native bounce released once shroom
+SELFTEST PASS spring shroom aim=(0.00, 0.00) v=(160.00, 0.00) dash=0 events=0
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=64 failed=0; restored original position and settings.
+
+[env532]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS environment plain hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from plain dash=0
+SELFTEST PASS environment solid hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from solid dash=0
+SELFTEST PASS environment behind hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from behind dash=0
+SELFTEST PASS environment disabled hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from disabled dash=0
+SELFTEST PASS environment wrong direction hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from wrong direction dash=0
+SELFTEST PASS environment parent hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from parent dash=0
+SELFTEST PASS environment detector hits=0 enter=1 exit=1
+SELFTEST PASS no extra charge from detector dash=0
+SELFTEST PASS environment fast hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from fast dash=1
+SELFTEST PASS environment mixed hits=1 enter=0 exit=0
+SELFTEST PASS prop plus enemy deals one needle hit and refunds once hp=79
+SELFTEST PASS environment grass hits=1 enter=0 exit=0
+SELFTEST PASS tagged needle reaches native GrassWind only
+SELFTEST PASS no extra charge from grass dash=0
+SELFTEST PASS native pod bounce events=1 action=dash dash=2 vy=17.4
+SELFTEST PASS shroom launch restores both charges
+SELFTEST PASS rejected bounce grants no charges
+SELFTEST PASS plain reset still guarantees only one charge
+SELFTEST PASS high bounce tops up second charge
+SELFTEST PASS balloon launch count=1 dash=2
+SELFTEST PASS balloon returns control with two charges
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=41 failed=0; restored original position and settings.
+
+[combat532]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS combat normal hp=79 base=21 action=rebound dash=1 v=-135,80
+SELFTEST PASS native hit generates silk 0 -> 1
+SELFTEST PASS combat fast hp=68 base=21 action=rebound dash=1 v=-151.3854,90.08333
+SELFTEST PASS combat kill hp=-31 base=21 action=rebound dash=2 v=-151.3854,90.08333
+SELFTEST PASS combat guard hp=100 base=21 action=guard dash=1 v=-151.3854,90.08333
+SELFTEST PASS combat invulnerable hp=100 base=21 action= dash=0 v=290.3333,-120.0002
+SELFTEST PASS combat phase hp=-54 base=21 action=rebound dash=1 v=-186.9323,111.9583
+SELFTEST PASS combat chain hp=-54 base=21 action=rebound dash=2 v=-185.1719,110.875
+SELFTEST PASS combat slow hp=100 base=21 action= dash=0 v=204.3333,-120.0002
+SELFTEST PASS combat down hp=79 base=21 action=rebound dash=2 v=0,225
+SELFTEST PASS first hit deals damage and restores a charge
+SELFTEST PASS same-direction redash still launches on third tick
+SELFTEST PASS early redash bounces without damage, silk or refund dt=0.116694706632654 action=too-early hp=79 silk=1 dash=0
+SELFTEST PASS switching to speed damage cannot bypass cooldown or refresh protection dt=0.192778706065759
+SELFTEST PASS different target takes damage during first target cooldown dt=0.273179606009073
+SELFTEST PASS retry damages after original deadline dt=0.432741702097506
+SELFTEST PASS pierce preserves motion and time scale vx=395.6667 scale=1
+SELFTEST PASS rebound starts hit stop scale=0
+SELFTEST PASS buffered redash on third movement tick
+SELFTEST PASS combat freeze releases time control
+SELFTEST PASS projectile return action=parry dash=1 projectile vx=12
+SELFTEST PASS projectile locked action= dash=0 projectile vx=0
+SELFTEST PASS projectile unreactive action= dash=0 projectile vx=0
+SELFTEST PASS projectile clash action=parry dash=1 projectile vx=0
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=37 failed=0; restored original position and settings.
+
+[spikes532]
+SELFTEST loaded Bone_01 hero=(0.76, 7.57) scene=Bone_01
+SELFTEST candidate Spike Collider (1) scene=Bone_01 layer=17 active=True tink=True
+SELFTEST scene=Bone_01 surface=Spike Collider (1) layer=17 bounds=Center: (57.45, 49.97, -0.01), Extents: (5.37, 0.86, 0.00)
+SELFTEST candidate Spike Collider scene=Bone_01 layer=17 active=True tink=True
+SELFTEST scene=Bone_01 surface=Spike Collider layer=17 bounds=Center: (53.50, 31.85, -0.01), Extents: (3.46, 0.81, 0.00)
+SELFTEST PASS native spike chain 0 action=pogo dash=2 hp=10
+SELFTEST PASS native spike chain 1 action=pogo dash=2 hp=10
+SELFTEST PASS native spike chain 2 action=pogo dash=2 hp=10
+SELFTEST PASS native spike separation prevents delayed damage
+SELFTEST PASS native diagonal sign=-1 vx=-84.85281 vy=225 remaining=2 hp=10
+SELFTEST PASS native diagonal sign=1 vx=84.85281 vy=225 remaining=2 hp=10
+SELFTEST PASS found an exposed native spike collider
+SELFTEST COMPLETE passed=7 failed=0
+
+[rings532]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS ring grip restores both charges tap
+SELFTEST PASS ring exit tap rise=2.939999 dash=2
+SELFTEST PASS ring grip restores both charges hold
+SELFTEST PASS ring exit hold rise=4.379999 dash=2
+SELFTEST PASS ring grip restores both charges drop
+SELFTEST PASS ring exit drop rise=0 dash=2
+SELFTEST PASS ring grip restores both charges disconnect
+SELFTEST PASS ring exit disconnect rise=0 dash=2
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=21 failed=0; restored original position and settings.
+

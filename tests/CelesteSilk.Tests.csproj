@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><None Update="Fixtures/Jelly/*.csv" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><Compile Include="../src/Movement/SummitJelly.cs" Link="SummitJelly.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../src/Movement/MotionClock.cs" Link="MotionClock.cs" /></ItemGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
+  <ItemGroup><Compile Include="../src/Movement/CrestInput.cs" Link="CrestInput.cs" /><Compile Include="../src/Movement/PixelPlayer.cs" Link="PixelPlayer.cs" /><Compile Include="../src/Movement/KeyboardAxis.cs" Link="KeyboardAxis.cs" /><None Update="Fixtures/*.csv" CopyToOutputDirectory="PreserveNewest" /><Compile Remove="IntegrationHarness.cs;Oracle/**/*.cs" /></ItemGroup>
+</Project>

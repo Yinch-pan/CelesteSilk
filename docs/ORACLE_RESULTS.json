@@ -1,0 +1,574 @@
+{
+  "referenceAssembly": "DesktopPet.Native.dll (local Celeste 1.4.0.0 reference lab)",
+  "referenceSha256": "57540A0C407836AE481DCB5AC172DA67D5BAC207C725ECFB1A4711934FD41304",
+  "cases": [
+    {
+      "scenario": "run",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "opposed-keys",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "tap-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "held-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "horizontal-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "diagonal-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "ground-down-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "air-down-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "ground-down-left-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "hyper",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "extended",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "reverse-hyper",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "demo-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "aim-during-freeze",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-climb",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 3.8146973E-06
+    },
+    {
+      "scenario": "wall-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wallbounce",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-climb-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-boost",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "super",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "extended-super",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "reverse-super",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "demohyper",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "reverse-demohyper",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "air-demo",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "crouch-release",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "crouch-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "fast-fall",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "ultra",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wavedash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-neutral",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-stamina",
+      "frames": 360,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 1.5258789E-05
+    },
+    {
+      "scenario": "wall-hop",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "coyote",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "ceiling-correction",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "duck-tunnel",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-cornerboost",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "ultra-bunny",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "reverse-wave",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "extended-demo",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "reverse-extended",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "chain-super",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "chain-hyper",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "buffered-super",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "buffered-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "turn-back",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-late-bounce",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-slide",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 3.8146973E-06
+    },
+    {
+      "scenario": "wall-climb-down",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-away",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-retention",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 3.8146973E-06
+    },
+    {
+      "scenario": "wall-grip-bounce",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "aim-release",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "down-up",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "up-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "duck-super",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "horizontal-cancel",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "diagonal-cancel",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-instant-bounce",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "chain-dash-buffer",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "demo-cancel",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-skid",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "reverse-instant",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "dash-end-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "up-cancel",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "angled-cancel",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-first-bounce",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "dash-buffer-1",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "dash-buffer-2",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "dash-buffer-0",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "wall-grace-bounce",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    }
+  ]
+}

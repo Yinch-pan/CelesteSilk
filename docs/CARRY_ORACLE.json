@@ -1,0 +1,149 @@
+{
+  "referenceSha256": "57540A0C407836AE481DCB5AC172DA67D5BAC207C725ECFB1A4711934FD41304",
+  "cases": [
+    {
+      "scenario": "jelly-ground",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-air",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-rise",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-release",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-drop",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-dash",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-regrab",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-carry",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-dashcatch",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-upcatch",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-run",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-jump",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-down",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-reverse",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-late",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-touchdown",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    },
+    {
+      "scenario": "jelly-shorthop",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 7.6293945E-06
+    },
+    {
+      "scenario": "jelly-tapdown",
+      "frames": 120,
+      "differingFrames": 0,
+      "firstDifference": -1,
+      "maxPositionError": 0,
+      "maxVelocityError": 0
+    }
+  ]
+}

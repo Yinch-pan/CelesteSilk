@@ -1,0 +1,366 @@
+Celeste Silk 0.5.3.1 / Windows Mono 1.0.30000
+飞针挂环高度由挂住时角色的位置算至最高点，单位为游戏世界单位。
+
+[rings531a]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS ring grip restores both charges tap
+SELFTEST PASS ring exit tap rise=2.940001 dash=2
+SELFTEST PASS ring grip restores both charges hold
+SELFTEST PASS ring exit hold rise=4.380001 dash=2
+SELFTEST PASS ring grip restores both charges drop
+SELFTEST PASS ring exit drop rise=0 dash=2
+SELFTEST PASS ring grip restores both charges disconnect
+SELFTEST PASS ring exit disconnect rise=0 dash=2
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=21 failed=0; restored original position and settings.
+
+[bounce531a]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS environment plain hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from plain dash=0
+SELFTEST PASS environment solid hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from solid dash=0
+SELFTEST PASS environment behind hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from behind dash=0
+SELFTEST PASS environment disabled hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from disabled dash=0
+SELFTEST PASS environment wrong direction hits=0 enter=0 exit=0
+SELFTEST PASS no extra charge from wrong direction dash=0
+SELFTEST PASS environment parent hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from parent dash=0
+SELFTEST PASS environment detector hits=0 enter=1 exit=1
+SELFTEST PASS no extra charge from detector dash=0
+SELFTEST PASS environment fast hits=1 enter=0 exit=0
+SELFTEST PASS no extra charge from fast dash=1
+SELFTEST PASS environment mixed hits=1 enter=0 exit=0
+SELFTEST PASS prop plus enemy deals one needle hit and refunds once hp=79
+SELFTEST PASS environment grass hits=1 enter=0 exit=0
+SELFTEST PASS tagged needle reaches native GrassWind only
+SELFTEST PASS no extra charge from grass dash=0
+SELFTEST PASS native pod bounce events=1 action=dash dash=2 vy=17.4
+SELFTEST PASS shroom launch restores both charges
+SELFTEST PASS rejected bounce grants no charges
+SELFTEST PASS plain reset still guarantees only one charge
+SELFTEST PASS high bounce tops up second charge
+SELFTEST PASS balloon launch count=1 dash=2
+SELFTEST PASS balloon returns control with two charges
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=41 failed=0; restored original position and settings.
+
+[combat531]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS combat normal hp=79 base=21 action=rebound dash=1 v=-135,80
+SELFTEST PASS native hit generates silk 0 -> 1
+SELFTEST PASS combat fast hp=68 base=21 action=rebound dash=1 v=-151.3854,90.08333
+SELFTEST PASS combat kill hp=-31 base=21 action=rebound dash=2 v=-151.3854,90.08333
+SELFTEST PASS combat guard hp=100 base=21 action=guard dash=1 v=-151.3854,90.08333
+SELFTEST PASS combat invulnerable hp=100 base=21 action= dash=0 v=290.3333,-120.0002
+SELFTEST PASS combat phase hp=-54 base=21 action=rebound dash=1 v=-186.9323,111.9583
+SELFTEST PASS combat chain hp=-54 base=21 action=rebound dash=2 v=-185.1719,110.875
+SELFTEST PASS combat slow hp=100 base=21 action= dash=0 v=204.3333,-120.0002
+SELFTEST PASS combat down hp=79 base=21 action=rebound dash=2 v=0,225
+SELFTEST PASS first hit deals damage and restores a charge
+SELFTEST PASS same-direction redash still launches on third tick
+SELFTEST PASS early redash bounces without damage, silk or refund dt=0.11634529478458 action=too-early hp=79 silk=1 dash=0
+SELFTEST PASS switching to speed damage cannot bypass cooldown or refresh protection dt=0.193526799886619
+SELFTEST PASS different target takes damage during first target cooldown dt=0.273249397675738
+SELFTEST PASS retry damages after original deadline dt=0.434736096938774
+SELFTEST PASS pierce preserves motion and time scale vx=395.6667 scale=1
+SELFTEST PASS rebound starts hit stop scale=0
+SELFTEST PASS buffered redash on third movement tick
+SELFTEST PASS combat freeze releases time control
+SELFTEST PASS projectile return action=parry dash=1 projectile vx=12
+SELFTEST PASS projectile locked action= dash=0 projectile vx=0
+SELFTEST PASS projectile unreactive action= dash=0 projectile vx=0
+SELFTEST PASS projectile clash action=parry dash=1 projectile vx=0
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=37 failed=0; restored original position and settings.
+
+[spikes531]
+SELFTEST loaded Bone_01 hero=(0.76, 7.57) scene=Bone_01
+SELFTEST candidate Spike Collider (1) scene=Bone_01 layer=17 active=True tink=True
+SELFTEST scene=Bone_01 surface=Spike Collider (1) layer=17 bounds=Center: (57.45, 49.97, -0.01), Extents: (5.37, 0.86, 0.00)
+SELFTEST candidate Spike Collider scene=Bone_01 layer=17 active=True tink=True
+SELFTEST scene=Bone_01 surface=Spike Collider layer=17 bounds=Center: (53.50, 31.85, -0.01), Extents: (3.46, 0.81, 0.00)
+SELFTEST PASS native spike chain 0 action=pogo dash=2 hp=10
+SELFTEST PASS native spike chain 1 action=pogo dash=2 hp=10
+SELFTEST PASS native spike chain 2 action=pogo dash=2 hp=10
+SELFTEST PASS native spike separation prevents delayed damage
+SELFTEST PASS native diagonal sign=-1 vx=-84.85281 vy=225 remaining=2 hp=10
+SELFTEST PASS native diagonal sign=1 vx=84.85281 vy=225 remaining=2 hp=10
+SELFTEST PASS found an exposed native spike collider
+SELFTEST COMPLETE passed=7 failed=0
+
+[late531b]
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS scene camera loose sprite=I_crimson_cloak changed pixels=3472
+SELFTEST PASS scene camera carry sprite=Inv_0015_dash-cloak changed pixels=7076
+SELFTEST PASS scene camera glide sprite=Inv_0015_dash-cloak changed pixels=6827
+SELFTEST PASS wearing restores scene outfit
+SELFTEST scene=Room_Forge origin=(58.50, 32.57) scale=0.09 collider=BoxCollider2D
+SELFTEST CALIB Darkness Camera unitY=0.06173393 aspect=1.994398 viewportHeight=16.19855 nativeRun=8.25 nativeDash=28 nativeJump=18.6 fixedStep=0.01999999 hero=(1.51, 2.08, 0.00) scale=0.09
+SELFTEST CALIB tk2dCamera unitY=0.06173393 aspect=1.994398 viewportHeight=16.19855 nativeRun=8.25 nativeDash=28 nativeJump=18.6 fixedStep=0.01999999 hero=(1.51, 2.08, 0.00) scale=0.09
+SELFTEST CALIB HudCamera unitY=0.05740118 aspect=1.994398 viewportHeight=17.42124 nativeRun=8.25 nativeDash=28 nativeJump=18.6 fixedStep=0.01999999 hero=(1.51, 2.08, 0.00) scale=0.09
+SELFTEST CALIB BlurCamera unitY=0.06173393 aspect=1.994444 viewportHeight=16.19855 nativeRun=8.25 nativeDash=28 nativeJump=18.6 fixedStep=0.01999999 hero=(1.51, 2.08, 0.00) scale=0.09
+SELFTEST Needolin key=E down=S
+SELFTEST PASS missing file preserves original sound
+SELFTEST PASS truncated file preserves original sound
+SELFTEST PASS native loop loads the new local voice without restarting
+SELFTEST PASS voice level scales PCM without changing the source or duplicating the clip
+SELFTEST PASS memory performance keeps its original clip
+SELFTEST PASS voice setting restores original clip
+SELFTEST PASS replacing a mono WAV with stereo and a padded extra chunk updates the clip
+SELFTEST PASS removing the local file restores original sound
+SELFTEST units=0.09 grab=LeftShift attack=J jump=K dash=L
+SELFTEST progress slot=1 crest=yinch.celestesilk.Summit dash=True wall=True
+SELFTEST PASS distance calibration independent of body size
+SELFTEST native vertical edges tested=17 stable=17
+SELFTEST PASS grip remains stable on sampled native vertical edges
+SELFTEST feet offset=0,-1.552689
+SELFTEST PASS dedicated wall climb pose 1
+SELFTEST PASS calibrated upward climb 1
+SELFTEST edge wall side=1 gap=0.01164384 rise=71 grabs=1 hops=0
+SELFTEST PASS edge wall stays attached without phantom hops 1
+SELFTEST PASS edge wall aligned to subpixel contact 1
+SELFTEST PASS idle grip holds still 1
+SELFTEST PASS controlled descent 1
+SELFTEST PASS release reverts to native renderer 1
+SELFTEST PASS cross an uneven edge seam without losing grip 1
+SELFTEST PASS ceiling blocks climbing without repeated hop 1
+SELFTEST PASS dedicated wall climb pose -1
+SELFTEST PASS calibrated upward climb -1
+SELFTEST edge wall side=-1 gap=0.01164371 rise=71 grabs=1 hops=0
+SELFTEST PASS edge wall stays attached without phantom hops -1
+SELFTEST PASS edge wall aligned to subpixel contact -1
+SELFTEST PASS idle grip holds still -1
+SELFTEST PASS controlled descent -1
+SELFTEST PASS release reverts to native renderer -1
+SELFTEST PASS cross an uneven edge seam without losing grip -1
+SELFTEST PASS ceiling blocks climbing without repeated hop -1
+SELFTEST PASS dash and stamina art follows the native silk orb
+SELFTEST PASS double dash shows two crystals and a pink cloak
+SELFTEST PASS one dash restores native red and a single crystal
+SELFTEST PASS spent dash switches the crouch pose to blue and empties the crystal
+SELFTEST PASS hiding the orb trim preserves cloak colors
+SELFTEST PASS turning off cloak colors restores both renderers
+SELFTEST PASS full movement owns native rigidbody and detects floor
+SELFTEST PASS native physics cannot double-integrate movement
+SELFTEST PASS motion edges belong to motor once per input frame
+SELFTEST PASS motor poll clears its native dash queue
+SELFTEST PASS native action takes input before the next motor sample
+SELFTEST PASS fixed step cannot reclaim an active native action
+SELFTEST PASS attack press becomes grab only, no slash or dash
+SELFTEST PASS held grab clears queued slashes
+SELFTEST PASS releasing attack releases grip
+SELFTEST PASS dash-only blocks charge and nail art
+SELFTEST PASS handoff clears stale moving-platform displacement
+SELFTEST PASS moving platform carries grounded player once dx=2
+SELFTEST PASS configured run speed 90 px/s
+SELFTEST PASS calibrated world run speed 8.1
+SELFTEST PASS held jump reaches tuned height, world rise=3.149998
+SELFTEST PASS three aim ticks with no displacement
+SELFTEST PASS ten dash ticks travel 40 pixels
+SELFTEST PASS dash exits on reference tick
+SELFTEST PASS released diagonal launches horizontally
+SELFTEST PASS same-tick dash jump cancels at launch
+SELFTEST PASS jump survives native FixedUpdate
+SELFTEST PASS eight-way dash direction -1,-1 has normalized speed 240
+SELFTEST PASS eight-way dash direction -1,0 has normalized speed 240
+SELFTEST PASS eight-way dash direction -1,1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 0,-1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 0,1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 1,-1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 1,0 has normalized speed 240
+SELFTEST PASS eight-way dash direction 1,1 has normalized speed 240
+SELFTEST PASS fast fall reaches 240 through Unity runtime
+SELFTEST PASS crouch jump keeps short collider and full jump speed
+SELFTEST PASS jump uses a tucked pose
+SELFTEST PASS enter crouch with a private pose
+SELFTEST PASS idle crouch settles without scaling the hero
+SELFTEST PASS release collider immediately while rising
+SELFTEST PASS pressing down mid-rise returns to crouch immediately
+SELFTEST PASS standing restores the native renderer
+SELFTEST PASS crouch physical height is six pixels
+SELFTEST PASS crouch damage height is four pixels
+SELFTEST PASS low ceiling prevents standing
+SELFTEST PASS disable releases crouch renderer
+SELFTEST PASS disable restores native body type
+SELFTEST PASS disable under ceiling defers unsafe expansion
+SELFTEST PASS dedicated demo enters crouched dash
+SELFTEST PASS crouch dash uses low sliding frames
+SELFTEST PASS demohyper dispatches through native jump FX
+SELFTEST PASS extended super retains momentum
+SELFTEST PASS extended dash charge survives native state synchronization
+SELFTEST PASS hyper chain demo=False reverse=False extended=False
+SELFTEST PASS hyper refill window demo=False reverse=False extended=False
+SELFTEST PASS hyper chain demo=False reverse=False extended=True
+SELFTEST PASS hyper refill window demo=False reverse=False extended=True
+SELFTEST PASS hyper chain demo=False reverse=True extended=False
+SELFTEST PASS hyper refill window demo=False reverse=True extended=False
+SELFTEST PASS hyper chain demo=False reverse=True extended=True
+SELFTEST PASS hyper refill window demo=False reverse=True extended=True
+SELFTEST PASS hyper chain demo=True reverse=False extended=False
+SELFTEST PASS hyper refill window demo=True reverse=False extended=False
+SELFTEST PASS hyper chain demo=True reverse=False extended=True
+SELFTEST PASS hyper refill window demo=True reverse=False extended=True
+SELFTEST PASS hyper chain demo=True reverse=True extended=False
+SELFTEST PASS hyper refill window demo=True reverse=True extended=False
+SELFTEST PASS hyper chain demo=True reverse=True extended=True
+SELFTEST PASS hyper refill window demo=True reverse=True extended=True
+SELFTEST PASS wavedash lands and jumps with refilled dash
+SELFTEST PASS ultra carries speed and multiplies on landing
+SELFTEST PASS pause preserves dash state and position
+SELFTEST PASS resume continues airborne dash
+SELFTEST PASS native edge shove cannot move an owned body
+SELFTEST PASS continuous slope climbs without blocking ordinary run
+SELFTEST PASS walkable slope does not interrupt motor ownership
+SELFTEST PASS grab and climb consume stamina
+SELFTEST PASS climbing physically rises along Unity wall
+SELFTEST climb y=-443.6965 floor=-461.6965 speed=72 grounded=False
+SELFTEST climb input=1 query=-40.75596,-39.84269..-39.24403,-37.76379 contactOffset=0.01
+SELFTEST PASS attack binding climbs without a wall slash
+SELFTEST PASS neutral dash from right wall launches outwards
+SELFTEST PASS spent dash never turns grab back into a slash
+SELFTEST PASS grabbing permits a native attack
+SELFTEST PASS right-wall slash faces left and restores the held direction
+SELFTEST PASS slash and grip coexist without sliding or losing the wall
+SELFTEST PASS face wall again after recovery
+SELFTEST PASS neutral wall jump needs no directional input
+SELFTEST PASS wallbounce uses original launch speeds
+SELFTEST PASS climb hop clears Unity ledge with native body height
+SELFTEST PASS native handoff restores gravity
+SELFTEST PASS native dash state cleared on handoff
+SELFTEST PASS left-wall slash faces right
+SELFTEST PASS grab jump available after attacking
+SELFTEST PASS native attack eligibility remains available
+SELFTEST PASS disabling dash-only restores ordinary attacks
+SELFTEST PASS dash damages native target hp=79
+SELFTEST PASS hit rebounds and refunds dash
+SELFTEST PASS contact protection limited to the struck target
+SELFTEST PASS buffered pursuit starts on third motor tick after impact, impact=1471 start=1474 observed=1474 fixedDeltaTime=0.01999999
+SELFTEST PASS successful hit chains into redirected dash
+SELFTEST PASS wall blocks damage and refund
+SELFTEST PASS invincible target does not refund dash
+SELFTEST PASS downward contact active action=pogo
+SELFTEST PASS downward contact side action=
+SELFTEST PASS downward contact behind floor action=
+SELFTEST PASS downward contact disabled action=
+SELFTEST PASS downward contact no receiver action=
+SELFTEST PASS downward contact cannot bounce action=
+SELFTEST PASS downward contact wrong direction action=
+SELFTEST PASS breakable hit once without dash refund, hits left=2
+SELFTEST PASS native control loss releases the movement body
+SELFTEST PASS native regain control reacquires movement
+SELFTEST PASS velocity-preserving native request receives motor momentum
+SELFTEST PASS native displacement within physics is not overwritten
+SELFTEST PASS native recoil velocity survives handoff
+SELFTEST PASS air dash spent before temporary handoff
+SELFTEST PASS native action can request a full stop
+SELFTEST PASS temporary action grants no extra air dash
+SELFTEST PASS rejected native bounce cannot grant a dash
+SELFTEST PASS native high bounce velocity survives handoff
+SELFTEST PASS high bounce restores spent air dash
+SELFTEST PASS native refill survives airborne reacquisition
+SELFTEST PASS native air reset reaches motor even while owned
+SELFTEST PASS native air dash owns its duration and spends one charge
+SELFTEST PASS native dash cost survives return to motor
+SELFTEST PASS ability gate uses native progress without writing unlocks
+SELFTEST PASS locked dash preserves attack when progression is required
+SELFTEST freeze timeScale=0 state=Dash owned=True charges=0
+SELFTEST PASS dash freeze owns a TimeManager time control
+SELFTEST PASS dash freeze releases automatically
+SELFTEST PASS disable during dash freeze releases time control
+SELFTEST PASS native unlocks select glide and dash capacity 2
+SELFTEST PASS walk zone respects native ground speed
+SELFTEST PASS native conveyor zone carries exactly once
+SELFTEST PASS loose mantle shows cloakless pose without changing crest
+SELFTEST PASS second toggle wears cloak
+SELFTEST PASS third toggle spawns at current location
+SELFTEST PASS ground attack grip picks up without opening glide
+SELFTEST PASS carried mantle unfolds over running pose
+SELFTEST PASS ground carry reaches running speed
+SELFTEST PASS jump with jelly carries running momentum
+SELFTEST PASS full hands keep jelly and preserve dash charges
+SELFTEST PASS wearing during glide works with grip held
+SELFTEST PASS empty-handed attack grip preserves free fall
+SELFTEST PASS summon creates a visible loose jelly without slowing descent
+SELFTEST PASS air pickup pauses descent for twelve ticks
+SELFTEST PASS glide starts at rest after falling catch
+SELFTEST PASS airborne mantle replaces worn cloak and jelly
+SELFTEST PASS catching jelly opens glide and enables slow descent
+SELFTEST PASS glide uses native updraft speed
+SELFTEST PASS down dives against the updraft
+SELFTEST PASS down release drops the jelly and restores gravity
+SELFTEST PASS wear after drop does not immediately catch again
+SELFTEST PASS summon with grip held starts pickup in the same tick
+SELFTEST PASS forward throw gives backward recoil
+SELFTEST PASS leaving motor restores the original outfit
+SELFTEST PASS handoff clears jelly and renderer
+SELFTEST PASS empty grip after upward dash cannot bump
+SELFTEST PASS actual grab catches summoned jelly and bumps after upward dash
+SELFTEST PASS same launch cannot bump twice
+SELFTEST PASS first air dash leaves one charge and no native double jump
+SELFTEST PASS second air dash spends final charge
+SELFTEST PASS landing restores double capacity
+SELFTEST PASS native harpoon preserves same-direction momentum and consumes silk only vx=314.1667
+SELFTEST PASS native vertical launch refills only on takeoff
+SELFTEST PASS native launch exit jump actual=soar-jump
+SELFTEST PASS native vertical launch refills only on takeoff
+SELFTEST PASS empty grip cannot queue glide during vertical launch
+SELFTEST PASS native launch exit summon actual=jelly-summon
+SELFTEST PASS native vertical launch refills only on takeoff
+SELFTEST PASS native launch exit dash actual=dash-freeze
+SELFTEST PASS diagonal exit survives needle return and aim freeze
+SELFTEST PASS native vertical launch refills only on takeoff
+SELFTEST PASS native launch exit wall actual=wallbounce
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=218 failed=0; restored original position and settings.
+

@@ -1,0 +1,10 @@
+Regression of local voice behavior in 0.4.0, extracted from MOVEMENT_RESULTS.txt.
+SELFTEST PASS missing file preserves original sound
+SELFTEST PASS truncated file preserves original sound
+SELFTEST PASS native loop loads the new local voice without restarting
+SELFTEST PASS voice level scales PCM without changing the source or duplicating the clip
+SELFTEST PASS memory performance keeps its original clip
+SELFTEST PASS voice setting restores original clip
+SELFTEST PASS replacing a mono WAV with stereo and a padded extra chunk updates the clip
+SELFTEST PASS removing the local file restores original sound
+SELFTEST PASS other crests retain their own audio

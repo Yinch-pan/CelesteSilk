@@ -1,0 +1,138 @@
+Summit crest registered, slots=7
+SELFTEST waiting for controllable hero.
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 凌峰纹章
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST scene=Tut_01 origin=(47.94, 4.57) scale=0.09 collider=BoxCollider2D
+SELFTEST CALIB tk2dCamera unitY=0.06173405 aspect=1.777778 viewportHeight=16.19852 nativeRun=8.25 nativeDash=28 nativeJump=18.6 fixedStep=0.01999999 hero=(1.51, 2.08, 0.00) scale=0.09
+SELFTEST PASS missing file preserves original sound
+SELFTEST PASS truncated file preserves original sound
+SELFTEST PASS native loop loads the new local voice without restarting
+SELFTEST PASS voice level scales PCM without changing the source or duplicating the clip
+SELFTEST PASS memory performance keeps its original clip
+SELFTEST PASS voice setting restores original clip
+SELFTEST PASS replacing a mono WAV with stereo and a padded extra chunk updates the clip
+SELFTEST PASS removing the local file restores original sound
+SELFTEST progress slot=4 crest=yinch.celestesilk.Summit dash=False wall=False
+SELFTEST PASS distance calibration independent of body size
+SELFTEST feet offset=0,-1.552686
+SELFTEST PASS dash and stamina art follows the native silk orb
+SELFTEST PASS double dash shows two crystals and a pink cloak
+SELFTEST PASS one dash restores native red and a single crystal
+SELFTEST PASS spent dash switches the crouch pose to blue and empties the crystal
+SELFTEST PASS hiding the orb trim preserves cloak colors
+SELFTEST PASS turning off cloak colors restores both renderers
+SELFTEST PASS full movement owns native rigidbody and detects floor
+SELFTEST PASS native physics cannot double-integrate movement
+SELFTEST PASS attack press becomes grab only, no slash or dash
+SELFTEST PASS held grab clears queued slashes
+SELFTEST PASS releasing attack releases grip
+SELFTEST PASS dash-only blocks charge and nail art
+SELFTEST PASS handoff clears stale moving-platform displacement
+SELFTEST PASS moving platform carries grounded player once
+SELFTEST PASS configured run speed 90 px/s
+SELFTEST PASS calibrated world run speed 8.1
+SELFTEST PASS held jump reaches 27 pixels, world rise=2.43
+SELFTEST PASS three aim ticks with no displacement
+SELFTEST PASS ten dash ticks travel 40 pixels
+SELFTEST PASS dash exits on reference tick
+SELFTEST PASS released diagonal launches horizontally
+SELFTEST PASS same-tick dash jump cancels at launch
+SELFTEST PASS jump survives native FixedUpdate
+SELFTEST PASS eight-way dash direction -1,-1 has normalized speed 240
+SELFTEST PASS eight-way dash direction -1,0 has normalized speed 240
+SELFTEST PASS eight-way dash direction -1,1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 0,-1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 0,1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 1,-1 has normalized speed 240
+SELFTEST PASS eight-way dash direction 1,0 has normalized speed 240
+SELFTEST PASS eight-way dash direction 1,1 has normalized speed 240
+SELFTEST PASS fast fall reaches 240 through Unity runtime
+SELFTEST PASS crouch jump keeps short collider and full jump speed
+SELFTEST PASS jump uses a tucked pose
+SELFTEST PASS enter crouch with a private pose
+SELFTEST PASS idle crouch settles without scaling the hero
+SELFTEST PASS release collider immediately while rising
+SELFTEST PASS pressing down mid-rise returns to crouch immediately
+SELFTEST PASS standing restores the native renderer
+SELFTEST PASS crouch physical height is six pixels
+SELFTEST PASS crouch damage height is four pixels
+SELFTEST PASS low ceiling prevents standing
+SELFTEST PASS disable releases crouch renderer
+SELFTEST PASS disable restores native body type
+SELFTEST PASS disable under ceiling defers unsafe expansion
+SELFTEST PASS dedicated demo enters crouched dash
+SELFTEST PASS crouch dash uses low sliding frames
+SELFTEST PASS demohyper dispatches through native jump FX
+SELFTEST PASS extended super retains momentum
+SELFTEST PASS extended dash charge survives native state synchronization
+SELFTEST PASS hyper chain demo=False reverse=False extended=False
+SELFTEST PASS hyper refill window demo=False reverse=False extended=False
+SELFTEST PASS hyper chain demo=False reverse=False extended=True
+SELFTEST PASS hyper refill window demo=False reverse=False extended=True
+SELFTEST PASS hyper chain demo=False reverse=True extended=False
+SELFTEST PASS hyper refill window demo=False reverse=True extended=False
+SELFTEST PASS hyper chain demo=False reverse=True extended=True
+SELFTEST PASS hyper refill window demo=False reverse=True extended=True
+SELFTEST PASS hyper chain demo=True reverse=False extended=False
+SELFTEST PASS hyper refill window demo=True reverse=False extended=False
+SELFTEST PASS hyper chain demo=True reverse=False extended=True
+SELFTEST PASS hyper refill window demo=True reverse=False extended=True
+SELFTEST PASS hyper chain demo=True reverse=True extended=False
+SELFTEST PASS hyper refill window demo=True reverse=True extended=False
+SELFTEST PASS hyper chain demo=True reverse=True extended=True
+SELFTEST PASS hyper refill window demo=True reverse=True extended=True
+SELFTEST PASS wavedash lands and jumps with refilled dash
+SELFTEST PASS ultra carries speed and multiplies on landing
+SELFTEST PASS pause preserves dash state and position
+SELFTEST PASS resume continues airborne dash
+SELFTEST PASS continuous slope climbs without blocking ordinary run
+SELFTEST PASS grab and climb consume stamina
+SELFTEST PASS climbing physically rises along Unity wall
+SELFTEST climb y=-451.6965 floor=-461.6965 speed=45 grounded=False
+SELFTEST climb input=1 query=-40.36,-40.56268..-39.64,-39.57269 contactOffset=0.01
+SELFTEST PASS attack binding climbs without a wall slash
+SELFTEST PASS neutral dash from right wall launches outwards
+SELFTEST PASS spent dash never turns grab back into a slash
+SELFTEST PASS grabbing permits a native attack
+SELFTEST PASS right-wall slash faces left and restores the held direction
+SELFTEST PASS slash and grip coexist without sliding or losing the wall
+SELFTEST PASS face wall again after recovery
+SELFTEST PASS neutral wall jump needs no directional input
+SELFTEST PASS wallbounce uses original launch speeds
+SELFTEST PASS climb hop clears Unity ledge with native body height
+SELFTEST PASS native handoff restores gravity
+SELFTEST PASS native dash state cleared on handoff
+SELFTEST PASS left-wall slash faces right
+SELFTEST PASS grab jump available after attacking
+SELFTEST PASS native attack eligibility remains available
+SELFTEST PASS disabling dash-only restores ordinary attacks
+SELFTEST PASS dash damages native target hp=95
+SELFTEST PASS hit rebounds and refunds dash
+SELFTEST PASS contact protection limited to the struck target
+SELFTEST PASS buffered pursuit starts on third motor tick after impact, impact=839 start=842 observed=842 fixedDeltaTime=0.01999999
+SELFTEST PASS successful hit chains into redirected dash
+SELFTEST PASS wall blocks damage and refund
+SELFTEST PASS invincible target does not refund dash
+SELFTEST PASS breakable hit once without dash refund, hits left=2
+SELFTEST PASS native control loss releases the movement body
+SELFTEST PASS native regain control reacquires movement
+SELFTEST PASS native recoil velocity survives handoff
+SELFTEST PASS native high bounce velocity survives handoff
+SELFTEST PASS ability gate uses native progress without writing unlocks
+SELFTEST PASS locked dash preserves attack when progression is required
+SELFTEST freeze timeScale=0 state=Dash owned=True charges=0
+SELFTEST PASS dash freeze owns a TimeManager time control
+SELFTEST PASS dash freeze releases automatically
+SELFTEST PASS disable during dash freeze releases time control
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=128 failed=0; restored original position and settings.

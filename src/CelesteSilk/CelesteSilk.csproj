@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>0.6.3</Version>
+    <AssemblyName>CelesteSilk</AssemblyName>
+    <GameRoot Condition="'$(GameRoot)' == ''">$(SILKSONG_GAME_ROOT)</GameRoot>
+    <Managed>$(GameRoot)/Hollow Knight Silksong_Data/Managed</Managed>
+    <NuGetAudit>false</NuGetAudit>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(DeveloperTests)' == 'true'"><DefineConstants>$(DefineConstants);DEVELOPER_TESTS</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="'$(DeveloperTests)' == 'true'"><Reference Include="Newtonsoft.Json"><HintPath>$(Managed)/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference><Compile Include="../../tests/IntegrationHarness.cs" Link="IntegrationHarness.cs" /></ItemGroup>
+  <ItemGroup Condition="'$(DeveloperTests)' == 'true'">
+    <Compile Include="../../tests/Progression.cs" Link="Progression.cs" />
+    <Reference Include="Unity.Addressables"><HintPath>$(Managed)/Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.ResourceManager"><HintPath>$(Managed)/Unity.ResourceManager.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Managed)/UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="PlayMaker"><HintPath>$(Managed)/PlayMaker.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Managed)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <EmbeddedResource Include="Art/Summit.png" LogicalName="CelesteSilk.Summit.png" />
+    <EmbeddedResource Include="Art/SnowPeak.png" LogicalName="CelesteSilk.SnowPeak.png" />
+    <EmbeddedResource Include="../../tests/Fixtures/SummitVoice.wav" LogicalName="CelesteSilk.TestVoice.wav" Condition="'$(DeveloperTests)' == 'true'" />
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(Managed)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="../Movement/PixelPlayer.cs" Link="PixelPlayer.cs" />
+    <Compile Include="../Movement/SummitJelly.cs" Link="SummitJelly.cs" />
+    <Compile Include="../Movement/MotionClock.cs" Link="MotionClock.cs" />
+    <Compile Include="../Movement/CrestInput.cs" Link="CrestInput.cs" />
+    <Reference Include="TeamCherry.Localization"><HintPath>$(Managed)/TeamCherry.Localization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TeamCherry.SharedUtils"><HintPath>$(Managed)/TeamCherry.SharedUtils.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="../Movement/KeyboardAxis.cs" Link="KeyboardAxis.cs" /><Reference Include="Assembly-CSharp"><HintPath>$(Managed)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(Managed)/Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TeamCherry.TK2D"><HintPath>$(Managed)/TeamCherry.TK2D.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Physics2DModule"><HintPath>$(Managed)/UnityEngine.Physics2DModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Managed)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(GameRoot)/BepInEx/core/BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameRoot)/BepInEx/core/0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckGame" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(Managed)/Assembly-CSharp.dll')" Text="Set GameRoot to your Silksong installation (see build.ps1)." />
+    <Error Condition="!Exists('$(GameRoot)/BepInEx/core/BepInEx.dll')" Text="Install BepInExPack Silksong in GameRoot first." />
+  </Target>
+</Project>

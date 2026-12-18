@@ -1,0 +1,131 @@
+凌峰 0.5.2.1 兼容性实验摘录，游戏版本 1.0.30000
+dash=True 为纯冲刺，dash=False 为凌峰调用原版挥针。dx 为运动核心水平位移。
+calls 为进入目标受击方法的次数。该组在入口拦截，无法据此判断实际脚本结果。
+OnHit 与 NailTrigger 是临时机关的实际事件次数。holder 组的 hp 直接读取场景物件耐久。
+每次实验借用的 13 条基础断言只用于确认测试环境正常，不包含这些观察项。
+
+[early3] Tut_01  状态与效果对照
+AUDIT ancestry Bone Chest parent=Bone Chest responder=ReceivedDamageProxy
+AUDIT ancestry Shell Shard Fossil Large Uni parent=Shell Shard Fossil Large Uni responder=BreakableHolder
+AUDIT ancestry Moss Vine Cluster (3) parent=Moss Vine Cluster (3) responder=ReceivedDamageProxy
+AUDIT ancestry Moss Vine Cluster parent=Moss Vine Cluster responder=ReceivedDamageProxy
+AUDIT ancestry Moss Vine Cluster (1) parent=Moss Vine Cluster (1) responder=ReceivedDamageProxy
+AUDIT scene Tut_01 Breakable=28
+AUDIT scene Tut_01 BreakableHolder=1
+AUDIT scene Tut_01 HealthManager=3
+AUDIT scene Tut_01 NonSlider=23
+AUDIT scene Tut_01 ReceivedDamageProxy=4
+AUDIT scene Tut_01 TinkEffect=2
+AUDIT tools=Active bench=False
+AUDIT quickening=False nativeRun=8.25 nativeWalk=5 summitRun=90 grounded=True
+AUDIT tools=Active bench=False
+AUDIT quickening=True nativeRun=11.5 nativeWalk=7 summitRun=90 grounded=True
+AUDIT wall before=Climb vy=72 sliding=False facingRight=True
+AUDIT wall after=Climb nonSliderFlag=True enabled=False rise=10
+AUDIT wall injected=Climb nonSliderFlag=True enabled=False rise=1
+AUDIT receiver layer=19 dash=True active=True OnHit=0 NailTrigger=0 dx=45 action=dash
+AUDIT receiver layer=19 dash=False active=True OnHit=1 NailTrigger=1 dx=-7.064247E-07 action=dash
+AUDIT receiver layer=31 dash=True active=True OnHit=0 NailTrigger=0 dx=45 action=dash
+AUDIT receiver layer=31 dash=False active=True OnHit=0 NailTrigger=1 dx=-7.064247E-07 action=dash
+AUDIT receiver layer=11 dash=True active=True OnHit=0 NailTrigger=0 dx=45 action=dash
+AUDIT receiver layer=11 dash=False active=True OnHit=1 NailTrigger=1 dx=-6.666749 action=dash
+AUDIT holder found Shell Shard Fossil Large Uni active=True
+AUDIT holder child=Shell Shard Fossil Large Uni layer=19 enabled=True receiver=BreakableHolder
+AUDIT holder name=Shell Shard Fossil Large Uni active=True layer=19 hp=3
+AUDIT holder before dash=True offset=(1.89, 0.94) hp=3
+AUDIT holder after dash=True active=True hp=3 dx=45
+AUDIT holder before dash=False offset=(1.89, 0.94) hp=3
+AUDIT holder after dash=False active=True hp=2 dx=-7.064247E-07
+AUDIT COMPLETE
+
+[late3] Room_Forge  状态与效果对照
+AUDIT ancestry Docks Alarm parent=Docks Alarm responder=ReceivedDamageProxy
+AUDIT ancestry Docks Alarm parent=Battle Scene responder=
+AUDIT ancestry activated hit response parent=activated hit response responder=HitResponse
+AUDIT ancestry activated hit response parent=Song_lever_side responder=Lever_tk2d
+AUDIT ancestry Song Shard Barrel parent=Song Shard Barrel responder=BreakableHolder
+AUDIT scene Room_Forge Breakable=14
+AUDIT scene Room_Forge BreakableHolder=1
+AUDIT scene Room_Forge ChainAttackForce=6
+AUDIT scene Room_Forge ChainInteraction=6
+AUDIT scene Room_Forge FireballProjectile=9
+AUDIT scene Room_Forge HealthManager=9
+AUDIT scene Room_Forge HitResponse=1
+AUDIT scene Room_Forge HitRigidbody2D=6
+AUDIT scene Room_Forge Lever=8
+AUDIT scene Room_Forge Lever_tk2d=1
+AUDIT scene Room_Forge NonSlider=36
+AUDIT scene Room_Forge ReceivedDamageProxy=1
+AUDIT scene Room_Forge ShellShard=2
+AUDIT scene Room_Forge TinkEffect=17
+AUDIT tools=Active bench=False
+AUDIT quickening=False nativeRun=8.25 nativeWalk=5 summitRun=90 grounded=True
+AUDIT tools=Active bench=False
+AUDIT quickening=True nativeRun=11.5 nativeWalk=7 summitRun=90 grounded=True
+AUDIT wall before=Climb vy=72 sliding=False facingRight=True
+AUDIT wall after=Climb nonSliderFlag=True enabled=False rise=10
+AUDIT wall injected=Climb nonSliderFlag=True enabled=False rise=1
+AUDIT receiver layer=19 dash=True active=True OnHit=0 NailTrigger=0 dx=45 action=dash
+AUDIT receiver layer=19 dash=False active=True OnHit=1 NailTrigger=1 dx=-7.064247E-07 action=dash
+AUDIT receiver layer=31 dash=True active=True OnHit=0 NailTrigger=0 dx=45 action=dash
+AUDIT receiver layer=31 dash=False active=True OnHit=0 NailTrigger=1 dx=-7.064247E-07 action=dash
+AUDIT receiver layer=11 dash=True active=True OnHit=0 NailTrigger=0 dx=45 action=dash
+AUDIT receiver layer=11 dash=False active=True OnHit=1 NailTrigger=1 dx=-6.666749 action=dash
+AUDIT holder found Song Shard Barrel active=True
+AUDIT holder child=Song Shard Barrel layer=19 enabled=False receiver=BreakableHolder
+AUDIT holder no eligible collider. components=Transform,SpriteRenderer,BreakableHolder,PersistentIntItem,ShineAnimSequence,BoxCollider2D,PersonalObjectPool
+AUDIT COMPLETE
+
+[early4] Tut_01  触发型碰撞体，计数后阻止后续处理
+AUDIT sample Breakable moss_stalactite_break_large layer=19 size=(2.04, 6.10, 0.00)
+AUDIT dispatch Breakable moss_stalactite_break_large dash=True enabled=True calls=1 offset=(2.16, 0.94) dx=45
+AUDIT dispatch Breakable moss_stalactite_break_large dash=False enabled=True calls=1 offset=(2.16, 0.94) dx=-7.064247E-07
+AUDIT COMPLETE
+
+[late4] Room_Forge  触发型碰撞体，计数后阻止后续处理
+AUDIT sample ReceivedDamageProxy Docks Alarm layer=19 size=(1.32, 1.77, 0.00)
+AUDIT dispatch ReceivedDamageProxy Docks Alarm dash=True enabled=True calls=0 offset=(1.79, 0.94) dx=45
+AUDIT dispatch ReceivedDamageProxy Docks Alarm dash=False enabled=True calls=1 offset=(1.79, 0.94) dx=-7.064247E-07
+AUDIT sample Lever_tk2d Song_lever_side layer=19 size=(1.40, 3.01, 0.00)
+AUDIT dispatch Lever_tk2d Song_lever_side dash=True enabled=True calls=1 offset=(1.83, 0.94) dx=45
+AUDIT dispatch Lever_tk2d Song_lever_side dash=False enabled=True calls=2 offset=(1.83, 0.94) dx=-7.064247E-07
+AUDIT sample HitResponse activated hit response layer=19 size=(3.31, 3.20, 0.00)
+AUDIT dispatch HitResponse activated hit response dash=True enabled=True calls=0 offset=(2.79, 0.94) dx=45
+AUDIT dispatch HitResponse activated hit response dash=False enabled=True calls=1 offset=(2.79, 0.94) dx=-7.064247E-07
+AUDIT sample Breakable Dock_small_pole_ring (1) layer=19 size=(0.50, 3.93, 0.00)
+AUDIT dispatch Breakable Dock_small_pole_ring (1) dash=True enabled=True calls=1 offset=(1.38, 0.94) dx=45
+AUDIT dispatch Breakable Dock_small_pole_ring (1) dash=False enabled=True calls=1 offset=(1.38, 0.94) dx=-7.064247E-07
+AUDIT sample ChainInteraction active layer=19 size=(0.99, 4.47, 0.00)
+AUDIT dispatch ChainInteraction active dash=True enabled=True calls=0 offset=(1.63, 0.94) dx=45
+AUDIT dispatch ChainInteraction active dash=False enabled=True calls=1 offset=(1.63, 0.94) dx=-7.064247E-07
+AUDIT COMPLETE
+
+[early5] Tut_01  非触发型碰撞体，计数后阻止后续处理
+AUDIT sample ReceivedDamageProxy Bone Chest layer=8 size=(2.45, 1.96, 0.00)
+AUDIT dispatch ReceivedDamageProxy Bone Chest dash=True enabled=True calls=0 offset=(2.17, 0.94) dx=1.999999
+AUDIT dispatch ReceivedDamageProxy Bone Chest dash=False enabled=True calls=2 offset=(2.17, 0.94) dx=-7.064247E-07
+AUDIT sample BreakableHolder Shell Shard Fossil Large Uni layer=19 size=(2.03, 2.75, 0.00)
+AUDIT dispatch BreakableHolder Shell Shard Fossil Large Uni dash=True enabled=True calls=0 offset=(1.96, 0.94) dx=45
+AUDIT dispatch BreakableHolder Shell Shard Fossil Large Uni dash=False enabled=True calls=1 offset=(1.96, 0.94) dx=-7.064247E-07
+AUDIT sample ReceivedDamageProxy Moss Vine Cluster layer=19 size=(2.47, 11.75, 0.00)
+AUDIT dispatch ReceivedDamageProxy Moss Vine Cluster dash=True enabled=True calls=0 offset=(2.18, 0.94) dx=1.999999
+AUDIT dispatch ReceivedDamageProxy Moss Vine Cluster dash=False enabled=True calls=1 offset=(2.18, 0.94) dx=-7.064247E-07
+AUDIT COMPLETE
+
+[early6] Tut_01  临时 Breakable 的距离对照，gap 为角色前沿至物体的间隙，单位为 1/11 站立身高
+AUDIT solid layer=19 gap=1 calls=1 dx=45 action=dash
+AUDIT solid layer=19 gap=2 calls=1 dx=45 action=dash
+AUDIT solid layer=19 gap=4 calls=1 dx=45 action=dash
+AUDIT solid layer=19 gap=6 calls=1 dx=45 action=dash
+AUDIT solid layer=19 gap=8 calls=1 dx=45 action=dash
+AUDIT solid layer=19 gap=11 calls=1 dx=45 action=dash
+AUDIT solid layer=19 gap=16 calls=1 dx=45 action=dash
+AUDIT solid layer=8 gap=1 calls=0 dx=2 action=dash
+AUDIT solid layer=8 gap=2 calls=1 dx=4 action=dash
+AUDIT solid layer=8 gap=4 calls=1 dx=8 action=dash
+AUDIT solid layer=8 gap=6 calls=1 dx=12 action=dash
+AUDIT solid layer=8 gap=8 calls=1 dx=16 action=dash
+AUDIT solid layer=8 gap=11 calls=1 dx=23 action=dash
+AUDIT solid layer=8 gap=16 calls=1 dx=33 action=dash
+AUDIT COMPLETE
+
