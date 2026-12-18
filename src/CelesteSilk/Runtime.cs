@@ -44,6 +44,7 @@ namespace CelesteSilk
         readonly CrestInput controls=new CrestInput();
         readonly DashStrike strike=new DashStrike();
         internal readonly StrikeVisual Edge=new StrikeVisual();
+        internal readonly RefillFlash Refill=new RefillFlash();
         RigidbodyType2D bodyType;
         float gravity;
         MotionClock clock;
@@ -183,6 +184,23 @@ namespace CelesteSilk
                 Press(p.GrabKey.Value)||Press(p.GrabAlt.Value)||(a.Attack.WasPressed&&ReplacesAttack(Hero)),
                 Press(p.SummonKey.Value)||Press(p.SummonAlt.Value));
         }
+        internal void QueueSilkRefill() => controls.QueueRefill();
+        internal void TrySilkRefill()
+        {
+            if(!Owned||!Eligible) return;
+            var s=Hero.cState;
+            var pd=Hero.playerData;
+            int cost=Plugin.Instance!.DashRefillCost.Value;
+            if(Motor.Dashes>=Motor.MaxDashes||Motor.Grounded||Motor.Landed||Motor.DashStarted||
+               Motor.DashBlocked||s.preventDash||s.isToolThrowing||s.isUsingSilkSkill||
+               ToolItemManager.ActiveState!=ToolsActiveStates.Active||pd.disableSilkAbilities||pd.silk<cost) return;
+            int before=pd.silk;
+            Hero.TakeSilk(cost);
+            if(before-pd.silk!=cost) return;
+            Motor.AddDashCharge();
+            Refill.Play(Motor.Dashes);
+            Plugin.Instance.RefillSound.Play(Hero,Plugin.Instance.RefillVolume.Value);
+        }
         internal void Update()
         {
             // Keep the current cloak and crouch renderer together until Draw
@@ -279,11 +297,13 @@ namespace CelesteSilk
                 if(!Motor.WaitingForAim) exitAim=default;
                 strike.Sweep(this,startX,startY);
                 if(!Owned||!CanRun()) return;
+                // Let landing and native contact rewards settle before charging.
+                if(next.RefillPressed) TrySilkRefill();
 #if DEVELOPER_TESTS
                 TestTicks++;
                 if(Motor.HitStop||Motor.Action=="pogo") TestImpactTick=TestTicks;
                 if(Motor.DashStarted) TestDashTick=TestTicks;
-                if(TestInput.HasValue) { var t=TestInput.Value; t.JumpPressed=t.DashPressed=t.CrouchDashPressed=t.GrabPressed=t.SummonPressed=false; TestInput=t; }
+                if(TestInput.HasValue) { var t=TestInput.Value; t.JumpPressed=t.DashPressed=t.CrouchDashPressed=t.GrabPressed=t.SummonPressed=t.RefillPressed=false; TestInput=t; }
 #endif
                 InternalCall=true;
                 try
@@ -388,6 +408,7 @@ namespace CelesteSilk
             Pose.Draw(this,pendingRestore);
             cloak.Draw(this);
             JellyArt.Draw(this);
+            Refill.Draw(this);
         }
         void ReleaseFreeze()
         { freeze?.Release(); freeze=null; clock.EndPause(); Motor.CompleteHostFreeze(); }
@@ -412,7 +433,7 @@ namespace CelesteSilk
             sampleFrame=Time.frameCount;
             ReleaseFreeze();
             controls.Clear(); Motor.ClearInput(); clock=default;
-            strike.Clear(); Edge.Hide();
+            strike.Clear(); Edge.Hide(); Refill.Hide();
             Motor.ClearJelly(); JellyArt.Hide();
             Owned=false;
             if(Hero!=null&&Motor.Dashing&&Hero.cState.dashing)
@@ -455,6 +476,7 @@ namespace CelesteSilk
             Camera.onPreCull-=BeforeRender;
             if(Hero!=null) { Hero.OnDeath-=ReleaseForDeath; Hero.OnHazardDeath-=ReleaseForDeath; }
             Stop(); strike.Dispose(); cloak.Dispose(); Pose.Dispose(); Edge.Dispose(); JellyArt.Dispose();
+            Refill.Dispose();
         }
     }
 }

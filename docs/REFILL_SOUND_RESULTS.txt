@@ -1,0 +1,182 @@
+Celeste Silk 0.7.2 / Windows Mono 1.1.33404
+
+sound
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS six slots with neutral skill, up tool, paired blue and yellow sockets
+SELFTEST PASS silk skill inside the mountain and red tool above the star
+SELFTEST PASS all seven menu connections are bidirectional in the native pane
+SELFTEST PASS all six slots open in template, save and tools pane
+SELFTEST PASS localized equip action 装备蔚蓝
+SELFTEST PASS crest name and equip glyphs exist in the menu font or its fallbacks
+SELFTEST PASS seven-slot migration opens all slots and preserves yellow priority, vacant=-1
+SELFTEST PASS seven-slot migration opens all slots and preserves yellow priority, vacant=5
+SELFTEST PASS seven-slot migration opens all slots and preserves yellow priority, vacant=6
+SELFTEST PASS six-slot migration is idempotent and leaves native crests unchanged
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 蔚蓝
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores all unlocked summit slots
+SELFTEST PASS built-in crystal decodes with signal and no clipping
+SELFTEST PASS invalid WAV falls back to crystal
+SELFTEST PASS optional local refill sample loaded
+SELFTEST PASS missing file keeps the original clip
+SELFTEST PASS truncated file preserves original sound
+SELFTEST PASS native loop loads the new local voice without restarting
+SELFTEST PASS voice level scales PCM without changing the source or duplicating the clip
+SELFTEST PASS memory performance keeps its original clip
+SELFTEST PASS voice setting restores original clip
+SELFTEST PASS replacing a mono WAV with stereo and a padded extra chunk updates the clip
+SELFTEST PASS removing the local file restores the original clip
+SELFTEST PASS hero audio source ready for crystal
+SELFTEST PASS default Up + Bind costs three silk
+SELFTEST PASS no purchase before dash unlock
+SELFTEST PASS Up + Bind intercepted at capacity 1
+SELFTEST PASS no charge at full capacity 1
+SELFTEST PASS insufficient silk leaves both resources intact 1
+SELFTEST PASS full and insufficient attempts show no flash 1
+SELFTEST PASS failed purchases are silent 1
+SELFTEST PASS first purchase capacity=1 dash=1 silk=6 tools=Active locked=False
+SELFTEST PASS one visible crystal above hero 1
+SELFTEST PASS first HUD gem pulses alone 1
+SELFTEST PASS one sound on first flash 1
+SELFTEST PASS held combo does not repeat or heal 1
+SELFTEST PASS held input does not replay sound 1
+SELFTEST PASS second press respects cap 1
+SELFTEST PASS one sound per purchased charge 1
+SELFTEST PASS purchased dash launches 1
+SELFTEST PASS immediate dash keeps feedback visible 1
+SELFTEST PASS flash expires and HUD returns to normal 1
+SELFTEST PASS Up + Bind intercepted at capacity 2
+SELFTEST PASS no charge at full capacity 2
+SELFTEST PASS insufficient silk leaves both resources intact 2
+SELFTEST PASS full and insufficient attempts show no flash 2
+SELFTEST PASS failed purchases are silent 2
+SELFTEST PASS first purchase capacity=2 dash=1 silk=6 tools=Active locked=False
+SELFTEST PASS one visible crystal above hero 2
+SELFTEST PASS first HUD gem pulses alone 2
+SELFTEST PASS one sound on first flash 2
+SELFTEST PASS held combo does not repeat or heal 2
+SELFTEST PASS held input does not replay sound 2
+SELFTEST PASS second press respects cap 2
+SELFTEST PASS one sound per purchased charge 2
+SELFTEST PASS second refill reuses crystal and pulses only second gem
+SELFTEST PASS purchased dash launches 2
+SELFTEST PASS immediate dash keeps feedback visible 2
+SELFTEST PASS flash expires and HUD returns to normal 2
+SELFTEST PASS silk lock prevents purchase
+SELFTEST PASS dash lock prevents purchase
+SELFTEST PASS zero volume keeps flash and silences refill
+SELFTEST PASS configured cost and exact balance
+SELFTEST PASS simultaneous refill and buffered dash spend once
+SELFTEST PASS silk purchase keeps wall grip
+SELFTEST PASS wall flash with HUD off
+SELFTEST PASS buffered dash and HUD-off wall refill both play
+SELFTEST PASS natural ground refill takes priority
+SELFTEST PASS control reset clears flash and free landing refill stays quiet
+SELFTEST PASS free landing refill does not play crystal
+SELFTEST PASS Bind alone enters native heal flow Bind Ground
+SELFTEST PASS flow native heal scene=Tut_01 route=Motor owned=True state=idle
+SELFTEST PASS ordinary Bind heals at native cost hp=5 silk=0
+SELFTEST PASS Architect keeps Up + Bind QC Start Ground
+SELFTEST PASS flow native quick craft scene=Tut_01 route=Inactive owned=False state=idle
+SELFTEST PASS Architect replenishes pins=12 silk=0
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=87 failed=0; restored original position and settings.
+
+soundLate
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS six slots with neutral skill, up tool, paired blue and yellow sockets
+SELFTEST PASS silk skill inside the mountain and red tool above the star
+SELFTEST PASS all seven menu connections are bidirectional in the native pane
+SELFTEST PASS all six slots open in template, save and tools pane
+SELFTEST PASS localized equip action 装备蔚蓝
+SELFTEST PASS crest name and equip glyphs exist in the menu font or its fallbacks
+SELFTEST PASS seven-slot migration opens all slots and preserves yellow priority, vacant=-1
+SELFTEST PASS seven-slot migration opens all slots and preserves yellow priority, vacant=5
+SELFTEST PASS seven-slot migration opens all slots and preserves yellow priority, vacant=6
+SELFTEST PASS six-slot migration is idempotent and leaves native crests unchanged
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 蔚蓝
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores all unlocked summit slots
+SELFTEST PASS built-in crystal decodes with signal and no clipping
+SELFTEST PASS invalid WAV falls back to crystal
+SELFTEST PASS optional local refill sample loaded
+SELFTEST PASS missing file keeps the original clip
+SELFTEST PASS truncated file preserves original sound
+SELFTEST PASS native loop loads the new local voice without restarting
+SELFTEST PASS voice level scales PCM without changing the source or duplicating the clip
+SELFTEST PASS memory performance keeps its original clip
+SELFTEST PASS voice setting restores original clip
+SELFTEST PASS replacing a mono WAV with stereo and a padded extra chunk updates the clip
+SELFTEST PASS removing the local file restores the original clip
+SELFTEST PASS hero audio source ready for crystal
+SELFTEST PASS default Up + Bind costs three silk
+SELFTEST PASS no purchase before dash unlock
+SELFTEST PASS Up + Bind intercepted at capacity 1
+SELFTEST PASS no charge at full capacity 1
+SELFTEST PASS insufficient silk leaves both resources intact 1
+SELFTEST PASS full and insufficient attempts show no flash 1
+SELFTEST PASS failed purchases are silent 1
+SELFTEST PASS first purchase capacity=1 dash=1 silk=6 tools=Active locked=False
+SELFTEST PASS one visible crystal above hero 1
+SELFTEST PASS first HUD gem pulses alone 1
+SELFTEST PASS one sound on first flash 1
+SELFTEST PASS held combo does not repeat or heal 1
+SELFTEST PASS held input does not replay sound 1
+SELFTEST PASS second press respects cap 1
+SELFTEST PASS one sound per purchased charge 1
+SELFTEST PASS purchased dash launches 1
+SELFTEST PASS immediate dash keeps feedback visible 1
+SELFTEST PASS flash expires and HUD returns to normal 1
+SELFTEST PASS Up + Bind intercepted at capacity 2
+SELFTEST PASS no charge at full capacity 2
+SELFTEST PASS insufficient silk leaves both resources intact 2
+SELFTEST PASS full and insufficient attempts show no flash 2
+SELFTEST PASS failed purchases are silent 2
+SELFTEST PASS first purchase capacity=2 dash=1 silk=6 tools=Active locked=False
+SELFTEST PASS one visible crystal above hero 2
+SELFTEST PASS first HUD gem pulses alone 2
+SELFTEST PASS one sound on first flash 2
+SELFTEST PASS held combo does not repeat or heal 2
+SELFTEST PASS held input does not replay sound 2
+SELFTEST PASS second press respects cap 2
+SELFTEST PASS one sound per purchased charge 2
+SELFTEST PASS second refill reuses crystal and pulses only second gem
+SELFTEST PASS purchased dash launches 2
+SELFTEST PASS immediate dash keeps feedback visible 2
+SELFTEST PASS flash expires and HUD returns to normal 2
+SELFTEST PASS silk lock prevents purchase
+SELFTEST PASS dash lock prevents purchase
+SELFTEST PASS zero volume keeps flash and silences refill
+SELFTEST PASS configured cost and exact balance
+SELFTEST PASS simultaneous refill and buffered dash spend once
+SELFTEST PASS silk purchase keeps wall grip
+SELFTEST PASS wall flash with HUD off
+SELFTEST PASS buffered dash and HUD-off wall refill both play
+SELFTEST PASS natural ground refill takes priority
+SELFTEST PASS control reset clears flash and free landing refill stays quiet
+SELFTEST PASS free landing refill does not play crystal
+SELFTEST PASS Bind alone enters native heal flow Bind Ground
+SELFTEST PASS flow native heal scene=Room_Forge route=Motor owned=True state=idle
+SELFTEST PASS ordinary Bind heals at native cost hp=10 silk=0
+SELFTEST PASS Architect keeps Up + Bind QC Start Ground
+SELFTEST PASS flow native quick craft scene=Room_Forge route=Inactive owned=False state=idle
+SELFTEST PASS Architect replenishes pins=24 silk=0
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=87 failed=0; restored original position and settings.
+

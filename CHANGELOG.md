@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.7.3 (Madeline)
+
+- The crest selection screen explains how to spend silk to restore one dash and shows the current cost. The native Up + Bind prompt follows your key bindings.
+- The refill flash and both charged HUD crystals are green. Empty slots, stamina and cloak colors stay the same.
+
+## 0.7.2 (Madeline)
+
+- Each successful silk refill plays a short original crystal sound alongside the flash. Adjust `Audio.RefillVolume` or set it to zero to mute.
+- To use a local sound, place a 16-bit PCM `DashRefill.wav` next to the plugin DLL and restart the game.
+
+## 0.7.1 (Madeline)
+
+- A successful silk refill flashes a blue crystal above the hero and briefly enlarges the restored HUD gem. The flash stays visible with the HUD off. You can dash immediately.
+
+## 0.7.0 (Madeline)
+
+- Open all six Madeline slots on new and existing saves. Keep equipped items under the existing seven-slot migration rules. Previously spent Memory Lockets are not refunded.
+- Hold Up and tap Bind in the air or on a wall to trade three silk for one dash. Each press restores at most one charge. Set the cost with `Movement.DashRefillCost`. Bind alone still heals.
+
+## 0.6.9 (Madeline)
+
+- Upward diagonal dashes keep their horizontal direction when bouncing off pods, balloons and mushrooms. Wavedashes follow the bounce unless you steer the other way.
+
+## 0.6.8 (Madeline)
+
+- Jump after a horizontal dash hits a pod, balloon or mushroom to perform a Super. Aim in the opposite direction to reverse the jump.
+- Share the fruit wavedash timing and refill rules. Preserve high bounces without a jump press and when striking through speed alone.
+
+## 0.6.7 (Madeline)
+
+- Use the remaining dash and wallbounce timing for jumps off fruit. Allow at least six ticks for wavedashes and eight for wallbounces even when contact comes late.
+- Match the full jump buffer on the contact tick. Keep the original high bounce and third-tick redash timing.
+
 ## 0.6.6 (Madeline)
 
 - Jump on a straight upward dash hit against a pod, balloon or mushroom to wallbounce once wall jumping is unlocked. Hold Jump for a taller wallbounce on walls and fruit.

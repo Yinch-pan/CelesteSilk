@@ -28,6 +28,18 @@ namespace CelesteSilk
         {
             if(___startWithFlipJump) Active(__instance)?.Flight.ConfirmFlip();
         }
+        // Only intercept the hero's idle Bind listener. Other Cast listeners
+        // (including ongoing heals) must receive the original button events.
+        internal static bool BindInput(HutongGames.PlayMaker.Actions.ListenForCast __instance)
+        {
+            var r=Runtime.Current;
+            if(r==null||!r.Owned||r.Hero==null||__instance.Fsm.Name!="Bind"||
+               __instance.State.Name!="Idle"||__instance.Owner!=r.Hero.gameObject) return true;
+            var input=Bridge.Input(r.Hero).inputActions;
+            if(!input.Cast.WasPressed||!input.Up.IsPressed||!r.Eligible||r.Motor.MaxDashes==0) return true;
+            r.QueueSilkRefill();
+            return false;
+        }
         internal static void Input(HeroController __instance,out bool __state)
         {
             __state=false;

@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.6.6</Version>
+    <Version>0.7.3</Version>
     <AssemblyName>CelesteSilk</AssemblyName>
     <GameRoot Condition="'$(GameRoot)' == ''">$(SILKSONG_GAME_ROOT)</GameRoot>
     <Managed>$(GameRoot)/Hollow Knight Silksong_Data/Managed</Managed>
@@ -14,6 +14,7 @@
   <ItemGroup Condition="'$(DeveloperTests)' == 'true'"><Reference Include="Newtonsoft.Json"><HintPath>$(Managed)/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference><Compile Include="../../tests/IntegrationHarness.cs" Link="IntegrationHarness.cs" /></ItemGroup>
   <ItemGroup Condition="'$(DeveloperTests)' == 'true'">
     <Compile Include="../../tests/Progression.cs" Link="Progression.cs" />
+    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.Addressables"><HintPath>$(Managed)/Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Unity.ResourceManager"><HintPath>$(Managed)/Unity.ResourceManager.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Managed)/UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
@@ -22,6 +23,7 @@
     <Reference Include="PlayMaker"><HintPath>$(Managed)/PlayMaker.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Managed)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
     <EmbeddedResource Include="Art/Summit.png" LogicalName="CelesteSilk.Summit.png" />
+    <EmbeddedResource Include="Art/CrystalPulse.wav" LogicalName="CelesteSilk.CrystalPulse.wav" />
     <EmbeddedResource Include="Art/SnowPeak.png" LogicalName="CelesteSilk.SnowPeak.png" />
     <EmbeddedResource Include="../../tests/Fixtures/SummitVoice.wav" LogicalName="CelesteSilk.TestVoice.wav" Condition="'$(DeveloperTests)' == 'true'" />
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(Managed)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>

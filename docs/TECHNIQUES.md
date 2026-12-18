@@ -19,7 +19,7 @@
 | 移动平台 | 横移遇墙受阻，升降台低顶蹲下，完全挤压时交还物理 | [平台测试](PROGRESSION_RESULTS.txt) |
 | Boss 转阶段与多部位 | 特殊归零回弹。共用血量的部位共用伤害间隔，独立目标可立即追击 | [舞者与战斗测试](BOSS_RESULTS.txt) |
 | 抓墙直接发射 | 按住抓墙键并按飞针键，自动朝外发射。贴墙落地后无需横移就能再冲 | [墙边发射测试](WALL_NEEDLE_RESULTS.txt) |
-| 特殊弹跳 | 花苞、气球和蘑菇八向命中补满冲刺。全部向上弹，只有斜上冲改变水平朝向。直下冲保留原版弹力 | [八向测试](SPRING_RESULTS.txt) |
+| 特殊弹跳 | 花苞、气球和蘑菇八向命中补满冲刺。全部向上弹，横冲和斜冲保持水平方向。直下冲保留原版弹力 | [八向测试](FRUIT_DIAGONAL_RESULTS.txt) |
 | 破茧回弹 | 冲破自己的死亡茧后沿来向弹开，补满冲刺。向下冲破茧后可以向上弹起再冲 | [破茧与回收测试](COCOON_RESULTS.txt) |
 | 机关与采集 | 纯冲刺和高速攻击按普通挥针交互。方向由接触前的动作决定，碰到实心机关也能触发 | [环境交互对照](INTERACTION_RESULTS.txt) |
 | 速度攻击 | 普通移动水平速率 ≥ 240，560 达到 3 倍针伤。持有披风时关闭 | [命中与产丝](COMBAT_RESULTS.txt) |
@@ -35,12 +35,13 @@
 | Super / Hyper | 260/105 与 325/52.5 | super、hyper |
 | Extended / Reverse | 地面补冲窗口、起跳朝向决定发射方向 | extended、extended-super、reverse-* |
 | Wavedash | 空中斜下冲刺接地变滑冲后起跳 | wavedash，轨迹第 25 帧为 325/52.5 且保留冲刺 |
-| 果子凌波 | 斜冲命中花苞、气球或蘑菇时按跳，反向输入可改变起跳方向。补满冲刺并以 Hyper 速度飞出 | [果子凌波实测](FRUIT_WAVE_RESULTS.txt) |
+| 果子 Super | 横冲命中后 6 至 10 帧内接跳。默认沿冲刺方向飞出，可反向。横速 260、纵速 105 | [横冲实测](FRUIT_SUPER_RESULTS.txt) |
+| 果子凌波 | 斜冲命中后 6 至 10 帧内接跳。反向输入可改变起跳方向，补满冲刺并以 Hyper 速度飞出 | [接跳时机实测](FRUIT_TIMING_RESULTS.txt) |
 | Ultra | 斜下冲刺落地横速乘 1.2，包括冲刺已结束后落地 | ultra；修复提前清空纵速导致增幅遗漏 |
 | Demo / Demohyper | 独立蹲冲输入、短实体框、水平蹲冲接 Hyper | demo-dash、air-demo、demohyper、reverse-demohyper |
 | 蹲 / 蹲跳 / 低顶 | 8×6 实体框、8×4 受伤框、不能站入固体 | crouch-*、duck-tunnel、实机低顶 |
 | Wall jump / Neutral | 130/105；无方向跳保留朝向、不扣抓墙体力 | wall-jump、wall-neutral |
-| Wallbounce | 贴墙上冲，或解锁蹬墙后直上冲命中果子接跳。横速 170，纵速 160，按住跳键最多 0.25 秒，默认持续纵速 200 | wallbounce |
+| Wallbounce | 贴墙上冲，或解锁蹬墙后直上冲命中果子，8 至 16 帧内接跳。横速 170，纵速 160，按住跳键最多 0.25 秒，默认持续纵速 200 | wallbounce、[果子实测](FRUIT_TIMING_RESULTS.txt) |
 | 抓墙 / 攀爬 / 疲劳 | 110 体力；上爬 45、下滑 80；静止/上爬消耗不同 | wall-climb、wall-stamina |
 | Climb jump / Wallboost | 27.5 体力、延迟离墙输入退还体力 | wall-climb-jump、wall-boost |
 | 翻顶 | 抓墙攀至边缘自动 hop，100/120 | wall-hop；修复点探测边界提前一帧 |

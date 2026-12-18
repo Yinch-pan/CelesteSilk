@@ -11,6 +11,7 @@ namespace CelesteSilk.Movement
         {
             horizontal.Clear(); vertical.Clear(); state=default;
         }
+        public void QueueRefill() => state.RefillPressed=true;
         public void Sample(float left,float right,float down,float up,float deadZone,
             bool jump,bool jumpPressed,bool dash,bool grab,bool demo,bool grabPressed=false,bool summon=false)
         {
@@ -39,7 +40,7 @@ namespace CelesteSilk.Movement
         public PlayerInput Take()
         {
             var next=state;
-            state.JumpPressed=state.DashPressed=state.CrouchDashPressed=state.GrabPressed=state.SummonPressed=false;
+            state.JumpPressed=state.DashPressed=state.CrouchDashPressed=state.GrabPressed=state.SummonPressed=state.RefillPressed=false;
             return next;
         }
     }

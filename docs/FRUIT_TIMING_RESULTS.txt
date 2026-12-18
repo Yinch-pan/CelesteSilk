@@ -1,0 +1,526 @@
+Celeste Silk 0.6.7 / Windows Mono 1.1.33404
+travel 为从冲刺发射到命中经过的运动帧数，发射当帧为 0。tick 为命中后按键的帧数。far 为远距离命中，miss 为超过窗口 1 帧才按跳，redash 为第 3 帧再冲。
+
+SELFTEST PASS native tools pane creates selectable summit entry
+SELFTEST PASS crest appears in native selection
+SELFTEST PASS embedded crest, selection silhouette and glow use independent textures
+SELFTEST PASS six slots with neutral skill, up tool, paired blue and yellow sockets
+SELFTEST PASS silk skill inside the mountain and red tool above the star
+SELFTEST PASS all seven menu connections are bidirectional in the native pane
+SELFTEST PASS localized equip action 装备蔚蓝
+SELFTEST PASS crest name and equip glyphs exist in the menu font or its fallbacks
+SELFTEST PASS seven-slot migration preserves blue unlocks and yellow priority, vacant=-1
+SELFTEST PASS seven-slot migration preserves blue unlocks and yellow priority, vacant=5
+SELFTEST PASS seven-slot migration preserves blue unlocks and yellow priority, vacant=6
+SELFTEST PASS custom crest fits the native inventory height without replacing Wanderer
+SELFTEST PASS crest localized name: 蔚蓝
+SELFTEST PASS other crests retain native movement
+SELFTEST PASS bonus crest excluded from base crest progress
+SELFTEST PASS independent slot layout and save data
+SELFTEST PASS save fallback leaves live crest untouched
+SELFTEST PASS save round trip restores summit slots
+SELFTEST PASS spring pod aim=(0.00, -1.00) v=(0.00, 193.33) dash=2 events=1
+SELFTEST PASS apex pod aim=(0.00, -1.00) rise=37.46662 travel=0 native=37.46662
+SELFTEST PASS native bounce released once pod
+SELFTEST PASS spring pod aim=(1.00, 0.00) v=(225.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(1.00, 0.00) rise=42.00003 travel=44.99999 native=37.46662
+SELFTEST PASS no delayed second launch pod (1.00, 0.00)
+SELFTEST PASS spring pod aim=(-1.00, 0.00) v=(-225.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(-1.00, 0.00) rise=42.00003 travel=-44.99999 native=37.46662
+SELFTEST PASS no delayed second launch pod (-1.00, 0.00)
+SELFTEST PASS spring pod aim=(0.00, 1.00) v=(0.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(0.00, 1.00) rise=42.00001 travel=0 native=37.46662
+SELFTEST PASS no delayed second launch pod (0.00, 1.00)
+SELFTEST PASS spring pod aim=(1.00, 1.00) v=(-225.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(1.00, 1.00) rise=42.00001 travel=-44.99999 native=37.46662
+SELFTEST PASS no delayed second launch pod (1.00, 1.00)
+SELFTEST PASS spring pod aim=(-1.00, 1.00) v=(225.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(-1.00, 1.00) rise=42.00001 travel=44.99999 native=37.46662
+SELFTEST PASS no delayed second launch pod (-1.00, 1.00)
+SELFTEST PASS spring pod aim=(1.00, -1.00) v=(225.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(1.00, -1.00) rise=42.00003 travel=44.99999 native=37.46662
+SELFTEST PASS no delayed second launch pod (1.00, -1.00)
+SELFTEST PASS spring pod aim=(-1.00, -1.00) v=(-225.00, 282.45) dash=2 events=0
+SELFTEST PASS apex pod aim=(-1.00, -1.00) rise=42.00003 travel=-44.99999 native=37.46662
+SELFTEST PASS no delayed second launch pod (-1.00, -1.00)
+SELFTEST PASS spring pod aim=(0.00, 0.00) v=(160.00, 0.00) dash=0 events=0
+SELFTEST PASS fruit pod (1.00, 1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) buffer travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, 1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit pod (1.00, 1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit pod (-1.00, 1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) buffer travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, 1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit pod (-1.00, 1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit pod (1.00, -1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) buffer travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, -1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit pod (1.00, -1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit pod (-1.00, -1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) buffer travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, -1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit pod (-1.00, -1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit pod (1.00, 1.00) late travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, 1.00) late travel=0 tick=10 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, 1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit pod (1.00, 1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit pod (-1.00, 1.00) late travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, 1.00) late travel=0 tick=10 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, 1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit pod (-1.00, 1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit pod (1.00, -1.00) late travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, -1.00) late travel=0 tick=10 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, -1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit pod (1.00, -1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit pod (-1.00, -1.00) late travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, -1.00) late travel=0 tick=10 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, -1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit pod (-1.00, -1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit pod (1.00, 1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, 1.00) reverse travel=0 tick=3 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, 1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit pod (1.00, 1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit pod (-1.00, 1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, 1.00) reverse travel=0 tick=3 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, 1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit pod (-1.00, 1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit pod (1.00, -1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, -1.00) reverse travel=0 tick=3 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, -1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit pod (1.00, -1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit pod (-1.00, -1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, -1.00) reverse travel=0 tick=3 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, -1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit pod (-1.00, -1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit pod (1.00, 1.00) miss travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, 1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit pod (-1.00, 1.00) miss travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, 1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit pod (1.00, -1.00) miss travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, -1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit pod (-1.00, -1.00) miss travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, -1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit pod (1.00, 1.00) close travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) close travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, 1.00) close travel=0 no second hit
+SELFTEST PASS fruit pod (1.00, 1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit pod (-1.00, 1.00) close travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) close travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, 1.00) close travel=0 no second hit
+SELFTEST PASS fruit pod (-1.00, 1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit pod (1.00, -1.00) close travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) close travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, -1.00) close travel=0 no second hit
+SELFTEST PASS fruit pod (1.00, -1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit pod (-1.00, -1.00) close travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) close travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, -1.00) close travel=0 no second hit
+SELFTEST PASS fruit pod (-1.00, -1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit pod (0.00, 1.00) wallbounce travel=0 contact timing
+SELFTEST PASS fruit pod (0.00, 1.00) wallbounce travel=0 tick=16 held jump keeps high bounce
+SELFTEST PASS fruit pod (0.00, 1.00) wallbounce travel=0 tick=16 kicks left with full charges
+SELFTEST PASS fruit pod (0.00, 1.00) wallbounce travel=0 tick=16 sustained rise
+SELFTEST PASS fruit pod (0.00, 1.00) wallMiss travel=0 contact timing
+SELFTEST PASS fruit pod (0.00, 1.00) wallMiss travel=0 tick=17 held jump keeps high bounce
+SELFTEST PASS fruit pod (0.00, 1.00) wallMiss travel=0 tick=17 late press keeps rise
+SELFTEST PASS fruit pod (1.00, 1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, 1.00) farWave travel=4 tick=6 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, 1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit pod (1.00, 1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit pod (-1.00, 1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, 1.00) farWave travel=4 tick=6 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, 1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit pod (-1.00, 1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit pod (1.00, -1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, -1.00) farWave travel=4 tick=6 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (1.00, -1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit pod (1.00, -1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit pod (-1.00, -1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, -1.00) farWave travel=4 tick=6 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit pod (-1.00, -1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit pod (-1.00, -1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit pod (0.00, 1.00) farWall travel=8 contact timing
+SELFTEST PASS fruit pod (0.00, 1.00) farWall travel=8 tick=8 held jump keeps high bounce
+SELFTEST PASS fruit pod (0.00, 1.00) farWall travel=8 tick=8 kicks left with full charges
+SELFTEST PASS fruit pod (0.00, 1.00) farWall travel=8 tick=8 sustained rise
+SELFTEST PASS fruit pod (1.00, 1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, 1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit pod (-1.00, 1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, 1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit pod (1.00, -1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, -1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit pod (-1.00, -1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, -1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit pod (0.00, 1.00) farWallMiss travel=8 contact timing
+SELFTEST PASS fruit pod (0.00, 1.00) farWallMiss travel=8 tick=9 held jump keeps high bounce
+SELFTEST PASS fruit pod (0.00, 1.00) farWallMiss travel=8 tick=9 late press keeps rise
+SELFTEST PASS fruit pod (1.00, 1.00) redash travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, 1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, 1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit pod (-1.00, 1.00) redash travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, 1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, 1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit pod (1.00, -1.00) redash travel=0 contact timing
+SELFTEST PASS fruit pod (1.00, -1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (1.00, -1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit pod (-1.00, -1.00) redash travel=0 contact timing
+SELFTEST PASS fruit pod (-1.00, -1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit pod (-1.00, -1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS spring balloon aim=(0.00, -1.00) v=(0.00, 188.89) dash=2 events=1
+SELFTEST PASS apex balloon aim=(0.00, -1.00) rise=68.48886 travel=0 native=68.48886
+SELFTEST PASS native bounce released once balloon
+SELFTEST PASS spring balloon aim=(1.00, 0.00) v=(225.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(1.00, 0.00) rise=69.00003 travel=48 native=68.48886
+SELFTEST PASS no delayed second launch balloon (1.00, 0.00)
+SELFTEST PASS spring balloon aim=(-1.00, 0.00) v=(-225.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(-1.00, 0.00) rise=69.00003 travel=-48 native=68.48886
+SELFTEST PASS no delayed second launch balloon (-1.00, 0.00)
+SELFTEST PASS spring balloon aim=(0.00, 1.00) v=(0.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(0.00, 1.00) rise=69.00001 travel=0 native=68.48886
+SELFTEST PASS no delayed second launch balloon (0.00, 1.00)
+SELFTEST PASS spring balloon aim=(1.00, 1.00) v=(-225.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(1.00, 1.00) rise=69.00001 travel=-48 native=68.48886
+SELFTEST PASS no delayed second launch balloon (1.00, 1.00)
+SELFTEST PASS spring balloon aim=(-1.00, 1.00) v=(225.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(-1.00, 1.00) rise=69.00001 travel=48 native=68.48886
+SELFTEST PASS no delayed second launch balloon (-1.00, 1.00)
+SELFTEST PASS spring balloon aim=(1.00, -1.00) v=(225.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(1.00, -1.00) rise=69.00003 travel=48 native=68.48886
+SELFTEST PASS no delayed second launch balloon (1.00, -1.00)
+SELFTEST PASS spring balloon aim=(-1.00, -1.00) v=(-225.00, 359.92) dash=2 events=0
+SELFTEST PASS apex balloon aim=(-1.00, -1.00) rise=69.00003 travel=-48 native=68.48886
+SELFTEST PASS no delayed second launch balloon (-1.00, -1.00)
+SELFTEST PASS spring balloon aim=(0.00, 0.00) v=(160.00, 0.00) dash=0 events=0
+SELFTEST PASS fruit balloon (1.00, 1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) buffer travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, 1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit balloon (1.00, 1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, 1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) buffer travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, 1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit balloon (-1.00, 1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit balloon (1.00, -1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) buffer travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, -1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit balloon (1.00, -1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, -1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) buffer travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, -1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit balloon (-1.00, -1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit balloon (1.00, 1.00) late travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, 1.00) late travel=0 tick=10 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, 1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit balloon (1.00, 1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, 1.00) late travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, 1.00) late travel=0 tick=10 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, 1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit balloon (-1.00, 1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit balloon (1.00, -1.00) late travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, -1.00) late travel=0 tick=10 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, -1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit balloon (1.00, -1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, -1.00) late travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, -1.00) late travel=0 tick=10 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, -1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit balloon (-1.00, -1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit balloon (1.00, 1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, 1.00) reverse travel=0 tick=3 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, 1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit balloon (1.00, 1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, 1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, 1.00) reverse travel=0 tick=3 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, 1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit balloon (-1.00, 1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit balloon (1.00, -1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, -1.00) reverse travel=0 tick=3 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, -1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit balloon (1.00, -1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, -1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, -1.00) reverse travel=0 tick=3 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, -1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit balloon (-1.00, -1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit balloon (1.00, 1.00) miss travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, 1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit balloon (-1.00, 1.00) miss travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, 1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit balloon (1.00, -1.00) miss travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, -1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit balloon (-1.00, -1.00) miss travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, -1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit balloon (1.00, 1.00) close travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) close travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, 1.00) close travel=0 no second hit
+SELFTEST PASS fruit balloon (1.00, 1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, 1.00) close travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) close travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, 1.00) close travel=0 no second hit
+SELFTEST PASS fruit balloon (-1.00, 1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit balloon (1.00, -1.00) close travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) close travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, -1.00) close travel=0 no second hit
+SELFTEST PASS fruit balloon (1.00, -1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, -1.00) close travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) close travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, -1.00) close travel=0 no second hit
+SELFTEST PASS fruit balloon (-1.00, -1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit balloon (0.00, 1.00) wallbounce travel=0 contact timing
+SELFTEST PASS fruit balloon (0.00, 1.00) wallbounce travel=0 tick=16 held jump keeps high bounce
+SELFTEST PASS fruit balloon (0.00, 1.00) wallbounce travel=0 tick=16 kicks left with full charges
+SELFTEST PASS fruit balloon (0.00, 1.00) wallbounce travel=0 tick=16 sustained rise
+SELFTEST PASS fruit balloon (0.00, 1.00) wallMiss travel=0 contact timing
+SELFTEST PASS fruit balloon (0.00, 1.00) wallMiss travel=0 tick=17 held jump keeps high bounce
+SELFTEST PASS fruit balloon (0.00, 1.00) wallMiss travel=0 tick=17 late press keeps rise
+SELFTEST PASS fruit balloon (1.00, 1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, 1.00) farWave travel=4 tick=6 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, 1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit balloon (1.00, 1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, 1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, 1.00) farWave travel=4 tick=6 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, 1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit balloon (-1.00, 1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit balloon (1.00, -1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, -1.00) farWave travel=4 tick=6 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (1.00, -1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit balloon (1.00, -1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit balloon (-1.00, -1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, -1.00) farWave travel=4 tick=6 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit balloon (-1.00, -1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit balloon (-1.00, -1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit balloon (0.00, 1.00) farWall travel=8 contact timing
+SELFTEST PASS fruit balloon (0.00, 1.00) farWall travel=8 tick=8 held jump keeps high bounce
+SELFTEST PASS fruit balloon (0.00, 1.00) farWall travel=8 tick=8 kicks left with full charges
+SELFTEST PASS fruit balloon (0.00, 1.00) farWall travel=8 tick=8 sustained rise
+SELFTEST PASS fruit balloon (1.00, 1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, 1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit balloon (-1.00, 1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, 1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit balloon (1.00, -1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, -1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit balloon (-1.00, -1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, -1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit balloon (0.00, 1.00) farWallMiss travel=8 contact timing
+SELFTEST PASS fruit balloon (0.00, 1.00) farWallMiss travel=8 tick=9 held jump keeps high bounce
+SELFTEST PASS fruit balloon (0.00, 1.00) farWallMiss travel=8 tick=9 late press keeps rise
+SELFTEST PASS fruit balloon (1.00, 1.00) redash travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, 1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, 1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit balloon (-1.00, 1.00) redash travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, 1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, 1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit balloon (1.00, -1.00) redash travel=0 contact timing
+SELFTEST PASS fruit balloon (1.00, -1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (1.00, -1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit balloon (-1.00, -1.00) redash travel=0 contact timing
+SELFTEST PASS fruit balloon (-1.00, -1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit balloon (-1.00, -1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS spring shroom aim=(0.00, -1.00) v=(0.00, 277.78) dash=2 events=0
+SELFTEST PASS apex shroom aim=(0.00, -1.00) rise=55.1111 travel=0 native=55.1111
+SELFTEST PASS native bounce released once shroom
+SELFTEST PASS spring shroom aim=(1.00, 0.00) v=(225.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(1.00, 0.00) rise=56.00003 travel=46.99999 native=55.1111
+SELFTEST PASS no delayed second launch shroom (1.00, 0.00)
+SELFTEST PASS spring shroom aim=(-1.00, 0.00) v=(-225.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(-1.00, 0.00) rise=56.00003 travel=-46.99999 native=55.1111
+SELFTEST PASS no delayed second launch shroom (-1.00, 0.00)
+SELFTEST PASS spring shroom aim=(0.00, 1.00) v=(0.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(0.00, 1.00) rise=56.00001 travel=0 native=55.1111
+SELFTEST PASS no delayed second launch shroom (0.00, 1.00)
+SELFTEST PASS spring shroom aim=(1.00, 1.00) v=(-225.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(1.00, 1.00) rise=56.00001 travel=-46.99999 native=55.1111
+SELFTEST PASS no delayed second launch shroom (1.00, 1.00)
+SELFTEST PASS spring shroom aim=(-1.00, 1.00) v=(225.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(-1.00, 1.00) rise=56.00001 travel=46.99999 native=55.1111
+SELFTEST PASS no delayed second launch shroom (-1.00, 1.00)
+SELFTEST PASS spring shroom aim=(1.00, -1.00) v=(225.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(1.00, -1.00) rise=56.00003 travel=46.99999 native=55.1111
+SELFTEST PASS no delayed second launch shroom (1.00, -1.00)
+SELFTEST PASS spring shroom aim=(-1.00, -1.00) v=(-225.00, 324.99) dash=2 events=0
+SELFTEST PASS apex shroom aim=(-1.00, -1.00) rise=56.00003 travel=-46.99999 native=55.1111
+SELFTEST PASS no delayed second launch shroom (-1.00, -1.00)
+SELFTEST PASS spring shroom aim=(0.00, 0.00) v=(160.00, 0.00) dash=0 events=0
+SELFTEST PASS fruit shroom (1.00, 1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) buffer travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, 1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit shroom (1.00, 1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, 1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) buffer travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, 1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit shroom (-1.00, 1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit shroom (1.00, -1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) buffer travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, -1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit shroom (1.00, -1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, -1.00) buffer travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) buffer travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, -1.00) buffer travel=0 no second hit
+SELFTEST PASS fruit shroom (-1.00, -1.00) buffer travel=0 next dash spends one
+SELFTEST PASS fruit shroom (1.00, 1.00) late travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, 1.00) late travel=0 tick=10 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, 1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit shroom (1.00, 1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, 1.00) late travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, 1.00) late travel=0 tick=10 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, 1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit shroom (-1.00, 1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit shroom (1.00, -1.00) late travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, -1.00) late travel=0 tick=10 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, -1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit shroom (1.00, -1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, -1.00) late travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) late travel=0 tick=10 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, -1.00) late travel=0 tick=10 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, -1.00) late travel=0 tick=10 no second hit
+SELFTEST PASS fruit shroom (-1.00, -1.00) late travel=0 tick=10 next dash spends one
+SELFTEST PASS fruit shroom (1.00, 1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, 1.00) reverse travel=0 tick=3 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, 1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit shroom (1.00, 1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, 1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, 1.00) reverse travel=0 tick=3 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, 1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit shroom (-1.00, 1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit shroom (1.00, -1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, -1.00) reverse travel=0 tick=3 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, -1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit shroom (1.00, -1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, -1.00) reverse travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) reverse travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, -1.00) reverse travel=0 tick=3 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, -1.00) reverse travel=0 tick=3 no second hit
+SELFTEST PASS fruit shroom (-1.00, -1.00) reverse travel=0 tick=3 next dash spends one
+SELFTEST PASS fruit shroom (1.00, 1.00) miss travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, 1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit shroom (-1.00, 1.00) miss travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, 1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit shroom (1.00, -1.00) miss travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, -1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit shroom (-1.00, -1.00) miss travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) miss travel=0 tick=11 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, -1.00) miss travel=0 tick=11 late press keeps rise
+SELFTEST PASS fruit shroom (1.00, 1.00) close travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) close travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, 1.00) close travel=0 no second hit
+SELFTEST PASS fruit shroom (1.00, 1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, 1.00) close travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) close travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, 1.00) close travel=0 no second hit
+SELFTEST PASS fruit shroom (-1.00, 1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit shroom (1.00, -1.00) close travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) close travel=0 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, -1.00) close travel=0 no second hit
+SELFTEST PASS fruit shroom (1.00, -1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, -1.00) close travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) close travel=0 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, -1.00) close travel=0 no second hit
+SELFTEST PASS fruit shroom (-1.00, -1.00) close travel=0 next dash spends one
+SELFTEST PASS fruit shroom (0.00, 1.00) wallbounce travel=0 contact timing
+SELFTEST PASS fruit shroom (0.00, 1.00) wallbounce travel=0 tick=16 held jump keeps high bounce
+SELFTEST PASS fruit shroom (0.00, 1.00) wallbounce travel=0 tick=16 kicks left with full charges
+SELFTEST PASS fruit shroom (0.00, 1.00) wallbounce travel=0 tick=16 sustained rise
+SELFTEST PASS fruit shroom (0.00, 1.00) wallMiss travel=0 contact timing
+SELFTEST PASS fruit shroom (0.00, 1.00) wallMiss travel=0 tick=17 held jump keeps high bounce
+SELFTEST PASS fruit shroom (0.00, 1.00) wallMiss travel=0 tick=17 late press keeps rise
+SELFTEST PASS fruit shroom (1.00, 1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, 1.00) farWave travel=4 tick=6 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, 1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit shroom (1.00, 1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, 1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, 1.00) farWave travel=4 tick=6 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, 1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit shroom (-1.00, 1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit shroom (1.00, -1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, -1.00) farWave travel=4 tick=6 launch vx=325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (1.00, -1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit shroom (1.00, -1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit shroom (-1.00, -1.00) farWave travel=4 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) farWave travel=4 tick=6 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, -1.00) farWave travel=4 tick=6 launch vx=-325 vy=52.5 dash=2 action=hyper
+SELFTEST PASS fruit shroom (-1.00, -1.00) farWave travel=4 tick=6 no second hit
+SELFTEST PASS fruit shroom (-1.00, -1.00) farWave travel=4 tick=6 next dash spends one
+SELFTEST PASS fruit shroom (0.00, 1.00) farWall travel=8 contact timing
+SELFTEST PASS fruit shroom (0.00, 1.00) farWall travel=8 tick=8 held jump keeps high bounce
+SELFTEST PASS fruit shroom (0.00, 1.00) farWall travel=8 tick=8 kicks left with full charges
+SELFTEST PASS fruit shroom (0.00, 1.00) farWall travel=8 tick=8 sustained rise
+SELFTEST PASS fruit shroom (1.00, 1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, 1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit shroom (-1.00, 1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, 1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit shroom (1.00, -1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, -1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit shroom (-1.00, -1.00) farMiss travel=4 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) farMiss travel=4 tick=7 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, -1.00) farMiss travel=4 tick=7 late press keeps rise
+SELFTEST PASS fruit shroom (0.00, 1.00) farWallMiss travel=8 contact timing
+SELFTEST PASS fruit shroom (0.00, 1.00) farWallMiss travel=8 tick=9 held jump keeps high bounce
+SELFTEST PASS fruit shroom (0.00, 1.00) farWallMiss travel=8 tick=9 late press keeps rise
+SELFTEST PASS fruit shroom (1.00, 1.00) redash travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, 1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, 1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit shroom (-1.00, 1.00) redash travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, 1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, 1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit shroom (1.00, -1.00) redash travel=0 contact timing
+SELFTEST PASS fruit shroom (1.00, -1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (1.00, -1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS fruit shroom (-1.00, -1.00) redash travel=0 contact timing
+SELFTEST PASS fruit shroom (-1.00, -1.00) redash travel=0 tick=3 held jump keeps high bounce
+SELFTEST PASS fruit shroom (-1.00, -1.00) redash travel=0 tick=3 cancels jump window
+SELFTEST PASS switch-back survives save snapshot
+SELFTEST PASS unequip restores native motion and attack
+SELFTEST PASS other crests retain their own audio
+SELFTEST COMPLETE passed=522 failed=0; restored original position and settings.

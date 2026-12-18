@@ -42,7 +42,14 @@ namespace CelesteSilk
             // OnValidate or linking it as Wanderer's upgrade.
             Set("previousVersion",template);
             Set("slots",CreateSlots());
-            Set("hasCustomAction",false);
+            // The inventory resolves the current keyboard or controller binding.
+            Set("customButtonCombo",new InventoryItemComboButtonPromptDisplay.Display {
+                ActionButton=GlobalEnums.HeroActionButton.CAST,
+                DirectionModifier=AttackToolBinding.Up,
+                PromptText=new LocalisedString(Id,"refill"),
+                ShowHold=false
+            });
+            Set("hasCustomAction",true);
             Set("displayName",new LocalisedString(Id,"name"));
             Set("description",new LocalisedString(Id,"description"));
             Set("equipText",new LocalisedString(Id,"equip"));
@@ -66,7 +73,7 @@ namespace CelesteSilk
                 => new ToolCrest.SlotInfo {
                     Type=type, Position=new Vector2(x,y),
                     AttackBinding=type==ToolItemType.Red?AttackToolBinding.Up:AttackToolBinding.Neutral,
-                    IsLocked=type==ToolItemType.Blue,
+                    IsLocked=false,
                     NavUpIndex=up, NavDownIndex=down, NavLeftIndex=left, NavRightIndex=right,
                     NavUpFallbackIndex=up==2||up==3?1:-1, NavDownFallbackIndex=-1,
                     NavLeftFallbackIndex=left==2?4:-1, NavRightFallbackIndex=right==3?5:-1
@@ -88,15 +95,24 @@ namespace CelesteSilk
             bool traditional=language==LanguageCode.ZH_TW||language==LanguageCode.ZH_HK;
             string name=traditional?"蔚藍":zh?"蔚蓝":"Madeline";
             __result=__instance.Key switch {
-                "description" when Runtime.ReplacesAttack(HeroController.instance)=>zh?
-                    "按住攻击键攀墙或抓住披风滑翔。冲刺和高速移动均可攻击。命中恢复一格，击杀或下冲弹起补满。":
-                    "Hold Attack to climb or catch the cloak. Dash or move at speed to strike. Hits restore one dash. Kills and downward bounces refill all.",
-                "description"=>zh?"八向冲刺，攀墙越岭。冲撞敌人后弹开，恢复一次冲刺，可立即改向追击。":
-                    "Climb walls and dash in eight directions. Strike a foe mid-dash to rebound and regain a dash.",
+                "description"=>Description(zh,traditional,Plugin.Instance!.DashRefillCost.Value),
+                "refill"=>traditional?"恢復衝刺":zh?"恢复冲刺":"Restore Dash",
                 "equip"=>(traditional?"裝備":zh?"装备":"Equip ")+name,
                 _=>name
             };
             return false;
+        }
+        static string Description(bool zh,bool traditional,int cost)
+        {
+            bool grab=Runtime.ReplacesAttack(HeroController.instance);
+            if(traditional)
+                return (grab?"按住攻擊鍵攀牆或抓住披風。":"八向衝刺，攀牆越嶺。")+
+                    $"衝撞敵人可恢復衝刺。\n在空中或攀牆時，按住上方向，再點按縛絲鍵（治療鍵）。\n每次消耗{cost}格靈絲，恢復1次衝刺。";
+            if(zh)
+                return (grab?"按住攻击键攀墙或抓住披风。":"八向冲刺，攀墙越岭。")+
+                    $"冲撞敌人可恢复冲刺。\n在空中或攀墙时，按住上方向，再点按缚丝键（治疗键）。\n每次消耗{cost}格灵丝，恢复1次冲刺。";
+            return (grab?"Hold Attack to climb or catch the cloak. ":"Dash in eight directions and climb walls. ")+
+                $"Hits restore dashes.\nIn midair or on a wall, hold Up and tap Bind.\nEach tap spends {cost} silk to restore one dash.";
         }
         internal static void Prepare()
         {
@@ -113,15 +129,28 @@ namespace CelesteSilk
         {
             var data=equips.GetData(Id);
             var old=data.Slots;
-            if(old==null||old.Count!=7) return;
-            var slots=new List<ToolCrestsData.SlotData>{old[0],old[1],old[2],old[3],old[5],old[6]};
-            for(int i=4;i<6;i++)
+            if(old==null||(old.Count!=6&&old.Count!=7)) return;
+            if(old.Count==6&&old.TrueForAll(slot=>slot.IsUnlocked)) return;
+            var slots=old.Count==6?new List<ToolCrestsData.SlotData>(old):
+                new List<ToolCrestsData.SlotData>{old[0],old[1],old[2],old[3],old[5],old[6]};
+            if(old.Count==7)
             {
-                if(!string.IsNullOrEmpty(slots[i].EquippedTool)) continue;
+                for(int i=4;i<6;i++)
+                {
+                    if(!string.IsNullOrEmpty(slots[i].EquippedTool)) continue;
+                    var slot=slots[i];
+                    slot.EquippedTool=old[4].EquippedTool;
+                    slots[i]=slot;
+                    break;
+                }
+            }
+            // Only Madeline's slot flags change. Keep equipped tools and
+            // leave the player's Memory Lockets and other crests untouched.
+            for(int i=0;i<slots.Count;i++)
+            {
                 var slot=slots[i];
-                slot.EquippedTool=old[4].EquippedTool;
+                slot.IsUnlocked=true;
                 slots[i]=slot;
-                break;
             }
             data.Slots=slots;
             equips.SetData(Id,data);

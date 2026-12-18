@@ -17,4 +17,5 @@ src/CelesteSilk/Art/Summit-prompt.txt in the source package.
 The crouch sequence samples sprite frames from the installed game at runtime.
 tests/Fixtures/SummitVoice.wav is synthesized nonverbal speech for the
 developer tests. It contains no samples from Celeste or Silksong.
-The installation archive contains no replacement audio. Optional local WAV files are supplied separately by players.
+CrystalPulse.wav is an original synthesized glass impact effect for this mod.
+It is embedded in the plugin. Optional replacement WAV files are supplied separately by players.

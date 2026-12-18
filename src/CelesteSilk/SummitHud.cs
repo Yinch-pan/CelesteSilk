@@ -67,10 +67,10 @@ namespace CelesteSilk
             float u=Mathf.Abs(x),v=Mathf.Abs(y),edge=u*1.38f+v;
             if(edge>=11) return Color.clear;
             if(edge>=9.2f) return Ink;
-            if(edge>=7.4f) return ready?Silver:new Color(.59f,.56f,.64f);
+            if(edge>=7.4f) return ready?DashCrystal.Rim:new Color(.59f,.56f,.64f);
             if(!ready) return Ink;
             if((u+.5f)*(v+.5f)<3.1f) return Color.white;
-            return y>x*.7f?Ice:new Color(.18f,.51f,.8f);
+            return y>x*.7f?DashCrystal.Light:DashCrystal.Shade;
         }
         static Texture2D Paint(Func<float,float,Color> pixel)
         {
@@ -142,6 +142,8 @@ namespace CelesteSilk
             left.transform.localPosition=new Vector3(right.enabled?-9:0,27)/Units;
             left.sprite=m.Dashes>0?full:empty;
             right.sprite=m.Dashes>1?full:empty;
+            left.transform.localScale=Vector3.one*(m.Dashes>0?r.Refill.GemScale(1):1);
+            right.transform.localScale=Vector3.one*(m.Dashes>1?r.Refill.GemScale(2):1);
             int stamina=Mathf.Clamp(Mathf.CeilToInt(m.Stamina),0,110);
             gauge.enabled=stamina>0;
             if(gauge.enabled) gauge.sprite=Arc(stamina);

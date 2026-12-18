@@ -91,11 +91,17 @@ namespace CelesteSilk
                 current.SetValue(action,new InControl.InputControlState{State=down,Value=down?1:0});
                 last.SetValue(action,new InControl.InputControlState{State=wasDown,Value=wasDown?1:0});
                 frame.SetValue(r,-1);
+                if(action==Bridge.Input(r.Hero).inputActions.Cast)
+                {
+                    var bind=PlayMakerFSM.FindFsmOnGameObject(r.Hero.gameObject,"Bind");
+                    var listener=System.Array.Find(bind.Fsm.ActiveState.Actions,a=>a is HutongGames.PlayMaker.Actions.ListenForCast);
+                    listener.OnUpdate();
+                }
                 HarmonyLib.AccessTools.Method(typeof(HeroController),"LookForQueueInput").Invoke(r.Hero,null);
                 var first=controls.Take();
                 r.SampleInput();
                 var second=controls.Take();
-                if(second.JumpPressed||second.DashPressed||second.GrabPressed) throw new System.Exception("Repeated input edge");
+                if(second.JumpPressed||second.DashPressed||second.GrabPressed||second.RefillPressed) throw new System.Exception("Repeated input edge");
                 return first;
             }
             finally
@@ -1516,17 +1522,24 @@ namespace CelesteSilk
             }
             float nativeRise=0;
             foreach(string kind in new[]{"pod","balloon","shroom"})
-            foreach(string mode in new[]{"bounce","buffer","late","reverse","miss","close","wallbounce"})
+            foreach(string mode in new[]{"bounce","buffer","late","reverse","miss","close","wallbounce",
+                "wallMiss","farWave","farWall","farMiss","farWallMiss","redash"})
             foreach(var aim in new[]{Vector2.down,Vector2.right,Vector2.left,Vector2.up,new Vector2(1,1),new Vector2(-1,1),
                 new Vector2(1,-1),new Vector2(-1,-1),Vector2.zero})
             {
-                if(mode=="wallbounce"&&aim!=Vector2.up) continue;
-                if(mode!="bounce"&&mode!="wallbounce"&&(aim.x==0||aim.y==0)) continue;
-                r.TestNoFreeze=mode!="close";
+                bool wall=mode is "wallbounce" or "wallMiss" or "farWall" or "farWallMiss";
+                bool far=mode.StartsWith("far");
+                bool miss=mode is "miss" or "wallMiss" or "farMiss" or "farWallMiss";
+                if(wall&&aim!=Vector2.up) continue;
+                if(mode!="bounce"&&!wall&&aim.x==0) continue;
+                r.TestNoFreeze=mode!="close"&&mode!="late"&&!wall;
                 yield return Place(r,start);
                 bool off=aim==Vector2.zero;
                 var dir=off?Vector2.right:aim.normalized;
-                var obj=Box("spring "+kind,r.Body.position+r.FeetOffset+(Vector2.up*5.5f+dir*(mode=="close"?2:8))*b,Vector2.one*4*b);
+                // Aim the dash front at the near edge, two body units
+                // below the centre on a straight upward approach.
+                float distance=far&&wall?10*b+34*r.Scale:(mode=="close"?2:8)*b+(far?25*r.Scale:0);
+                var obj=Box("spring "+kind,r.Body.position+r.FeetOffset+Vector2.up*5.5f*b+dir*distance,Vector2.one*4*b);
                 try
                 {
                     obj.SetActive(false);obj.layer=19;
@@ -1565,19 +1578,40 @@ namespace CelesteSilk
                         input.JumpPressed=mode=="buffer"||mode=="close";
                         yield return Steps(r,1,input);
                         input.JumpPressed=false;
-                        for(int i=0;i<14&&m.Dashing;i++) yield return Steps(r,1,input);
-                        string label="fruit wave "+kind+" "+aim+" "+mode;
-                        int exit=(int)(aim.y>0?-aim.x:aim.x);
+                        int travel=0;
+                        for(int i=0;i<14&&m.Dashing;i++)
+                        {
+                            if(!m.WaitingForAim) travel++;
+                            yield return Steps(r,1,input);
+                        }
+                        int delay=wall?(far?8:16):(far?6:10);
+                        if(miss) delay++;
+                        if(mode=="reverse"||mode=="redash") delay=3;
+                        string label="fruit "+kind+" "+aim+" "+mode+" travel="+travel;
+                        Check(far?travel>=(wall?8:4)&&travel<=9:travel==0,label+" contact timing");
+                        int exit=(int)aim.x;
                         if(mode!="buffer"&&mode!="close")
                         {
+                            label+=" tick="+delay;
                             Check(m.Action=="spring"&&m.Dashes==2&&m.SpringJumpPending,label+" held jump keeps high bounce");
-                            yield return Steps(r,mode=="miss"?3:2,input);
+                            yield return Steps(r,delay-1,input);
+                            if(mode=="redash")
+                            {
+                                yield return Steps(r,1,new PlayerInput{X=1,DashPressed=true});
+                                Check(m.DashStarted&&!m.SpringJumpPending&&m.Dashes==1,label+" cancels jump window");
+                                continue;
+                            }
                             if(mode=="reverse") {input.X=-input.X;exit=-exit;}
-                            if(mode=="wallbounce") input.X=-1;
+                            if(wall) input.X=-1;
                             input.JumpPressed=true;
                             yield return Steps(r,1,input);
                         }
-                        if(mode=="wallbounce")
+                        if(miss)
+                        {
+                            Check(!m.Jumped&&!m.SpringJumpPending&&m.SpeedY>0&&m.Dashes==2,label+" late press keeps rise");
+                            continue;
+                        }
+                        if(wall)
                         {
                             Check(r.Owned&&m.Jumped&&m.Action=="wallbounce"&&m.SpeedX==-170&&m.SpeedY==160&&m.Dashes==2,
                                   label+" kicks left with full charges");
@@ -1585,17 +1619,15 @@ namespace CelesteSilk
                             Check(!m.Jumped&&Mathf.Abs(m.SpeedY-160*m.HeldJumpScale)<.01f,label+" sustained rise");
                             continue;
                         }
-                        if(mode=="miss")
-                        {
-                            Check(!m.Jumped&&!m.SpringJumpPending&&m.SpeedY>200&&m.Dashes==2,label+" late press keeps rise");
-                            continue;
-                        }
-                        Check(r.Owned&&m.Jumped&&m.Action=="hyper"&&m.SpeedX==325*exit&&m.SpeedY==52.5f&&
+                        bool horizontal=aim.y==0;
+                        float launchY=horizontal?105:52.5f;
+                        Check(r.Owned&&m.Jumped&&m.Action==(horizontal?"super":"hyper")&&
+                              m.SpeedX==(horizontal?260:325)*exit&&m.SpeedY==launchY&&
                               m.Dashes==2&&m.CanStrike&&!m.Dashing&&launches==0,
                               label+" launch vx="+m.SpeedX+" vy="+m.SpeedY+" dash="+m.Dashes+" action="+m.Action);
                         float at=m.X;
                         yield return Steps(r,4,new PlayerInput{X=exit,JumpHeld=true});
-                        Check(r.Owned&&m.CanStrike&&exit*(m.X-at)>18&&m.SpeedY==52.5f&&m.Dashes==2&&
+                        Check(r.Owned&&m.CanStrike&&exit*(m.X-at)>(horizontal?15:18)&&m.SpeedY==launchY&&m.Dashes==2&&
                               !m.Jumped&&launches==0,label+" no second hit");
                         yield return Steps(r,1,new PlayerInput{Y=1,DashPressed=true});
                         Check(m.DashStarted&&m.Dashes==1,label+" next dash spends one");
@@ -1613,7 +1645,7 @@ namespace CelesteSilk
                     }
                     var velocity=down?r.Body.linearVelocity/r.Scale:new Vector2(m.SpeedX,m.SpeedY);
                     string details="spring "+kind+" aim="+aim+" v="+velocity+" dash="+m.Dashes+" events="+launches;
-                    float side=aim.y==1?-aim.x:aim.x;
+                    float side=aim.x;
                     bool ok=off?m.Dashes==0&&launches==0:
                         down?m.Dashes==2&&velocity.y>0&&(kind=="shroom"?r.Hero.cState.shroomBouncing:launches==1):
                         r.Owned&&m.Action=="spring"&&m.Dashes==2&&launches==0&&velocity.y>0&&
@@ -1828,7 +1860,8 @@ namespace CelesteSilk
             Check(snapshot.playerData.CurrentCrestID!=SummitCrest.Id&&pd.CurrentCrestID==SummitCrest.Id,"save fallback leaves live crest untouched");
             snapshot=SaveDataUtility.DeserializeSaveData<SaveGameData>(SaveDataUtility.SerializeSaveData(snapshot));
             SummitCrest.Load(snapshot);
-            Check(snapshot.playerData.CurrentCrestID==SummitCrest.Id&&snapshot.playerData.ToolEquips.GetData(SummitCrest.Id).IsUnlocked,"save round trip restores summit slots");
+            Check(snapshot.playerData.CurrentCrestID==SummitCrest.Id&&snapshot.playerData.ToolEquips.GetData(SummitCrest.Id).IsUnlocked&&
+                snapshot.playerData.ToolEquips.GetData(SummitCrest.Id).Slots.TrueForAll(s=>s.IsUnlocked),"save round trip restores all unlocked summit slots");
             yield return new WaitForSeconds(5);
             while(Runtime.Current==null||!Runtime.Current.Eligible||!Runtime.Current.Owned) yield return null;
             var r=Runtime.Current!; var h=r.Hero; Vector2 origin=r.Body.position;
@@ -1838,6 +1871,11 @@ namespace CelesteSilk
             p.RequireAbilities.Value=false; r.TestNoFreeze=true; p.DashOnly.Value=true;
             try
             {
+                if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-refill")>=0)
+                {
+                    yield return SilkRefills(r);
+                    yield break;
+                }
                 if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-spear")>=0)
                 {
                     yield return WallNeedles(r);

@@ -15,7 +15,7 @@ namespace CelesteSilk.Movement
     public struct PlayerInput
     {
         public int X, Y;
-        public bool JumpPressed, JumpHeld, DashPressed, GrabHeld, GrabPressed, SummonPressed, CrouchDashPressed, DropPressed;
+        public bool JumpPressed, JumpHeld, DashPressed, GrabHeld, GrabPressed, SummonPressed, CrouchDashPressed, DropPressed, RefillPressed;
     }
 
     // Optional host adaptation for continuous slopes. Celeste's rectangular
@@ -58,7 +58,9 @@ namespace CelesteSilk.Movement
         public const float AttackSpeed=240, PierceSpeed=360;
         int recoilTicks;
         int springAim,springExit;
-        internal bool SpringJumpPending => springExit!=0&&recoilTicks>0;
+        float springJumpTime;
+        bool jumpAtContact,springHyper;
+        internal bool SpringJumpPending => springJumpTime>0;
         public bool CanStrike => Dashing ? !launchPending&&(SpeedX*dashX+SpeedY*dashY)>0 :
             State==PlayerMotion.Normal&&!Jelly.Held&&recoilTicks==0&&Math.Abs(SpeedX)>=AttackSpeed;
         public float StrikeX => Dashing?dashX:Math.Sign(SpeedX);
@@ -79,9 +81,8 @@ namespace CelesteSilk.Movement
             if(ContactX==0&&ContactY==0) return false;
             if(springHeight>0)
             {
-                // Only an ascending diagonal turns around. Do not divide
-                // the horizontal throw by sqrt(2) on diagonal approaches.
-                SpeedX=Math.Sign(ContactX)*(ContactY>0?-PogoSpeed:PogoSpeed);
+                // Both diagonals keep the incoming side and full horizontal speed.
+                SpeedX=Math.Sign(ContactX)*PogoSpeed;
                 // Normal applies gravity before moving, including the first
                 // recoil tick. Compensate half a tick when targeting an apex.
                 const float gravity=900;
@@ -95,34 +96,35 @@ namespace CelesteSilk.Movement
             }
             int aim=Math.Sign(ContactX);
             bool diagonal=aim!=0&&ContactY!=0;
+            // Speed attacks also report a horizontal contact. Only a live
+            // horizontal dash can set up a Super on a spring.
+            bool horizontal=Dashing&&aim!=0&&ContactY==0;
             bool upward=aim==0&&ContactY>0&&EnableWallJump;
+            // Save the natural cancellation window before the rebound ends
+            // the dash. Dash checks jump even on its last (zero timer) tick.
+            // Wallbounce instead checks the attack timer after decrementing it.
+            float remaining=upward?Math.Max(8*Frame,Down(attack)):Math.Max(6*Frame,dashTime+Frame);
             ContactX=ContactY=0;
             Dashes=MaxDashes;
             FinishRebound("spring",false);
-            if(springHeight>0&&(diagonal||upward))
+            if(springHeight>0&&(horizontal||diagonal||upward))
             {
                 springAim=aim;
-                springExit=upward?Facing:Math.Sign(SpeedX);
-                TrySpringJump();
+                springHyper=diagonal;
+                springExit=upward?Facing:aim;
+                springJumpTime=remaining;
+                if(jumpAtContact) TrySpringJump();
             }
             return true;
         }
         bool TrySpringJump()
         {
-            if(!SpringJumpPending||jumpBuffer<=0||SpeedY<=0||!CanStand()) return false;
-            if(springAim==0)
-            {
-                if(!EnableWallJump) return false;
-                Facing=input.X!=0?input.X:springExit;
-                recoilTicks=springExit=0;
-                WallBounce(Facing);
-                return true;
-            }
-            // A held approach keeps the fruit's exit direction, including
-            // the turn on an ascending diagonal. Reverse on a new opposite aim.
-            Facing=input.X==-springAim?-springExit:springExit;
-            recoilTicks=springExit=0;
-            DashJump(true);
+            if(!CanStand()||(springAim==0&&!EnableWallJump)) return false;
+            // A neutral jump follows the rebound. Explicit input can reverse it.
+            Facing=input.X!=0?input.X:springExit;
+            recoilTicks=0;
+            if(springAim==0) WallBounce(Facing);
+            else DashJump(springHyper);
             return true;
         }
         public bool Rebound() => ResolveStrike(StrikeResult.Hit);
@@ -160,7 +162,7 @@ namespace CelesteSilk.Movement
             Landed=Jumped=false; Fold(); fallLimit=160;
             rx=ry=0;
             cooldown=Frame*3;
-            recoilTicks=3; springExit=0;
+            recoilTicks=3; springJumpTime=0;
             HitStop=hitStop;
             dashX=dashY=0; autoJump=false; hopWait=0;
             Action=action;
@@ -262,6 +264,8 @@ namespace CelesteSilk.Movement
             refill=Math.Max(0,refill-seconds);
         }
         internal void RestoreAirDash() => Dashes=Math.Min(MaxDashes,Math.Max(1,Dashes));
+        // Unlike a spring, a paid charge does not reset dash timers.
+        internal void AddDashCharge() => Dashes=Math.Min(MaxDashes,Dashes+1);
         internal void UseNativeAirDash() => Dashes=Math.Max(0,Dashes-1);
         internal void NativeLanding() { Dashes=MaxDashes; Stamina=110; }
         internal bool DashBlocked;
@@ -290,7 +294,7 @@ namespace CelesteSilk.Movement
             MaxDashes=capacity;
             dashBuffer=0; demoPending=false;
         }
-        public void ClearInput() { input=default; jumpBuffer=dashBuffer=0; demoPending=false; springExit=0; }
+        public void ClearInput() { input=default; jumpBuffer=dashBuffer=springJumpTime=0; demoPending=jumpAtContact=false; }
         public void Relocate(float x, float y) { X=x; Y=y; rx=ry=0; }
         public void Carry(float x,float y) { X+=x; Y+=y; }
         internal void DuckOnLift() => Ducking=true;
@@ -440,7 +444,9 @@ namespace CelesteSilk.Movement
                 if(!Grounded && DashAttacking && dashY==0 && GroundAt(X,Y-2))
                     for(int i=0;i<3&&!GroundAt(X,Y);i++) Y--;
                 if(!Grounded && SpeedY<0 && grace<=0 && CanStand()) Ducking=false;
-                if(CanStrike) { ContactX=StrikeX; ContactY=StrikeY; }
+                // The host resolves fruit contacts after Finish ages the
+                // input buffers. Use the same press that Dash saw this tick.
+                if(CanStrike) { ContactX=StrikeX; ContactY=StrikeY; jumpAtContact=jumpBuffer>0; }
                 Move();
             }
             if(Jelly.Held) Jelly.Attach(this);
@@ -449,9 +455,14 @@ namespace CelesteSilk.Movement
 
         private void Normal(int move)
         {
+            if(SpringJumpPending)
+            {
+                if(Grounded||SpeedY<=0||(springAim==0&&!EnableWallJump)) springJumpTime=0;
+                else if(jumpBuffer>0&&TrySpringJump()) return;
+                else springJumpTime=Down(springJumpTime);
+            }
             if(recoilTicks>0)
             {
-                if(TrySpringJump()) return;
                 recoilTicks--;
                 if(CanDash()) { BeginDash(); return; }
                 if(!Grounded) { SpeedY=Approach(SpeedY,-160,900*Frame); return; }
@@ -531,6 +542,7 @@ namespace CelesteSilk.Movement
             pickupBump=bumpTicks>0;
             if(pickupBump) pickupY=Math.Max(pickupY,bumpSpeed);
             PickupFrames=PickupDuration; holdFrames=21;
+            springJumpTime=0;
             State=PlayerMotion.Normal; Ducking=canDropOnGround=false;
             SpeedX=SpeedY=attack=dashTime=retainTime=wallBoost=0;
             Fold(); Action="jelly-grab";
@@ -539,6 +551,7 @@ namespace CelesteSilk.Movement
         private bool CanDash() => !Jelly.Held&&dashBuffer>0&&HasDash&&cooldown<=0;
         private void BeginDash()
         {
+            springJumpTime=0;
             Fold();
             wallBoost=retainTime=0; hopWait=0;
             wallDashFallback=NeutralDashAwayFromWall&&State==PlayerMotion.Climb?-Facing:0;
@@ -635,6 +648,7 @@ namespace CelesteSilk.Movement
         }
         private void Jump(string action,float vx,float vy,float duration,bool unduck)
         {
+            springJumpTime=0;
             Fold();
             ArmBump(action=="wallbounce"?240:action=="hyper"?133:action=="super"?170:0);
             State=PlayerMotion.Normal;

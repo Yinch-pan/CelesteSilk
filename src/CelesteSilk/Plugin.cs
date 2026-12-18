@@ -7,17 +7,18 @@ using UnityEngine;
 
 namespace CelesteSilk
 {
-    [BepInPlugin(Id,"Celeste Silk","0.6.6")]
+    [BepInPlugin(Id,"Celeste Silk","0.7.3")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Id="yinch.celestesilk";
         internal static Plugin? Instance;
         internal ConfigEntry<bool> Enabled=null!, RequireAbilities=null!, Hud=null!, Trace=null!, DashOnly=null!;
-        internal ConfigEntry<int> DashCount=null!;
+        internal ConfigEntry<int> DashCount=null!, DashRefillCost=null!;
         internal ConfigEntry<float> PogoSpeed=null!, RingJumpSpeed=null!;
         internal ConfigEntry<float> SameTargetInterval=null!;
         internal ConfigEntry<bool> VoiceEnabled=null!, CloakColors=null!;
-        internal ConfigEntry<float> VoiceVolume=null!;
+        internal ConfigEntry<float> VoiceVolume=null!, RefillVolume=null!;
+        internal readonly RefillSound RefillSound=new();
         internal ConfigEntry<KeyCode> ToggleKey=null!, GrabKey=null!, DemoKey=null!, GrabAlt=null!, DemoAlt=null!, JumpAlt=null!, DashAlt=null!;
         internal ConfigEntry<KeyCode> SummonKey=null!, SummonAlt=null!;
         internal ConfigEntry<float> DeadZone=null!, FreezeTime=null!, DistanceScale=null!;
@@ -33,6 +34,8 @@ namespace CelesteSilk
             CloakColors=Config.Bind("General","CloakColors",true,"Show remaining Madeline dashes on the cloak. Blue for empty, red for one, pink for two.");
             VoiceEnabled=Config.Bind("Audio","NeedolinVoice",true,"Use optional local WAVs for the three Madeline Needolin actions. Missing files keep their native audio.");
             VoiceVolume=Config.Bind("Audio","VoiceVolume",.75f,new ConfigDescription("Needolin voice volume on the next performance.",new AcceptableValueRange<float>(0f,1f)));
+            RefillVolume=Config.Bind("Audio","RefillVolume",.7f,new ConfigDescription("Crystal sound on a successful silk refill. Set to zero to mute.",new AcceptableValueRange<float>(0f,1f)));
+            RefillSound.Load(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Info.Location)!,"DashRefill.wav"));
             Trace=Config.Bind("Diagnostics","LogTechniques",false,"Log movement events.");
             DashOnly=Config.Bind("Combat","DashOnly",true,"Madeline uses the attack button for climbing and the dash button for combat. Disable to restore slashes. Requires dash access.");
             SameTargetInterval=Config.Bind("Combat","SameTargetInterval",.35f,new ConfigDescription(
@@ -48,6 +51,7 @@ namespace CelesteSilk
             PogoSpeed=Config.Bind("Movement","PogoSpeed",225f,new ConfigDescription("Downward strike rebound speed, cocoon reflection speed and horizontal spring speed (pixels/s). Springs use their own rise heights.",new AcceptableValueRange<float>(145f,320f)));
             RingJumpSpeed=Config.Bind("Movement","RingJumpSpeed",180f,new ConfigDescription("Upward speed when jumping off a harpoon ring (pixels/s). Hold jump for a higher exit.",new AcceptableValueRange<float>(120f,260f)));
             SummonAlt=Config.Bind("Input","SummonAlt",KeyCode.None,"Alternate cloak key or joystick button.");
+            DashRefillCost=Config.Bind("Movement","DashRefillCost",3,new ConfigDescription("Silk spent per dash charge with Up + Bind.",new AcceptableValueRange<int>(1,9)));
             DemoKey=Config.Bind("Input","CrouchDashKey",KeyCode.B,"Dedicated crouch dash (demo). Regular dash uses the game's binding.");
             GrabAlt=Config.Bind("Input","GrabAlt",KeyCode.None,"Additional grab key or controller button.");
             DemoAlt=Config.Bind("Input","CrouchDashAlt",KeyCode.None,"Additional crouch dash key or controller button.");
@@ -78,6 +82,8 @@ namespace CelesteSilk
                 }
                 catch(Exception ex) { Logger.LogWarning("Needolin voice unavailable. "+ex.Message); }
                 Patch("LookForQueueInput",nameof(Hooks.Input),nameof(Hooks.AfterInput));
+                harmony.Patch(AccessTools.Method(typeof(HutongGames.PlayMaker.Actions.ListenForCast),"CheckForInput"),
+                    prefix:new HarmonyMethod(typeof(Hooks),nameof(Hooks.BindInput)));
                 Patch("FixedUpdate",nameof(Hooks.BeforePhysics),nameof(Hooks.AfterPhysics));
                 foreach(string name in new[]{"HeroDashPressed","Dash","Jump","JumpReleased","DoWallJump","FallCheck"})
                     Patch(name,nameof(Hooks.NativeMotion));
@@ -132,7 +138,7 @@ namespace CelesteSilk
                 Patch("RelinquishControlNotVelocity",nameof(Hooks.KeepMomentum));
                 foreach(string name in new[]{"RelinquishControl","OnDisable"}) Patch(name,nameof(Hooks.Interrupt));
                 Enabled.SettingChanged+=(_,__)=>{ if(!Enabled.Value) Runtime.Current?.Stop(); };
-                Logger.LogInfo("Celeste Silk 0.6.6 ready; Madeline crest hooks installed.");
+                Logger.LogInfo("Celeste Silk 0.7.3 ready; Madeline crest hooks installed.");
 #if DEVELOPER_TESTS
                 var args=Environment.GetCommandLineArgs();
                 int index=Array.IndexOf(args,"-celestesilk-fixture");
@@ -178,6 +184,6 @@ namespace CelesteSilk
             try { Runtime.Current?.Stop(); } finally { Logger.LogError(ex); }
         }
         SummitHud? hudArt;
-        void OnDestroy() { hudArt?.Dispose(); Runtime.Current?.Dispose(); NeedolinVoice.Dispose(); SummitCrest.Remove(); harmony?.UnpatchSelf(); Instance=null; }
+        void OnDestroy() { hudArt?.Dispose(); Runtime.Current?.Dispose(); RefillSound.Dispose(); NeedolinVoice.Dispose(); SummitCrest.Remove(); harmony?.UnpatchSelf(); Instance=null; }
     }
 }

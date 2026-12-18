@@ -458,6 +458,21 @@ internal static class PixelChecks
         controls.Sample(0,0,0,0,.3f,false,false,false,false,false,false,true);
         controls.Sample(0,0,0,0,.3f,false,false,false,false,false);
         Check(controls.Take().SummonPressed&&!controls.Take().SummonPressed,"Quick summon is retained for exactly one tick");
+        controls.QueueRefill();
+        controls.Sample(0,0,0,0,.3f,false,false,false,false,false);
+        Check(controls.Take().RefillPressed&&!controls.Take().RefillPressed,"A silk refill press is consumed once");
+        controls.QueueRefill();
+        controls.Clear();
+        Check(!controls.Take().RefillPressed,"Clearing controls drops a pending silk refill");
+        var charged=Fresh(empty,0,80);
+        charged.SetDashCapacity(2);charged.UseNativeAirDash();
+        Launch(charged,empty,1,0);
+        charged.AddDashCharge();
+        Check(charged.Dashes==1&&charged.Dashing&&charged.SpeedX==240,"Silk adds one charge without changing momentum");
+        charged.AddDashCharge();charged.AddDashCharge();
+        Check(charged.Dashes==2,"Silk charge never exceeds unlocked capacity");
+        charged.SetDashCapacity(0);charged.AddDashCharge();
+        Check(!charged.HasDash,"Silk cannot grant a locked dash");
         p.EnableGlide=true;
         p.Tick(gripOnly,empty); Frames(p,empty,20,holdWing);
         Check(!p.Gliding&&!p.Jelly.Active&&p.SpeedY==-160,"Air grab alone cannot open glide");
@@ -632,7 +647,7 @@ internal static class PixelChecks
             spring.Tick(default,empty);
             Check(spring.DashStarted&&spring.Dashes==1,"Spring redash at third tick"+label);
         }
-        foreach(var (x,y,outX) in new[]{(-1,-1,-1),(1,-1,1),(1,1,-1),(-1,1,1),
+        foreach(var (x,y,outX) in new[]{(-1,-1,-1),(1,-1,1),(1,1,1),(-1,1,-1),
                                        (0,1,0),(-1,0,-1),(1,0,1)})
         {
             string label=" ("+x+","+y+")";
@@ -655,9 +670,9 @@ internal static class PixelChecks
             spring.Tick(default,empty);
             Check(spring.DashStarted&&spring.Dashes==0,"Fruit buffered redash on tick three"+label);
         }
-        foreach(var (x,y,exit) in new[]{(-1,-1,-1),(1,-1,1),(1,1,-1),(-1,1,1)})
+        foreach(var (x,y,exit) in new[]{(-1,-1,-1),(1,-1,1),(1,1,1),(-1,1,-1),(-1,0,-1),(1,0,1)})
         {
-            foreach(int timing in new[]{-5,-3,0,1,2,3,4})
+            foreach(int timing in new[]{-5,-4,-3,0,1,2,3,4,6,9,10,11})
             foreach(bool reverse in new[]{false,true})
             {
                 var fruit=Fresh(empty,0,120);
@@ -670,24 +685,26 @@ internal static class PixelChecks
                     fruit.Tick(key,empty);
                     Frames(fruit,empty,-timing,held);
                 }
-                Check(fruit.ReboundFromObject(42)&&fruit.Dashes==2,"Confirmed diagonal fruit impact");
+                Check(fruit.ReboundFromObject(42)&&fruit.Dashes==2,"Confirmed fruit impact");
                 if(timing>0)
                 {
                     Frames(fruit,empty,timing-1,held);
                     fruit.Tick(key,empty);
                 }
                 string label=$" ({x},{y}) offset={timing} reverse={reverse}";
-                if(timing < -3||timing>3)
+                if(timing < -4||timing>10)
                 {
-                    Check(!fruit.Jumped&&fruit.SpeedY>200,"Outside fruit jump window"+label);
+                    Check(!fruit.Jumped&&fruit.SpeedY>0,"Outside fruit jump window"+label);
                     continue;
                 }
                 int side=reverse?-exit:exit;
-                Check(fruit.Jumped&&fruit.Action=="hyper"&&fruit.Facing==side&&fruit.SpeedX==325*side&&
-                      fruit.SpeedY==52.5f&&fruit.CanStrike&&!fruit.SpringJumpPending&&!fruit.Dashing&&fruit.Dashes==2,
-                      "Fruit wavedash"+label);
+                string action=y==0?"super":"hyper";
+                float vy=y==0?105:52.5f;
+                Check(fruit.Jumped&&fruit.Action==action&&fruit.Facing==side&&fruit.SpeedX==(y==0?260:325)*side&&
+                      fruit.SpeedY==vy&&fruit.CanStrike&&!fruit.SpringJumpPending&&!fruit.Dashing&&fruit.Dashes==2,
+                      "Fruit "+action+label);
                 fruit.Tick(new PlayerInput{X=side,JumpHeld=true},empty);
-                Check(fruit.SpeedY==52.5f&&!fruit.Jumped,"Fruit hyper uses variable jump once"+label);
+                Check(fruit.SpeedY==vy&&!fruit.Jumped,"Fruit "+action+" uses variable jump once"+label);
             }
         }
         float WallApex(float scale,bool held)
@@ -708,7 +725,7 @@ internal static class PixelChecks
         Check(tunedWall>referenceWall+10&&WallApex(1,false)==WallApex(1.25f,false),
               $"Held wallbounce rise after launch: {referenceWall} -> {tunedWall} pixels, tap unchanged");
         foreach(int side in new[]{-1,0,1})
-        foreach(int delay in new[]{0,1,3,4})
+        foreach(int delay in new[]{0,1,3,4,8,12,16,17})
         {
             var fruit=Fresh(empty,0,120);
             Launch(fruit,empty,0,1);
@@ -717,18 +734,89 @@ internal static class PixelChecks
             if(delay==0) fruit.Tick(press,empty);
             fruit.ReboundFromObject(42);
             if(delay>0) { Frames(fruit,empty,delay-1); fruit.Tick(press,empty); }
-            Check(delay==4?!fruit.Jumped:fruit.Jumped&&fruit.Action=="wallbounce"&&
+            Check(delay==17?!fruit.Jumped:fruit.Jumped&&fruit.Action=="wallbounce"&&
                   fruit.SpeedX==170*(side==0?facing:side)&&fruit.SpeedY==160&&fruit.HasDash,
                   $"Upward fruit wallbounce direction {side} delay {delay}");
         }
-        foreach(var (x,y,height) in new[]{(1,0,42),(0,1,42),(1,-1,0),(-1,1,0)})
+        // Contact on each possible travel tick of a live dash. Match the
+        // remaining dash/attack lifetime, with minimum late-hit grace.
+        foreach(bool up in new[]{false,true})
+        for(int travel=0;travel<=9;travel++)
+        {
+            int end=up?Math.Max(8,16-travel):Math.Max(6,10-travel);
+            for(int delay=1;delay<=end+1;delay++)
+            {
+                var a=Fresh(empty,0,120);
+                Launch(a,empty,up?0:1,up?1:-1);
+                Frames(a,empty,travel);
+                Check(a.ReboundFromObject(42)&&a.SpringJumpPending,"Live fruit contact");
+                Frames(a,empty,delay-1);
+                a.Tick(new PlayerInput{JumpPressed=true,X=-1},empty);
+                Check(delay<=end?a.Jumped&&a.Action==(up?"wallbounce":"hyper")&&a.SpeedX==(up?-170:-325):
+                    !a.Jumped&&!a.SpringJumpPending,$"Fruit timing up={up} travel={travel} press={delay} end={end}");
+            }
+        }
+        foreach(string tech in new[]{"wallbounce","wavedash"})
+        {
+            bool up=tech=="wallbounce";
+            var reference=new ReplayWorld(tech);
+            var player=new PixelPlayer();
+            player.Reset(up?176:40,-150);
+            int hit=up?14:16,last=up?17:25;
+            for(int i=0;i<=last;i++)
+            {
+                player.Tick(ReplayCases.Input(tech,i),reference);
+                if(i==hit) Check(player.ReboundFromObject(42),"Near fruit on reference dash launch");
+            }
+            Check(player.Jumped&&player.Action==(up?"wallbounce":"hyper")&&player.HasDash,
+                "Fruit timing parity with recorded "+tech+" jump press");
+        }
+        foreach(string tech in new[]{"super","extended-super","reverse-super"})
+        {
+            var ground=Fresh(floor);
+            var fruit=Fresh(empty,0,120);
+            fruit.EnableWallJump=false;
+            int jumpAt=tech=="extended-super"?22:17;
+            for(int i=0;i<=jumpAt+10;i++)
+            {
+                var key=ReplayCases.Input(tech,i);
+                ground.Tick(key,floor);
+                fruit.Tick(key,empty);
+                if(i==14) Check(fruit.ReboundFromObject(42),"Horizontal fruit at reference dash launch");
+                if(i>=jumpAt)
+                    Check(fruit.SpeedX==ground.SpeedX&&fruit.SpeedY==ground.SpeedY&&fruit.HasDash&&
+                          (i!=jumpAt||fruit.Jumped&&fruit.Action=="super"),"Fruit Super matches "+tech+" frame "+i);
+            }
+        }
+        foreach(int side in new[]{-1,1})
+        {
+            var fruit=Fresh(empty,0,120);
+            fruit.SetVelocity(side*325,0);
+            fruit.Tick(new PlayerInput{X=side,JumpPressed=true},empty);
+            Check(fruit.ReboundFromObject(42)&&fruit.Action=="spring"&&!fruit.SpringJumpPending&&
+                !fruit.Jumped&&fruit.SpeedX==225*side,"Speed attack alone cannot set up a fruit Super");
+            fruit=Fresh(empty,0,120);
+            Launch(fruit,empty,side,0);
+            fruit.ReboundFromObject(42);
+            fruit.Tick(new PlayerInput{JumpPressed=true},empty);
+            Check(fruit.Action=="super"&&fruit.SpeedX==260*side&&fruit.HasDash,"Neutral fruit Super follows dash");
+            fruit.Tick(default,empty);
+            Check(fruit.SpeedY<105&&!fruit.Jumped,"Releasing jump shortens fruit Super");
+            fruit=Fresh(empty,0,120);
+            Launch(fruit,empty,side,1);
+            fruit.ReboundFromObject(42);
+            fruit.Tick(new PlayerInput{JumpPressed=true},empty);
+            Check(fruit.Action=="hyper"&&fruit.SpeedX==325*side&&fruit.HasDash,
+                  "Neutral wavedash follows upward diagonal "+side);
+        }
+        foreach(var (x,y,height) in new[]{(0,-1,42),(0,1,42),(1,-1,0),(-1,1,0),(1,0,0)})
         {
             var fruit=Fresh(empty,0,60);
             fruit.EnableWallJump=false;
             Launch(fruit,empty,x,y);
             fruit.Tick(new PlayerInput{JumpPressed=true},empty);
             Check(fruit.ReboundFromObject(height)&&!fruit.Jumped&&!fruit.SpringJumpPending,
-                  "No fruit wave from straight contact or cocoon");
+                  "No fruit jump from downward dash, locked wallbounce or cocoon");
         }
         var wave=Fresh(empty,0,60);
         Launch(wave,empty,1,-1);
@@ -745,6 +833,22 @@ internal static class PixelChecks
         Check(!wave.Dashing&&wave.Dashes==1,"Fruit wave retains third-tick dash lockout");
         wave.Tick(default,empty);
         Check(wave.DashStarted&&wave.Dashes==0,"Fruit wave uses one charge on third tick");
+        foreach(bool up in new[]{false,true})
+        {
+            var a=Fresh(empty,0,120);
+            Launch(a,empty,up?0:1,up?1:-1);
+            a.ReboundFromObject(42);
+            Frames(a,empty,2);
+            a.Tick(new PlayerInput{DashPressed=true,X=1},empty);
+            Check(a.DashStarted&&!a.SpringJumpPending&&!a.HasDash,"Third tick redash cancels fruit grace");
+            a=Fresh(empty,0,120);
+            Launch(a,empty,up?0:1,up?1:-1);
+            a.ReboundFromObject(42);
+            Frames(a,empty,4);
+            a.SetVelocity(0,0);
+            a.Tick(new PlayerInput{JumpPressed=true},empty);
+            Check(!a.SpringJumpPending&&!a.Jumped,"No stored fruit jump after ascent stops");
+        }
         p=Fresh(floor); p.ConveyorX=60;
         Frames(p,floor,12);
         Check(p.X==12&&p.SpeedX==0,"Stationary belt rider travels once");

@@ -45,6 +45,29 @@ namespace CelesteSilk
                 }
             }
             Check(linked&&links==14,"all seven menu connections are bidirectional in the native pane");
+            Check(System.Array.TrueForAll(slots,s=>!s.IsLocked)&&crest.SaveData.Slots.TrueForAll(s=>s.IsUnlocked)&&
+                  System.Array.TrueForAll(active,s=>s!=null&&!s.IsLocked),"all six slots open in template, save and tools pane");
+            var architect=ToolItemManager.GetCrestByName("Toolmaster");
+            var hint=crest.CustomButtonCombo;
+            string label=hint.PromptText.ToString();
+            Check(crest.HasCustomAction&&hint.DirectionModifier==AttackToolBinding.Up&&
+                hint.ActionButton==architect.CustomButtonCombo.ActionButton&&!hint.ShowHold&&
+                (label=="恢复冲刺"||label=="恢復衝刺"||label=="Restore Dash"),"native Up + Bind prompt "+label);
+            var description=active[0].Crest.Description;
+            var field=(TMProOld.TextMeshPro)HarmonyLib.AccessTools.Field(typeof(InventoryToolCrestList),"crestDescriptionDisplay").GetValue(pane);
+            var rect=field.rectTransform.rect;
+            var dims=field.GetPreferredValues(description,rect.width,rect.height);
+            Check(dims.x>0&&dims.y>0&&dims.x<=rect.width+.01f&&dims.y<=rect.height+.01f,
+                "crest description fits native text box "+dims+" within "+rect.size);
+            var combo=(InventoryItemComboButtonPromptDisplay)HarmonyLib.AccessTools.Field(typeof(InventoryToolCrestList),"comboButtonPromptDisplay").GetValue(pane);
+            var prompt=(TMProOld.TMP_Text)HarmonyLib.AccessTools.Field(typeof(InventoryItemComboButtonPromptDisplay),"promptText").GetValue(combo);
+            var up=(GameObject)HarmonyLib.AccessTools.Field(typeof(InventoryItemComboButtonPromptDisplay),"modifierUp").GetValue(combo);
+            combo.Show(hint);
+            Check(up.activeSelf&&prompt.text==label,"native combo row displays Up and localized action");
+            combo.Hide();
+            Check(description.Contains(plugin.DashRefillCost.Value.ToString())&&
+                (description.Contains("治疗键")||description.Contains("治療鍵")||description.Contains("tap Bind")),
+                "native crest entry shows Bind and current cost");
             var equip=crest.EquipText.ToString();
             Check(equip=="装备蔚蓝"||equip=="裝備蔚藍"||equip=="Equip Madeline","localized equip action "+equip);
             var titles=(TMProOld.TextMeshPro[])HarmonyLib.AccessTools.Field(typeof(InventoryToolCrestList),"crestNameDisplays").GetValue(pane);
@@ -52,7 +75,11 @@ namespace CelesteSilk
             foreach(var title in titles)
                 foreach(char ch in crest.DisplayName.ToString()+equip)
                     if(ch!=' ') covered&=title.font.HasCharacter(ch,true);
-            Check(covered,"crest name and equip glyphs exist in the menu font or its fallbacks");
+            foreach(char ch in description)
+                if(!char.IsWhiteSpace(ch)) covered&=field.font.HasCharacter(ch,true);
+            foreach(char ch in label)
+                if(!char.IsWhiteSpace(ch)) covered&=prompt.font.HasCharacter(ch,true);
+            Check(covered,"crest name, description, hint and equip glyphs exist in the menu font or its fallbacks");
             var test=new ToolCrestsData();
             foreach(int vacant in new[]{-1,5,6})
             {
@@ -62,11 +89,232 @@ namespace CelesteSilk
                 SummitCrest.MigrateSlots(test);
                 var data=test.GetData(SummitCrest.Id);
                 SummitCrest.MigrateSlots(test);
-                Check(data.IsUnlocked&&data.Slots.Count==6&&!data.Slots[2].IsUnlocked&&data.Slots[3].IsUnlocked&&
+                Check(data.IsUnlocked&&data.Slots.Count==6&&data.Slots.TrueForAll(s=>s.IsUnlocked)&&
                     data.Slots[0].EquippedTool=="0"&&data.Slots[1].EquippedTool=="1"&&data.Slots[3].EquippedTool=="3"&&
                     data.Slots[4].EquippedTool==(vacant==5?"4":"5")&&data.Slots[5].EquippedTool==(vacant==6?"4":"6")&&
                     old.Count==7&&test.GetData(SummitCrest.Id).Slots==data.Slots,
-                    "seven-slot migration preserves blue unlocks and yellow priority, vacant="+vacant);
+                    "seven-slot migration opens all slots and preserves yellow priority, vacant="+vacant);
+            }
+            var six=new System.Collections.Generic.List<ToolCrestsData.SlotData>();
+            for(int i=0;i<6;i++) six.Add(new ToolCrestsData.SlotData{IsUnlocked=i!=2&&i!=3,EquippedTool=i.ToString()});
+            var legacy=new ToolCrestsData.Data{IsUnlocked=true,Slots=six};
+            test.SetData(SummitCrest.Id,legacy);
+            test.SetData("Wanderer",legacy);
+            SummitCrest.MigrateSlots(test);
+            var migrated=test.GetData(SummitCrest.Id).Slots;
+            SummitCrest.MigrateSlots(test);
+            Check(migrated.Count==6&&migrated.TrueForAll(s=>s.IsUnlocked)&&
+                  migrated==test.GetData(SummitCrest.Id).Slots&&migrated[2].EquippedTool=="2"&&migrated[3].EquippedTool=="3"&&
+                  !test.GetData("Wanderer").Slots[2].IsUnlocked&&!six[3].IsUnlocked,
+                  "six-slot migration is idempotent and leaves native crests unchanged");
+        }
+        static bool HasGreenFacet(Sprite? sprite)
+        {
+            if(sprite==null) return false;
+            var previous=RenderTexture.active;
+            var source=sprite.texture;
+            var rt=RenderTexture.GetTemporary(source.width,source.height);
+            var pixel=new Texture2D(1,1,TextureFormat.RGBA32,false);
+            try
+            {
+                Graphics.Blit(source,rt);
+                RenderTexture.active=rt;
+                int offset=source.width==128?9:10;
+                pixel.ReadPixels(new Rect(source.width/2+offset,source.height/2+offset,1,1),0,0);
+                var c=pixel.GetPixel(0,0);
+                return c.g>c.r+.15f&&c.g>c.b+.15f&&c.a>.9f;
+            }
+            finally { RenderTexture.active=previous; RenderTexture.ReleaseTemporary(rt); Object.Destroy(pixel); }
+        }
+        static void CheckRefillClip()
+        {
+            var sound=new RefillSound();
+            var path=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Refill-"+System.Guid.NewGuid().ToString("N")+".wav");
+            try
+            {
+                sound.Load(path);
+                var clip=sound.Clip;
+                var pcm=new float[14112];
+                Check(clip!=null&&clip.samples==pcm.Length&&clip.frequency==44100&&clip.channels==1&&
+                    clip.GetData(pcm,0)&&System.Array.Exists(pcm,v=>Mathf.Abs(v)>.7f)&&
+                    System.Array.TrueForAll(pcm,v=>Mathf.Abs(v)<1),"built-in crystal decodes with signal and no clipping");
+                System.IO.File.WriteAllBytes(path,new byte[12]);
+                sound.Load(path);
+                Check(sound.Clip?.name=="Madeline CrystalPulse","invalid WAV falls back to crystal");
+                using(var sample=typeof(IntegrationHarness).Assembly.GetManifestResourceStream("CelesteSilk.CrystalPulse.wav"))
+                using(var output=System.IO.File.Create(path)) sample!.CopyTo(output);
+                sound.Load(path);
+                Check(sound.Clip?.name=="Madeline DashRefill","optional local refill sample loaded");
+            }
+            finally {sound.Dispose();System.IO.File.Delete(path);}
+        }
+        static IEnumerator SilkRefills(Runtime r)
+        {
+            var h=r.Hero;var pd=h.playerData;var m=r.Motor;
+            int silk=pd.silk,cost=plugin.DashRefillCost.Value,hp=pd.health;
+            var input=Bridge.Input(h).inputActions;
+            var bind=PlayMakerFSM.FindFsmOnGameObject(h.gameObject,"Bind");
+            bool locked=pd.disableSilkAbilities,prevent=h.cState.preventDash,hasDash=pd.hasDash;
+            var start=new Vector2(-40,-32);
+            var refill=new PlayerInput{RefillPressed=true};
+            bool hud=plugin.Hud.Value;
+            var sound=plugin.RefillSound;
+            float volume=plugin.RefillVolume.Value;
+            SpriteRenderer? Flash() => h.transform.Find("Summit silk refill")?.GetComponent<SpriteRenderer>();
+            GameObject? floor=null,wall=null;
+            try
+            {
+                plugin.Hud.Value=true;
+                CheckRefillClip();
+                TestVoice(plugin,h);
+                Check(sound.Clip!=null&&volume>0&&h.GetComponent<AudioSource>().isActiveAndEnabled,"hero audio source ready for crystal");
+                Check(cost==3,"default Up + Bind costs three silk");
+                plugin.RequireAbilities.Value=true;
+                pd.hasDash=false;
+                yield return Place(r,start);
+                pd.silk=9;
+                yield return Steps(r,1,refill);
+                Check(m.MaxDashes==0&&pd.silk==9,"no purchase before dash unlock");
+                pd.hasDash=true;
+                foreach(int capacity in new[]{1,2})
+                {
+                    int plays=sound.Plays;
+                    pd.hasDoubleJump=capacity==2;
+                    yield return Place(r,start);
+                    pd.silk=9;
+                    var pressed=ActionSample(r,input.Cast,true,false,input.Up);
+                    Check(pressed.RefillPressed&&bind.ActiveStateName=="Idle","Up + Bind intercepted at capacity "+capacity);
+                    yield return Steps(r,1,pressed);
+                    Check(m.Dashes==capacity&&pd.silk==9,"no charge at full capacity "+capacity);
+                    m.UseNativeAirDash();m.UseNativeAirDash();
+                    pd.silk=2;
+                    yield return Steps(r,1,ActionSample(r,input.Cast,true,false,input.Up));
+                    Check(m.Dashes==0&&pd.silk==2,"insufficient silk leaves both resources intact "+capacity);
+                    Check(Flash()?.enabled!=true,"full and insufficient attempts show no flash "+capacity);
+                    Check(sound.Plays==plays,"failed purchases are silent "+capacity);
+                    pd.silk=9;
+                    yield return Steps(r,1,ActionSample(r,input.Cast,true,false,input.Up));
+                    Check(m.Dashes==1&&pd.silk==6&&!h.GetAirdashed()&&!m.Dashing&&r.Owned,
+                        "first purchase capacity="+capacity+" dash="+m.Dashes+" silk="+pd.silk+" tools="+ToolItemManager.ActiveState+" locked="+pd.disableSilkAbilities);
+                    var flash=Flash();
+                    var trim=GameObject.Find("Summit orb trim");
+                    var first=trim?.transform.Find("Dash");
+                    var second=trim?.transform.Find("Second dash");
+                    Check(flash!=null&&flash.enabled&&flash.sprite!=null&&flash.color.a>.9f&&
+                        flash.sortingLayerID==r.Pose.CurrentRenderer.sortingLayerID&&flash.sortingOrder>r.Pose.CurrentRenderer.sortingOrder&&
+                        flash.bounds.center.y>(m.Y+m.Height)*r.Scale,"one visible crystal above hero "+capacity);
+                    Check(first!=null&&second!=null&&first.localScale.x>1&&second.localScale.x==1,"first HUD gem pulses alone "+capacity);
+                    Check(flash!=null&&HasGreenFacet(flash.sprite)&&first!=null&&HasGreenFacet(first.GetComponent<SpriteRenderer>().sprite),
+                        "green facets on head flash and HUD crystal "+capacity);
+                    Check(sound.Plays==plays+1,"one sound on first flash "+capacity);
+                    yield return Steps(r,5,ActionSample(r,input.Cast,true,true,input.Up));
+                    Check(m.Dashes==1&&pd.silk==6&&bind.ActiveStateName=="Idle"&&!h.cState.isBinding,"held combo does not repeat or heal "+capacity);
+                    Check(sound.Plays==plays+1,"held input does not replay sound "+capacity);
+                    yield return Steps(r,1,ActionSample(r,input.Cast,true,false,input.Up));
+                    Check(m.Dashes==capacity&&pd.silk==9-3*capacity,"second press respects cap "+capacity);
+                    Check(sound.Plays==plays+capacity,"one sound per purchased charge "+capacity);
+                    if(capacity==2)
+                    {
+                        Check(second!=null&&HasGreenFacet(second.GetComponent<SpriteRenderer>().sprite),"second HUD crystal lights green");
+                        Check(flash==Flash()&&flash!.enabled&&first!=null&&second!=null&&first.localScale.x==1&&second.localScale.x>1,
+                            "second refill reuses crystal and pulses only second gem");
+                    }
+                    yield return Steps(r,1,new PlayerInput{DashPressed=true,Y=1});
+                    Check(m.DashStarted&&m.Dashes==capacity-1&&pd.silk==9-3*capacity,"purchased dash launches "+capacity);
+                    Check(flash!=null&&flash.enabled,"immediate dash keeps feedback visible "+capacity);
+                    yield return Steps(r,19,default);
+                    Check(flash!=null&&!flash.enabled&&first!=null&&second!=null&&first.localScale.x==1&&second.localScale.x==1,
+                        "flash expires and HUD returns to normal "+capacity);
+                }
+                yield return Place(r,start);
+                m.UseNativeAirDash();m.UseNativeAirDash();pd.silk=6;
+                pd.disableSilkAbilities=true;
+                yield return Steps(r,1,refill);
+                Check(pd.silk==6&&m.Dashes==0,"silk lock prevents purchase");
+                pd.disableSilkAbilities=false;
+                h.cState.preventDash=true;
+                r.TrySilkRefill();
+                Check(pd.silk==6&&m.Dashes==0,"dash lock prevents purchase");
+                h.cState.preventDash=false;
+                plugin.DashRefillCost.Value=6;
+                Check(ToolItemManager.GetCrestByName(SummitCrest.Id).Description.ToString().Contains("6"),
+                    "equipped description reflects adjusted cost");
+                int beforeMute=sound.Plays;
+                plugin.RefillVolume.Value=0;
+                pd.silk=6;
+                yield return Steps(r,1,refill);
+                Check(sound.Plays==beforeMute&&Flash()?.enabled==true,"zero volume keeps flash and silences refill");
+                plugin.RefillVolume.Value=volume;
+                Check(pd.silk==0&&m.Dashes==1,"configured cost and exact balance");
+                plugin.DashRefillCost.Value=3;
+                yield return Place(r,start);
+                m.UseNativeAirDash();m.UseNativeAirDash();pd.silk=3;
+                yield return Steps(r,2,new PlayerInput{RefillPressed=true,DashPressed=true,X=1});
+                Check(m.Dashing&&m.Dashes==0&&pd.silk==0,"simultaneous refill and buffered dash spend once");
+                yield return Place(r,start);
+                wall=Box("refill wall",start+r.FeetOffset+new Vector2(4*r.BodyUnit+2.65f*r.Scale,0),new Vector2(4*r.Scale,200*r.Scale));
+                Physics2D.SyncTransforms();
+                plugin.RequireAbilities.Value=false;
+                yield return Steps(r,8,new PlayerInput{X=1,GrabHeld=true});
+                plugin.Hud.Value=false;
+                m.UseNativeAirDash();m.UseNativeAirDash();pd.silk=6;
+                yield return Steps(r,1,ActionSample(r,input.Cast,true,false,input.Up,input.Right,input.Attack));
+                Check(m.State==PlayerMotion.Climb&&m.Dashes==1&&pd.silk==3,"silk purchase keeps wall grip");
+                Check(Flash()?.enabled==true&&GameObject.Find("Summit orb trim")==null,"wall flash with HUD off");
+                Check(sound.Plays==beforeMute+2,"buffered dash and HUD-off wall refill both play");
+                plugin.Hud.Value=true;
+                wall.SetActive(false);
+                floor=Box("refill floor",start+r.FeetOffset-Vector2.up*r.Scale,new Vector2(20,2*r.Scale));
+                yield return Place(r,start);
+                pd.silk=6;m.UseNativeAirDash();
+                yield return Steps(r,1,ActionSample(r,input.Cast,true,false,input.Up));
+                Check(m.Grounded&&m.Dashes==2&&pd.silk==6&&bind.ActiveStateName=="Idle","natural ground refill takes priority");
+                Check(Flash()?.enabled!=true,"control reset clears flash and free landing refill stays quiet");
+                Check(sound.Plays==beforeMute+2,"free landing refill does not play crystal");
+                pd.health=pd.maxHealth-3; pd.silk=9;
+                var heal=ActionSample(r,input.Cast,true,false);
+                Check(!heal.RefillPressed&&bind.ActiveStateName!="Idle","Bind alone enters native heal flow "+bind.ActiveStateName);
+                yield return WaitForFlow(()=>bind.ActiveStateName=="Idle","native heal");
+                Check(pd.health==pd.maxHealth&&pd.silk==0,"ordinary Bind heals at native cost hp="+pd.health+" silk="+pd.silk);
+                var architect=ToolItemManager.GetCrestByName("Toolmaster");
+                var pin=ToolItemManager.GetToolByName("Straight Pin");
+                var oldCrest=architect.SaveData; var oldPin=pin.SavedData; int shards=pd.ShellShards;
+                try
+                {
+                    var slots=new System.Collections.Generic.List<ToolCrestsData.SlotData>();
+                    bool assigned=false;
+                    foreach(var slot in architect.Slots)
+                    {
+                        bool use=!assigned&&slot.Type==ToolItemType.Red;
+                        slots.Add(new ToolCrestsData.SlotData{IsUnlocked=true,EquippedTool=use?pin.name:""});
+                        assigned|=use;
+                    }
+                    architect.SaveData=new ToolCrestsData.Data{IsUnlocked=true,Slots=slots};
+                    var empty=oldPin;empty.AmountLeft=0;pin.SavedData=empty;
+                    pd.ShellShards=100;pd.silk=9;
+                    ToolItemManager.SetEquippedCrest(architect.name);
+                    ToolItemManager.SendEquippedChangedEvent(true);
+                    r.Update();
+                    var craft=ActionSample(r,input.Cast,true,false,input.Up);
+                    Check(!craft.RefillPressed&&!Runtime.Enabled&&bind.ActiveStateName!="Idle","Architect keeps Up + Bind "+bind.ActiveStateName);
+                    yield return WaitForFlow(()=>bind.ActiveStateName=="Idle","native quick craft");
+                    Check(pin.SavedData.AmountLeft>0&&pd.silk<9,"Architect replenishes pins="+pin.SavedData.AmountLeft+" silk="+pd.silk);
+                }
+                finally
+                {
+                    ToolItemManager.SetEquippedCrest(SummitCrest.Id);
+                    architect.SaveData=oldCrest;pin.SavedData=oldPin;pd.ShellShards=shards;
+                    ToolItemManager.SendEquippedChangedEvent(true);
+                }
+            }
+            finally
+            {
+                if(wall!=null)Object.Destroy(wall);
+                if(floor!=null)Object.Destroy(floor);
+                plugin.Hud.Value=hud;
+                plugin.RefillVolume.Value=volume;
+                plugin.DashRefillCost.Value=cost;
+                pd.health=hp;pd.silk=silk; pd.hasDash=hasDash;pd.disableSilkAbilities=locked;h.cState.preventDash=prevent;
             }
         }
         static IEnumerator WaitForFlow(System.Func<bool> ready,string label,float seconds=18)
