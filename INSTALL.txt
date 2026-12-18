@@ -1,4 +1,4 @@
-Celeste Silk 0.6.4  |  蔚蓝 / Madeline
+Celeste Silk 0.6.6  |  蔚蓝 / Madeline
 Windows Mono · Hollow Knight Silksong 1.1.33404 (Steam build 27374781)
 
 中文
@@ -7,6 +7,8 @@ Windows Mono · Hollow Knight Silksong 1.1.33404 (Steam build 27374781)
 在长椅打开工具页，选择「蔚蓝」。红色工具在星辰上方，丝技在山体中央，两侧上方为蓝槽，下方为黄槽。旧七槽若三个黄槽都已装备，中间护符会卸下并保留在背包中。两侧有空位时优先补入空位。
 
 解锁冲刺后，方向加冲刺可以攻击，按住攻击键抓墙。解锁二段跳后获得第二次冲刺。斗篷冰蓝、红、玫粉分别表示剩余 0、1、2 次冲刺。H 穿脱已解锁的披风，B 蹲冲，F8 开关模组。保留原版挥针可将 DashOnly 设为 false。
+
+斜冲命中花苞、蘑菇或气球时按跳，触发低平高速的凌波。起跳时将横向输入改为冲刺的反方向可接反向凌波。不按跳时照常高弹。解锁蹬墙后，直上冲命中果子再按跳可向左或右蹭跳，按住跳键可跳得更高。
 
 可选音频（不随包提供）
 将自己的 16 位 PCM WAV 放到 CelesteSilk.dll 旁。每个文件最大 8 MiB，单声道或双声道，8–96 kHz。
@@ -23,6 +25,8 @@ Back up your saves. Install BepInExPack Silksong (BepInEx 5). With the game clos
 Select Madeline on the Tools page at a bench. The red tool sits above the star and the silk skill inside the mountain. Blue slots sit above yellow slots on each side. When upgrading a full seven-slot crest the middle yellow item returns to your inventory. It moves into a free yellow slot if one is available.
 
 After unlocking dash, aim and dash to strike. Hold Attack to climb. Double jump unlocks a second dash. Blue, red and pink mean zero, one and two charges. H detaches or recalls the unlocked cloak, B crouch-dashes and F8 toggles the mod. Set DashOnly to false for normal needle attacks.
+
+Press Jump as a diagonal dash hits a pod, mushroom or balloon to wavedash. Switch horizontal input at takeoff to reverse. Skip Jump for the usual high bounce. Once wall jumping is unlocked, jump on a straight upward hit to wallbounce. Aim left or right and hold Jump for more height.
 
 Optional local audio is not included. Place your own 16-bit PCM WAV files beside CelesteSilk.dll (mono or stereo, 8–96 kHz, 8 MiB maximum each). The three filenames above correspond to regular, up and down. Native unlocks apply. Missing or invalid files keep their original audio. Check NeedolinVoice = true under Audio in BepInEx/config/yinch.celestesilk.cfg. VoiceVolume defaults to 0.75. Optional ConfigurationManager provides an F1 menu.
 

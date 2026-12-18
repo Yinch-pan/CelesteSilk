@@ -1516,13 +1516,17 @@ namespace CelesteSilk
             }
             float nativeRise=0;
             foreach(string kind in new[]{"pod","balloon","shroom"})
+            foreach(string mode in new[]{"bounce","buffer","late","reverse","miss","close","wallbounce"})
             foreach(var aim in new[]{Vector2.down,Vector2.right,Vector2.left,Vector2.up,new Vector2(1,1),new Vector2(-1,1),
                 new Vector2(1,-1),new Vector2(-1,-1),Vector2.zero})
             {
+                if(mode=="wallbounce"&&aim!=Vector2.up) continue;
+                if(mode!="bounce"&&mode!="wallbounce"&&(aim.x==0||aim.y==0)) continue;
+                r.TestNoFreeze=mode!="close";
                 yield return Place(r,start);
                 bool off=aim==Vector2.zero;
                 var dir=off?Vector2.right:aim.normalized;
-                var obj=Box("spring "+kind,r.Body.position+r.FeetOffset+(Vector2.up*5.5f+dir*8)*b,Vector2.one*4*b);
+                var obj=Box("spring "+kind,r.Body.position+r.FeetOffset+(Vector2.up*5.5f+dir*(mode=="close"?2:8))*b,Vector2.one*4*b);
                 try
                 {
                     obj.SetActive(false);obj.layer=19;
@@ -1554,6 +1558,49 @@ namespace CelesteSilk
                     m.UseNativeAirDash();
                     var input=new PlayerInput{X=System.Math.Sign(dir.x),Y=System.Math.Sign(dir.y),DashPressed=true};
                     yield return Steps(r,1,input);
+                    if(mode!="bounce")
+                    {
+                        input.DashPressed=false;
+                        input.JumpHeld=true;
+                        input.JumpPressed=mode=="buffer"||mode=="close";
+                        yield return Steps(r,1,input);
+                        input.JumpPressed=false;
+                        for(int i=0;i<14&&m.Dashing;i++) yield return Steps(r,1,input);
+                        string label="fruit wave "+kind+" "+aim+" "+mode;
+                        int exit=(int)(aim.y>0?-aim.x:aim.x);
+                        if(mode!="buffer"&&mode!="close")
+                        {
+                            Check(m.Action=="spring"&&m.Dashes==2&&m.SpringJumpPending,label+" held jump keeps high bounce");
+                            yield return Steps(r,mode=="miss"?3:2,input);
+                            if(mode=="reverse") {input.X=-input.X;exit=-exit;}
+                            if(mode=="wallbounce") input.X=-1;
+                            input.JumpPressed=true;
+                            yield return Steps(r,1,input);
+                        }
+                        if(mode=="wallbounce")
+                        {
+                            Check(r.Owned&&m.Jumped&&m.Action=="wallbounce"&&m.SpeedX==-170&&m.SpeedY==160&&m.Dashes==2,
+                                  label+" kicks left with full charges");
+                            yield return Steps(r,1,new PlayerInput{X=-1,JumpHeld=true});
+                            Check(!m.Jumped&&Mathf.Abs(m.SpeedY-160*m.HeldJumpScale)<.01f,label+" sustained rise");
+                            continue;
+                        }
+                        if(mode=="miss")
+                        {
+                            Check(!m.Jumped&&!m.SpringJumpPending&&m.SpeedY>200&&m.Dashes==2,label+" late press keeps rise");
+                            continue;
+                        }
+                        Check(r.Owned&&m.Jumped&&m.Action=="hyper"&&m.SpeedX==325*exit&&m.SpeedY==52.5f&&
+                              m.Dashes==2&&m.CanStrike&&!m.Dashing&&launches==0,
+                              label+" launch vx="+m.SpeedX+" vy="+m.SpeedY+" dash="+m.Dashes+" action="+m.Action);
+                        float at=m.X;
+                        yield return Steps(r,4,new PlayerInput{X=exit,JumpHeld=true});
+                        Check(r.Owned&&m.CanStrike&&exit*(m.X-at)>18&&m.SpeedY==52.5f&&m.Dashes==2&&
+                              !m.Jumped&&launches==0,label+" no second hit");
+                        yield return Steps(r,1,new PlayerInput{Y=1,DashPressed=true});
+                        Check(m.DashStarted&&m.Dashes==1,label+" next dash spends one");
+                        continue;
+                    }
                     input.DashPressed=false;r.TestInput=input;
                     float until=Time.realtimeSinceStartup+1;
                     while(r.Owned&&m.Dashing&&Time.realtimeSinceStartup<until)yield return null;

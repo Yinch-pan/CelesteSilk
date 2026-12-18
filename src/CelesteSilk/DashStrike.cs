@@ -107,7 +107,7 @@ namespace CelesteSilk
         readonly Dictionary<int,Cooldown> recent=new Dictionary<int,Cooldown>();
         readonly List<int> expired=new List<int>();
         readonly NativeStrike native=new NativeStrike();
-        bool active;
+        bool active,springExit;
         int direction;
 
         void Begin(int sign)
@@ -219,8 +219,19 @@ namespace CelesteSilk
             var m=r.Motor;
             bool combat=m.CanStrike;
             bool interact=Runtime.ReplacesAttack(r.Hero)&&(m.ContactX!=0||m.ContactY!=0);
-            if(!combat&&!interact) { active=false; environment.End(); return; }
+            if(!combat&&!interact)
+            {
+                // Keep the struck fruit in the same sweep while the player
+                // can still convert its bounce into a horizontal speed attack.
+                if(!m.SpringJumpPending) active=false;
+                environment.End();
+                return;
+            }
             int sign=System.Math.Sign(interact?m.ContactX:m.StrikeX);
+            // A reverse wavedash can still be inside the same fruit. Turn
+            // the existing sweep with it, retaining contacts until separation.
+            if(active&&springExit&&!m.Dashing) direction=sign;
+            springExit=false;
             if(!active||sign!=direction) Begin(sign);
             if(!r.Owned||!r.Eligible) return;
             probed.Clear();
@@ -242,7 +253,12 @@ namespace CelesteSilk
                 if(interact)
                 {
                     environment.Touch(r,center,incoming);
-                    if(environment.SpringHit||!r.Owned||!r.Eligible) return;
+                    if(environment.SpringHit)
+                    {
+                        springExit=m.SpringJumpPending||m.Jumped;
+                        return;
+                    }
+                    if(!r.Owned||!r.Eligible) return;
                 }
                 if(!combat) continue;
                 int count=Find(center,tip,dir,4*r.BodyUnit,filter);

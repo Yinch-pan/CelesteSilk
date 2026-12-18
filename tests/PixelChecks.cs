@@ -655,6 +655,96 @@ internal static class PixelChecks
             spring.Tick(default,empty);
             Check(spring.DashStarted&&spring.Dashes==0,"Fruit buffered redash on tick three"+label);
         }
+        foreach(var (x,y,exit) in new[]{(-1,-1,-1),(1,-1,1),(1,1,-1),(-1,1,1)})
+        {
+            foreach(int timing in new[]{-5,-3,0,1,2,3,4})
+            foreach(bool reverse in new[]{false,true})
+            {
+                var fruit=Fresh(empty,0,120);
+                fruit.SetDashCapacity(2); fruit.UseNativeAirDash();
+                Launch(fruit,empty,x,y);
+                var key=new PlayerInput{X=reverse?-x:x,Y=y,JumpPressed=true,JumpHeld=true};
+                var held=key;held.JumpPressed=false;
+                if(timing<=0)
+                {
+                    fruit.Tick(key,empty);
+                    Frames(fruit,empty,-timing,held);
+                }
+                Check(fruit.ReboundFromObject(42)&&fruit.Dashes==2,"Confirmed diagonal fruit impact");
+                if(timing>0)
+                {
+                    Frames(fruit,empty,timing-1,held);
+                    fruit.Tick(key,empty);
+                }
+                string label=$" ({x},{y}) offset={timing} reverse={reverse}";
+                if(timing < -3||timing>3)
+                {
+                    Check(!fruit.Jumped&&fruit.SpeedY>200,"Outside fruit jump window"+label);
+                    continue;
+                }
+                int side=reverse?-exit:exit;
+                Check(fruit.Jumped&&fruit.Action=="hyper"&&fruit.Facing==side&&fruit.SpeedX==325*side&&
+                      fruit.SpeedY==52.5f&&fruit.CanStrike&&!fruit.SpringJumpPending&&!fruit.Dashing&&fruit.Dashes==2,
+                      "Fruit wavedash"+label);
+                fruit.Tick(new PlayerInput{X=side,JumpHeld=true},empty);
+                Check(fruit.SpeedY==52.5f&&!fruit.Jumped,"Fruit hyper uses variable jump once"+label);
+            }
+        }
+        float WallApex(float scale,bool held)
+        {
+            var wall=new ReplayWorld("wallbounce");
+            var a=new PixelPlayer{HeldJumpScale=scale};
+            a.Reset(176,-150);
+            for(int i=0;i<=17;i++) a.Tick(ReplayCases.Input("wallbounce",i),wall);
+            float start=a.Y,top=start;
+            for(int i=0;i<60&&a.SpeedY>0;i++)
+            {
+                a.Tick(new PlayerInput{JumpHeld=held},wall);
+                top=Math.Max(top,a.Y);
+            }
+            return top-start;
+        }
+        float referenceWall=WallApex(1,true),tunedWall=WallApex(1.25f,true);
+        Check(tunedWall>referenceWall+10&&WallApex(1,false)==WallApex(1.25f,false),
+              $"Held wallbounce rise after launch: {referenceWall} -> {tunedWall} pixels, tap unchanged");
+        foreach(int side in new[]{-1,0,1})
+        foreach(int delay in new[]{0,1,3,4})
+        {
+            var fruit=Fresh(empty,0,120);
+            Launch(fruit,empty,0,1);
+            int facing=fruit.Facing;
+            var press=new PlayerInput{X=side,JumpPressed=true,JumpHeld=true};
+            if(delay==0) fruit.Tick(press,empty);
+            fruit.ReboundFromObject(42);
+            if(delay>0) { Frames(fruit,empty,delay-1); fruit.Tick(press,empty); }
+            Check(delay==4?!fruit.Jumped:fruit.Jumped&&fruit.Action=="wallbounce"&&
+                  fruit.SpeedX==170*(side==0?facing:side)&&fruit.SpeedY==160&&fruit.HasDash,
+                  $"Upward fruit wallbounce direction {side} delay {delay}");
+        }
+        foreach(var (x,y,height) in new[]{(1,0,42),(0,1,42),(1,-1,0),(-1,1,0)})
+        {
+            var fruit=Fresh(empty,0,60);
+            fruit.EnableWallJump=false;
+            Launch(fruit,empty,x,y);
+            fruit.Tick(new PlayerInput{JumpPressed=true},empty);
+            Check(fruit.ReboundFromObject(height)&&!fruit.Jumped&&!fruit.SpringJumpPending,
+                  "No fruit wave from straight contact or cocoon");
+        }
+        var wave=Fresh(empty,0,60);
+        Launch(wave,empty,1,-1);
+        wave.ReboundFromObject(42);
+        wave.ClearInput();
+        wave.Tick(new PlayerInput{JumpPressed=true},empty);
+        Check(!wave.Jumped&&wave.SpeedY>200,"Clearing input cancels fruit wave");
+        wave=Fresh(empty,0,60);
+        Launch(wave,empty,1,-1);
+        wave.Tick(new PlayerInput{JumpPressed=true},empty);
+        wave.ReboundFromObject(42);
+        wave.Tick(new PlayerInput{DashPressed=true},empty);
+        wave.Tick(default,empty);
+        Check(!wave.Dashing&&wave.Dashes==1,"Fruit wave retains third-tick dash lockout");
+        wave.Tick(default,empty);
+        Check(wave.DashStarted&&wave.Dashes==0,"Fruit wave uses one charge on third tick");
         p=Fresh(floor); p.ConveyorX=60;
         Frames(p,floor,12);
         Check(p.X==12&&p.SpeedX==0,"Stationary belt rider travels once");

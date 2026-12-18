@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CelesteSilk
 {
-    [BepInPlugin(Id,"Celeste Silk","0.6.4")]
+    [BepInPlugin(Id,"Celeste Silk","0.6.6")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Id="yinch.celestesilk";
@@ -39,7 +39,7 @@ namespace CelesteSilk
                 "Seconds between damaging Madeline strikes on the same enemy. Early contacts bounce without damage, silk or a dash refund.",
                 new AcceptableValueRange<float>(.10f,.80f)));
             DistanceScale=Config.Bind("Movement","DistanceScale",1f,new ConfigDescription("World distance per Celeste pixel relative to the 180-pixel camera height. Changes apply on the next movement handoff.",new AcceptableValueRange<float>(.75f,1.5f)));
-            HeldJumpScale=Config.Bind("Movement","HeldJumpScale",1.25f,new ConfigDescription("Sustained rise speed for ordinary and wall jumps. 1 restores reference height. Does not change dash jumps.",new AcceptableValueRange<float>(1,1.6f)));
+            HeldJumpScale=Config.Bind("Movement","HeldJumpScale",1.25f,new ConfigDescription("Sustained rise speed for ordinary and wall jumps. 1 restores reference height. Includes wallbounces.",new AcceptableValueRange<float>(1,1.6f)));
             ClimbScale=Config.Bind("Movement","ClimbScale",1.6f,new ConfigDescription("Upward climb speed and grip response. 1 restores reference timing.",new AcceptableValueRange<float>(1,2.25f)));
             DashCount=Config.Bind("Movement","DashCount",1,new ConfigDescription("Practice capacity before double jump. Unlocking double jump grants two dashes automatically.",new AcceptableValueRange<int>(1,2)));
             ToggleKey=Config.Bind("General","ToggleKey",KeyCode.F8,"Toggle and save enabled setting.");
@@ -132,7 +132,7 @@ namespace CelesteSilk
                 Patch("RelinquishControlNotVelocity",nameof(Hooks.KeepMomentum));
                 foreach(string name in new[]{"RelinquishControl","OnDisable"}) Patch(name,nameof(Hooks.Interrupt));
                 Enabled.SettingChanged+=(_,__)=>{ if(!Enabled.Value) Runtime.Current?.Stop(); };
-                Logger.LogInfo("Celeste Silk 0.6.4 ready; Madeline crest hooks installed.");
+                Logger.LogInfo("Celeste Silk 0.6.6 ready; Madeline crest hooks installed.");
 #if DEVELOPER_TESTS
                 var args=Environment.GetCommandLineArgs();
                 int index=Array.IndexOf(args,"-celestesilk-fixture");

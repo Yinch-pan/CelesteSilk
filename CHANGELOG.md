@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.6 (Madeline)
+
+- Jump on a straight upward dash hit against a pod, balloon or mushroom to wallbounce once wall jumping is unlocked. Hold Jump for a taller wallbounce on walls and fruit.
+
+## 0.6.5 (Madeline)
+
+- Press jump on a diagonal dash hit against a pod, balloon or mushroom to wavedash. Use the normal Hyper launch and variable jump, with an optional reverse and a three-tick grace period.
+- Retain full dash refills, normal high bounces without a new jump press, and the existing recovery timing for the next dash.
+
 ## 0.6.4 (Madeline)
 
 - Launch upward from active pods, balloons and mushrooms. Keep horizontal direction on side and downward diagonal hits and reverse it on upward diagonals.

@@ -57,6 +57,8 @@ namespace CelesteSilk.Movement
         public bool BufferedDash => dashBuffer>0;
         public const float AttackSpeed=240, PierceSpeed=360;
         int recoilTicks;
+        int springAim,springExit;
+        internal bool SpringJumpPending => springExit!=0&&recoilTicks>0;
         public bool CanStrike => Dashing ? !launchPending&&(SpeedX*dashX+SpeedY*dashY)>0 :
             State==PlayerMotion.Normal&&!Jelly.Held&&recoilTicks==0&&Math.Abs(SpeedX)>=AttackSpeed;
         public float StrikeX => Dashing?dashX:Math.Sign(SpeedX);
@@ -91,9 +93,36 @@ namespace CelesteSilk.Movement
                 SpeedX=-ContactX*PogoSpeed;
                 SpeedY=-ContactY*PogoSpeed;
             }
+            int aim=Math.Sign(ContactX);
+            bool diagonal=aim!=0&&ContactY!=0;
+            bool upward=aim==0&&ContactY>0&&EnableWallJump;
             ContactX=ContactY=0;
             Dashes=MaxDashes;
             FinishRebound("spring",false);
+            if(springHeight>0&&(diagonal||upward))
+            {
+                springAim=aim;
+                springExit=upward?Facing:Math.Sign(SpeedX);
+                TrySpringJump();
+            }
+            return true;
+        }
+        bool TrySpringJump()
+        {
+            if(!SpringJumpPending||jumpBuffer<=0||SpeedY<=0||!CanStand()) return false;
+            if(springAim==0)
+            {
+                if(!EnableWallJump) return false;
+                Facing=input.X!=0?input.X:springExit;
+                recoilTicks=springExit=0;
+                WallBounce(Facing);
+                return true;
+            }
+            // A held approach keeps the fruit's exit direction, including
+            // the turn on an ascending diagonal. Reverse on a new opposite aim.
+            Facing=input.X==-springAim?-springExit:springExit;
+            recoilTicks=springExit=0;
+            DashJump(true);
             return true;
         }
         public bool Rebound() => ResolveStrike(StrikeResult.Hit);
@@ -131,7 +160,7 @@ namespace CelesteSilk.Movement
             Landed=Jumped=false; Fold(); fallLimit=160;
             rx=ry=0;
             cooldown=Frame*3;
-            recoilTicks=3;
+            recoilTicks=3; springExit=0;
             HitStop=hitStop;
             dashX=dashY=0; autoJump=false; hopWait=0;
             Action=action;
@@ -194,7 +223,8 @@ namespace CelesteSilk.Movement
             int wall=EnableWallJump&&CanStand()?JumpWall(5):0;
             int x=wall!=0?-wall:input.X;
             if(x!=0) Facing=x;
-            Jump(wall!=0?"wallbounce":"soar-jump",170*x,160,.25f,true);
+            if(wall!=0) WallBounce(x);
+            else Jump("soar-jump",170*x,160,.25f,true);
         }
         // The reference harness leaves both at one. Summit's map settings
         // affect sustained jumps and climbing, never dash or launch windows.
@@ -260,7 +290,7 @@ namespace CelesteSilk.Movement
             MaxDashes=capacity;
             dashBuffer=0; demoPending=false;
         }
-        public void ClearInput() { input=default; jumpBuffer=dashBuffer=0; demoPending=false; }
+        public void ClearInput() { input=default; jumpBuffer=dashBuffer=0; demoPending=false; springExit=0; }
         public void Relocate(float x, float y) { X=x; Y=y; rx=ry=0; }
         public void Carry(float x,float y) { X+=x; Y+=y; }
         internal void DuckOnLift() => Ducking=true;
@@ -421,6 +451,7 @@ namespace CelesteSilk.Movement
         {
             if(recoilTicks>0)
             {
+                if(TrySpringJump()) return;
                 recoilTicks--;
                 if(CanDash()) { BeginDash(); return; }
                 if(!Grounded) { SpeedY=Approach(SpeedY,-160,900*Frame); return; }
@@ -547,9 +578,7 @@ namespace CelesteSilk.Movement
             {
                 if((launching||Math.Abs(dashY)<.1f)&&grace>0)
                 {
-                    bool hyper=Ducking;
-                    Jump(hyper?"hyper":"super",260*Facing,105,.2f,true);
-                    if(hyper) { SpeedX*=1.25f; SpeedY*=.5f; variableSpeed=SpeedY; }
+                    DashJump(Ducking);
                     return;
                 }
                 if(TryWallJump(true)) return;
@@ -584,7 +613,7 @@ namespace CelesteSilk.Movement
             if(wall==0) return false;
             bool climbJump=!Jelly.Held&&Facing==wall&&input.GrabHeld&&Stamina>0;
             if(bounce && (inDash||!climbJump))
-                Jump("wallbounce",-wall*170,160,.25f,true);
+                WallBounce(-wall);
             else if(climbJump)
                 ClimbJump();
             else
@@ -593,6 +622,16 @@ namespace CelesteSilk.Movement
                 if(input.X!=0) { forceX=-wall; forceTime=.16f; }
             }
             return true;
+        }
+        private void WallBounce(int side)
+        {
+            Jump("wallbounce",side*170,160,.25f,true);
+            variableSpeed+=160*(HeldJumpScale-1);
+        }
+        private void DashJump(bool hyper)
+        {
+            Jump(hyper?"hyper":"super",260*Facing,105,.2f,true);
+            if(hyper) { SpeedX*=1.25f; SpeedY*=.5f; variableSpeed=SpeedY; }
         }
         private void Jump(string action,float vx,float vy,float duration,bool unduck)
         {
