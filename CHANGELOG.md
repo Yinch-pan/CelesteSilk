@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4 (Madeline)
+
+- Launch upward from active pods, balloons and mushrooms. Keep horizontal direction on side and downward diagonal hits and reverse it on upward diagonals.
+- Give diagonal hits full horizontal reach and calibrate rise per object against native downward strikes. Preserve straight-down launches, dash refills, cocoon reactions and combat.
+
 ## 0.6.3 (Madeline)
 
 - Place the silk skill inside a five-peak snow crest and the red tool above its summit star. Move the blue and yellow sockets clear of the ridges.

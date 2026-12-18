@@ -624,13 +624,36 @@ internal static class PixelChecks
             string label=" ("+sx+","+sy+")";
             Check(spring.Dashes==0&&spring.ReboundFromObject()&&spring.Dashes==2&&!spring.HitStop&&
                   Math.Abs(spring.SpeedX+sx*unit)<.01f&&Math.Abs(spring.SpeedY+sy*unit)<.01f,
-                  "Reverse spring impulse and refill"+label);
+                  "Cocoon reverses both components and refills"+label);
             Check(!spring.ReboundFromObject()&&!spring.Dashing&&!spring.CanStrike,"One spring contact"+label);
             spring.Tick(new PlayerInput{X=1,DashPressed=true},empty);
             spring.Tick(default,empty);
             Check(!spring.Dashing,"Spring separates before redash"+label);
             spring.Tick(default,empty);
             Check(spring.DashStarted&&spring.Dashes==1,"Spring redash at third tick"+label);
+        }
+        foreach(var (x,y,outX) in new[]{(-1,-1,-1),(1,-1,1),(1,1,-1),(-1,1,1),
+                                       (0,1,0),(-1,0,-1),(1,0,1)})
+        {
+            string label=" ("+x+","+y+")";
+            var spring=Fresh(empty,0,60);
+            spring.SetDashCapacity(2); spring.UseNativeAirDash();
+            Launch(spring,empty,x,y);
+            Check(spring.ReboundFromObject(42)&&spring.SpeedX==outX*225&&spring.SpeedY>0&&
+                  spring.Dashes==2&&!spring.HitStop&&!spring.CanStrike&&!spring.ReboundFromObject(42),
+                  "Fruit direction and single refill"+label);
+            float x0=spring.X,y0=spring.Y;
+            for(int i=0;i<45&&spring.SpeedY>0;i++) spring.Tick(default,empty);
+            Check(Math.Abs(spring.Y-y0-42)<=1&&(outX==0?spring.X==x0:outX*(spring.X-x0)>=40),
+                  "Fruit height and reach"+label);
+            spring=Fresh(empty,0,60);
+            Launch(spring,empty,x,y);
+            spring.ReboundFromObject(42);
+            spring.Tick(new PlayerInput{X=-1,DashPressed=true},empty);
+            spring.Tick(default,empty);
+            Check(!spring.Dashing,"Fruit allows separation"+label);
+            spring.Tick(default,empty);
+            Check(spring.DashStarted&&spring.Dashes==0,"Fruit buffered redash on tick three"+label);
         }
         p=Fresh(floor); p.ConveyorX=60;
         Frames(p,floor,12);

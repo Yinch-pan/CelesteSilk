@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CelesteSilk
 {
-    [BepInPlugin(Id,"Celeste Silk","0.6.3")]
+    [BepInPlugin(Id,"Celeste Silk","0.6.4")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Id="yinch.celestesilk";
@@ -45,7 +45,7 @@ namespace CelesteSilk
             ToggleKey=Config.Bind("General","ToggleKey",KeyCode.F8,"Toggle and save enabled setting.");
             GrabKey=Config.Bind("Input","GrabKey",KeyCode.LeftShift,"Hold to climb or to catch the loose cloak. Empty hands never glide.");
             SummonKey=Config.Bind("Input","SummonKey",KeyCode.H,"Toggle between detaching your cloak here and wearing it again. Hold Grab to catch it.");
-            PogoSpeed=Config.Bind("Movement","PogoSpeed",225f,new ConfigDescription("Launch speed for downward surface bounces and directional spring rebounds (pixels/s).",new AcceptableValueRange<float>(145f,320f)));
+            PogoSpeed=Config.Bind("Movement","PogoSpeed",225f,new ConfigDescription("Downward strike rebound speed, cocoon reflection speed and horizontal spring speed (pixels/s). Springs use their own rise heights.",new AcceptableValueRange<float>(145f,320f)));
             RingJumpSpeed=Config.Bind("Movement","RingJumpSpeed",180f,new ConfigDescription("Upward speed when jumping off a harpoon ring (pixels/s). Hold jump for a higher exit.",new AcceptableValueRange<float>(120f,260f)));
             SummonAlt=Config.Bind("Input","SummonAlt",KeyCode.None,"Alternate cloak key or joystick button.");
             DemoKey=Config.Bind("Input","CrouchDashKey",KeyCode.B,"Dedicated crouch dash (demo). Regular dash uses the game's binding.");
@@ -132,7 +132,7 @@ namespace CelesteSilk
                 Patch("RelinquishControlNotVelocity",nameof(Hooks.KeepMomentum));
                 foreach(string name in new[]{"RelinquishControl","OnDisable"}) Patch(name,nameof(Hooks.Interrupt));
                 Enabled.SettingChanged+=(_,__)=>{ if(!Enabled.Value) Runtime.Current?.Stop(); };
-                Logger.LogInfo("Celeste Silk 0.6.3 ready; Madeline crest hooks installed.");
+                Logger.LogInfo("Celeste Silk 0.6.4 ready; Madeline crest hooks installed.");
 #if DEVELOPER_TESTS
                 var args=Environment.GetCommandLineArgs();
                 int index=Array.IndexOf(args,"-celestesilk-fixture");

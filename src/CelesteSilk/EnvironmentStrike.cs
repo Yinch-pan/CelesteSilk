@@ -46,9 +46,12 @@ namespace CelesteSilk
             col.GetComponentInParent<BouncePod>()!=null||col.GetComponentInParent<BounceBalloon>()!=null||
             col.GetComponentInParent<BounceShroom>()!=null;
 
-        void Reflect(Runtime r,Vector2 point,Vector2 dir)
+        // Native down strikes hold the launch over several physics steps.
+        // Match their measured rise in world units, not their initial speed.
+        const float PodRise=3.78f,BalloonRise=6.21f,ShroomRise=5.04f;
+        void Reflect(Runtime r,Vector2 point,Vector2 dir,float rise=0)
         {
-            if(!r.Owned||!r.Eligible||!r.Motor.ReboundFromObject()) return;
+            if(!r.Owned||!r.Eligible||!r.Motor.ReboundFromObject(rise/r.Scale)) return;
             SpringHit=true;
             r.Edge.Impact(point,dir);
         }
@@ -56,7 +59,7 @@ namespace CelesteSilk
         void HitSpring(Runtime r,IHitResponder target,Vector2 point,Vector2 center,Vector2 dir,float angle)
         {
             // A diagonal down hit would also queue a native vertical launch.
-            // Send the side reaction instead and reflect the full incoming vector.
+            // Send the side reaction instead so the motor launches just once.
             bool down=dir.x==0&&dir.y<0;
             float reaction=dir.y<0&&!down?(dir.x<0?180:0):angle;
             var hit=Prepare(r,center,reaction);
@@ -78,7 +81,7 @@ namespace CelesteSilk
             try
             {
                 if((IHitResponder.Response)target.Hit(hit)!=IHitResponder.Response.None)
-                    Reflect(r,point,dir);
+                    Reflect(r,point,dir,target is BounceBalloon?BalloonRise:PodRise);
             }
             finally { r.ResolvingContact=previous; }
         }
@@ -118,7 +121,7 @@ namespace CelesteSilk
                         r.Hero.ShroomBounce();
                         SpringHit=true;
                     }
-                    else Reflect(r,point,dir);
+                    else Reflect(r,point,dir,ShroomRise);
                     return;
                 }
                 if(col.gameObject.layer==(int)PhysLayers.ATTACK_DETECTOR)

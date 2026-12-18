@@ -71,12 +71,26 @@ namespace CelesteSilk.Movement
         // Evaluate before MoveV can turn a diagonal landing into a ground slide.
         internal Func<bool>? TryPogoContact;
         public float PogoSpeed=225;
-        internal bool ReboundFromObject()
+        internal bool ReboundFromObject(float springHeight=0)
         {
             // Use the incoming unit vector recorded before a solid stopped us.
             if(ContactX==0&&ContactY==0) return false;
-            SpeedX=-ContactX*PogoSpeed;
-            SpeedY=-ContactY*PogoSpeed;
+            if(springHeight>0)
+            {
+                // Only an ascending diagonal turns around. Do not divide
+                // the horizontal throw by sqrt(2) on diagonal approaches.
+                SpeedX=Math.Sign(ContactX)*(ContactY>0?-PogoSpeed:PogoSpeed);
+                // Normal applies gravity before moving, including the first
+                // recoil tick. Compensate half a tick when targeting an apex.
+                const float gravity=900;
+                SpeedY=(float)Math.Sqrt(2*gravity*springHeight)+gravity*Frame*.5f;
+            }
+            else
+            {
+                // Death cocoons still reflect the incoming needle.
+                SpeedX=-ContactX*PogoSpeed;
+                SpeedY=-ContactY*PogoSpeed;
+            }
             ContactX=ContactY=0;
             Dashes=MaxDashes;
             FinishRebound("spring",false);

@@ -1,6 +1,6 @@
 # Celeste Silk · 蔚蓝
 
-**0.6.3，适配 Windows Mono《空洞骑士：丝之歌》1.1.33404（Steam 构建 27374781）。** 在长椅打开工具页，使用原版切换纹章操作，选中带有雪峰和四角星图案的「蔚蓝」并确认。英文名为 Madeline。它有独立的六槽布局，基础动作沿用漫游者。切换原版纹章即可恢复原版运动与挥针。
+**0.6.4，适配 Windows Mono《空洞骑士：丝之歌》1.1.33404（Steam 构建 27374781）。** 在长椅打开工具页，使用原版切换纹章操作，选中带有雪峰和四角星图案的「蔚蓝」并确认。英文名为 Madeline。它有独立的六槽布局，基础动作沿用漫游者。切换原版纹章即可恢复原版运动与挥针。
 
 ## 蔚蓝的六个槽位
 
@@ -72,13 +72,13 @@
 
 | 冲刺方向 | 弹出方向 |
 | --- | --- |
-| → / ← | ← / → |
-| ↗ / ↖ | ↙ / ↘ |
-| ↘ / ↙ | ↖ / ↗ |
-| ↑ | ↓ |
+| ← / → | ↖ / ↗ |
+| ↙ / ↘ | ↖ / ↗ |
+| ↗ / ↖ | ↖ / ↗ |
+| ↑ | ↑ |
 | ↓ | ↑，保留原版弹跳动作 |
 
-侧冲、上冲和斜冲按来向反弹，默认总速度为 225 像素/秒。斜向分量各约 159，反弹后第 3 个运动帧可以再冲。直下冲仍由原版控制上升，待交还控制后可再冲。地刺依然只能从上方下冲弹起。
+侧冲和斜下冲沿原水平方向向上弹，斜上冲反转水平方向向上弹。直上冲继续向上。侧冲和斜冲的默认水平起速为 225 像素/秒。上升高度按每类物件的原版下劈弹力校准，反弹后第 3 个运动帧可再冲。直下冲由原版控制上升，待交还控制后可再冲。死亡茧仍沿来向弹回，地刺依然只能从上方下冲弹起。
 
 ## 挂环跳跃和弹跳补冲
 
@@ -135,7 +135,7 @@
 
 ## 织针琴本地音频
 
-0.6.3 安装包不含替换音频。装备蔚蓝并解锁对应演奏后，可在 `BepInEx/plugins/CelesteSilk/` 内与 DLL 同级放置自己的 WAV。每个文件单独生效。缺少、移除或格式无效时，该路使用游戏原声。剧情接管和记忆演奏保留原版行为。
+0.6.4 安装包不含替换音频。装备蔚蓝并解锁对应演奏后，可在 `BepInEx/plugins/CelesteSilk/` 内与 DLL 同级放置自己的 WAV。每个文件单独生效。缺少、移除或格式无效时，该路使用游戏原声。剧情接管和记忆演奏保留原版行为。
 
 | 操作 | 文件名 |
 | --- | --- |
@@ -182,8 +182,8 @@ F1 的 `Movement → HeldJumpScale` 只增强按住跳跃时的上升速度，�
 ## 安装
 
 1. 安装 [BepInExPack Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/)。手动安装时，把压缩包内 `BepInExPack` 文件夹里面的内容放到游戏根目录。
-2. 解压 `CelesteSilk-0.6.3.zip` 到游戏根目录，得到 `BepInEx/plugins/CelesteSilk/CelesteSilk.dll`。
-3. 启动游戏，日志应有 `Celeste Silk 0.6.3 ready; Madeline crest hooks installed.`。
+2. 解压 `CelesteSilk-0.6.4.zip` 到游戏根目录，得到 `BepInEx/plugins/CelesteSilk/CelesteSilk.dll`。
+3. 启动游戏，日志应有 `Celeste Silk 0.6.4 ready; Madeline crest hooks installed.`。
 4. 默认遵守能力解锁。设置 `RequireAbilities = false` 可练习冲刺、攀墙和滑翔，不写入解锁。飞针和超级跳仍由游戏判断解锁与消耗。
 
 不需要 ModMenu、FsmUtil 或 Prepatcher。请使用单独练习存档，避免与其他接管运动的模组同时启用。
@@ -237,7 +237,7 @@ F1 的 `Movement → HeldJumpScale` 只增强按住跳跃时的上升速度，�
 | DashCount | 1 | 练习模式未解锁二段跳时可选 1 或 2。解锁二段跳后自动为 2 |
 | GrabKey | LeftShift | 抓墙键，也可填 Unity KeyCode 的 JoystickButton 编号 |
 | SummonKey / SummonAlt | H / None | 解下或穿回披风，可绑定手柄按钮 |
-| Movement → PogoSpeed | 225 | 下冲弹刺、下冲命中敌人和弹跳物方向反弹速度，范围 145 至 320 像素/秒。直下冲命中特殊弹跳物沿用原版弹力 |
+| Movement → PogoSpeed | 225 | 下冲弹刺和下冲命中敌人的纵速、破茧回弹速度、弹跳物的水平起速，范围 145 至 320 像素/秒。花苞、气球和蘑菇各自的弹起高度独立 |
 | Movement → RingJumpSpeed | 180 | 飞针挂环向上起跳的速度，范围 120 至 260 像素/秒 |
 | CrouchDashKey | B | 专用蹲冲键，同样可绑定手柄按钮 |
 | ToggleKey | F8 | 开关并保存配置 |

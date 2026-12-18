@@ -1449,7 +1449,10 @@ namespace CelesteSilk
                     pd.HeroCorpseType=(GlobalEnums.HeroDeathCocoonTypes)(index++%4);
                     int lost=aim==new Vector2(1,1)?0:17;
                     pd.HeroCorpseMoneyPool=lost;pd.HeroCorpseScene=GameManager.instance.GetSceneNameString();
-                    pd.IsSilkSpoolBroken=true;pd.silk=0;
+                    // CocoonBroken repairs only upgraded spools (capacity > 9).
+                    // A starting save cannot break the base nine silk slots.
+                    bool damagedSpool=pd.silkMax>9;
+                    pd.IsSilkSpoolBroken=damagedSpool;pd.silk=0;
                     int money=pd.geo;
                     var obj=Object.Instantiate(prefab,start,Quaternion.identity);
                     try
@@ -1471,11 +1474,11 @@ namespace CelesteSilk
                         for(int i=0;i<16&&m.Dashing;i++) yield return Steps(r,1,input);
                         var v=new Vector2(m.SpeedX,m.SpeedY);
                         string detail="cocoon aim="+aim+" v="+v+" dash="+m.Dashes+" action="+m.Action+
-                            " active="+obj.activeSelf+" silk="+pd.silk+" broken="+pd.IsSilkSpoolBroken;
+                            " active="+obj.activeSelf+" silk="+pd.silk+" capacity="+pd.silkMax+" broken="+pd.IsSilkSpoolBroken;
                         if(reject)
                         {
                             Check(m.Dashes==0&&pd.HeroCorpseMoneyPool==lost&&pd.geo==money&&obj.activeSelf&&
-                                  pd.IsSilkSpoolBroken&&pd.silk==0,"rejected "+detail);
+                                  pd.IsSilkSpoolBroken==damagedSpool&&pd.silk==0,"rejected "+detail);
                             continue;
                         }
                         Check(r.Owned&&m.Action=="spring"&&m.Dashes==2&&(v+dir*m.PogoSpeed).magnitude<.01f,detail);
@@ -1511,9 +1514,10 @@ namespace CelesteSilk
                 var info=HarmonyLib.AccessTools.Field(component.GetType(),field);
                 info.SetValue(component,System.Activator.CreateInstance(info.FieldType,true));
             }
+            float nativeRise=0;
             foreach(string kind in new[]{"pod","balloon","shroom"})
-            foreach(var aim in new[]{Vector2.right,Vector2.left,Vector2.up,new Vector2(1,1),new Vector2(-1,1),
-                new Vector2(1,-1),new Vector2(-1,-1),Vector2.down,Vector2.zero})
+            foreach(var aim in new[]{Vector2.down,Vector2.right,Vector2.left,Vector2.up,new Vector2(1,1),new Vector2(-1,1),
+                new Vector2(1,-1),new Vector2(-1,-1),Vector2.zero})
             {
                 yield return Place(r,start);
                 bool off=aim==Vector2.zero;
@@ -1554,6 +1558,7 @@ namespace CelesteSilk
                     float until=Time.realtimeSinceStartup+1;
                     while(r.Owned&&m.Dashing&&Time.realtimeSinceStartup<until)yield return null;
                     bool down=aim==Vector2.down;
+                    var contact=r.Body.position;
                     if(down)
                     {
                         until=Time.realtimeSinceStartup+.6f;
@@ -1561,10 +1566,30 @@ namespace CelesteSilk
                     }
                     var velocity=down?r.Body.linearVelocity/r.Scale:new Vector2(m.SpeedX,m.SpeedY);
                     string details="spring "+kind+" aim="+aim+" v="+velocity+" dash="+m.Dashes+" events="+launches;
+                    float side=aim.y==1?-aim.x:aim.x;
                     bool ok=off?m.Dashes==0&&launches==0:
                         down?m.Dashes==2&&velocity.y>0&&(kind=="shroom"?r.Hero.cState.shroomBouncing:launches==1):
-                        r.Owned&&m.Action=="spring"&&m.Dashes==2&&launches==0&&(velocity+dir*m.PogoSpeed).magnitude<.01f;
+                        r.Owned&&m.Action=="spring"&&m.Dashes==2&&launches==0&&velocity.y>0&&
+                        Mathf.Abs(velocity.x-side*m.PogoSpeed)<.01f;
                     Check(ok,details);
+                    if(!off)
+                    {
+                        r.TestInput=default(PlayerInput);
+                        var high=contact;
+                        float limit=Time.time+.85f;
+                        while(Time.time<limit)
+                        {
+                            var pos=r.Body.position;
+                            if(pos.y>high.y) high=pos;
+                            if(r.Owned&&m.SpeedY<0&&pos.y<high.y-r.Scale*2) break;
+                            yield return null;
+                        }
+                        float rise=(high.y-contact.y)/r.Scale,travel=(high.x-contact.x)/r.Scale;
+                        if(down) nativeRise=rise;
+                        Check(nativeRise>30&&rise>=nativeRise-1&&rise<=nativeRise+5&&
+                            (side==0?Mathf.Abs(travel)<1:side*travel>=40),
+                            "apex "+kind+" aim="+aim+" rise="+rise+" travel="+travel+" native="+nativeRise);
+                    }
                     if(down)
                     {
                         yield return new WaitForSecondsRealtime(.55f);
