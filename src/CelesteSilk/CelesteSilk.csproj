@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.7.5</Version>
+    <Version>0.7.6</Version>
     <RefillWav Condition="'$(RefillWav)'==''">Art/CrystalPulse.wav</RefillWav>
     <AssemblyName>CelesteSilk</AssemblyName>
     <GameRoot Condition="'$(GameRoot)' == ''">$(SILKSONG_GAME_ROOT)</GameRoot>

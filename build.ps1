@@ -12,6 +12,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Movement tests failed.' }
     $version=([xml](Get-Content src/CelesteSilk/CelesteSilk.csproj -Raw)).Project.PropertyGroup[0].Version
     $artifact="CelesteSilk-$version"
+    $withVisitor=Test-Path -LiteralPath 'ReleaseMedia' -PathType Container
+    if ($withVisitor) {
+        foreach ($asset in 'Refill.wav','Visitor.rgba','Laugh.wav') {
+            if (!(Test-Path -LiteralPath "ReleaseMedia/$asset" -PathType Leaf)) {
+                throw "Missing ReleaseMedia/$asset. Cannot build a partial release."
+            }
+        }
+        if ((Get-Item ReleaseMedia/Visitor.rgba).Length -ne 16384) { throw 'Expected four 32 x 32 RGBA frames.' }
+    }
     if ($RefillWav) {
         # A separate DLL for local use. Keep user audio out of the publish workflow.
         $wav=(Resolve-Path -LiteralPath $RefillWav).Path
@@ -21,26 +30,38 @@ try {
         Copy-Item -LiteralPath '.local-analysis/single-bin/CelesteSilk.dll' -Destination $single.FullName -Force
         if (!$Package) { return }
     }
-    & $DotNet build src/CelesteSilk/CelesteSilk.csproj -c Release "-p:GameRoot=$resolvedGame" -p:DeveloperTests=false "-p:RefillWav=Art/CrystalPulse.wav"
+    $sound=if ($withVisitor) { '../../ReleaseMedia/Refill.wav' } else { 'Art/CrystalPulse.wav' }
+    & $DotNet build src/CelesteSilk/CelesteSilk.csproj -c Release "-p:GameRoot=$resolvedGame" -p:DeveloperTests=false "-p:RefillWav=$sound"
     if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
+    if ($withVisitor) {
+        & $DotNet build extras/PeakVisitor/PeakVisitor.csproj -c Release "-p:GameRoot=$resolvedGame"
+        if ($LASTEXITCODE -ne 0) { throw 'Peak Visitor build failed.' }
+    }
     if ($Package) {
         $packageRoot = Join-Path $PSScriptRoot "artifacts/$artifact"
         $pluginRoot = Join-Path $packageRoot 'BepInEx/plugins/CelesteSilk'
         New-Item -ItemType Directory -Force $pluginRoot | Out-Null
         Copy-Item -LiteralPath 'src/CelesteSilk/bin/Release/netstandard2.1/CelesteSilk.dll' -Destination $pluginRoot -Force
-        # Everything in the installation archive stays under the plugin's folder.
+        if ($withVisitor) {
+            $visitorRoot=Join-Path $packageRoot 'BepInEx/plugins/PeakVisitor'
+            New-Item -ItemType Directory -Force $visitorRoot | Out-Null
+            Copy-Item -LiteralPath 'extras/PeakVisitor/bin/Release/netstandard2.1/PeakVisitor.dll' -Destination $visitorRoot -Force
+        }
         # The source package contains the full manual and development records.
         foreach ($file in @('INSTALL.txt','LICENSE','NOTICE')) {
             Copy-Item -LiteralPath $file -Destination $pluginRoot -Force
         }
-        $files=Get-ChildItem -LiteralPath $packageRoot -File -Recurse -Force
-        if ($files.Count -ne 4 -or ($files | Where-Object { $_.DirectoryName -ne $pluginRoot })) {
+        $staged=@(Get-ChildItem -LiteralPath $packageRoot -File -Recurse -Force)
+        if ($staged.Count -ne (4 + [int]$withVisitor)) {
             throw 'Unexpected files in the installation staging directory.'
         }
         Compress-Archive -Path "$packageRoot/*" -DestinationPath "artifacts/$artifact.zip" -Force
+        & ./.github/scripts/check-package.ps1 -Archive "artifacts/$artifact.zip" -Version $version
         $sourceRoot = Join-Path $PSScriptRoot "artifacts/$artifact-source"
         New-Item -ItemType Directory -Force $sourceRoot | Out-Null
         $sourceFiles = @('.gitignore','.gitattributes','NuGet.Config','build.ps1','INSTALL.txt','README.md','LICENSE','CHANGELOG.md','NOTICE')
+        $sourceFiles += 'extras/PeakVisitor/PeakVisitor.cs','extras/PeakVisitor/PeakVisitor.csproj','extras/PeakVisitor/README.md'
+        if ($withVisitor) { $sourceFiles += 'ReleaseMedia/Refill.wav','ReleaseMedia/Visitor.rgba','ReleaseMedia/Laugh.wav' }
         $sourceFiles += Get-ChildItem -Path 'src','tests','docs','.github' -Recurse -File |
             Where-Object { $_.FullName -notmatch '[\\/](bin|obj|Audio)[\\/]' } |
             ForEach-Object { $_.FullName.Substring($PSScriptRoot.Length).TrimStart([char[]]'\/') }

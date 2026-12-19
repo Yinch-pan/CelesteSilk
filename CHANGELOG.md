@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6 (Madeline)
+
+- Spend silk to restore a dash and hear the green crystal pickup sound from Celeste. The sound is built into CelesteSilk.dll.
+- Meet Granny by the bench at the foot of Mount Fay. PeakVisitor.dll includes her animation and laughter, which fades with distance. She appears even with another crest equipped.
+- Install both plugins together by merging the BepInEx folder. No extra media files are required. Existing local overrides still take priority.
+
 ## 0.7.5 (Madeline)
 
 - Bounce away from spikes and saws according to the surface you strike. A side hit pushes outward and up. A hit from underneath gives a short downward kick.

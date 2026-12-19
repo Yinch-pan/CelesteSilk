@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.1.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GameRoot Condition="'$(GameRoot)' == ''">$(SILKSONG_GAME_ROOT)</GameRoot>
+    <Managed>$(GameRoot)/Hollow Knight Silksong_Data/Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('../../ReleaseMedia')">
+    <EmbeddedResource Include="../../ReleaseMedia/Visitor.rgba" LogicalName="PeakVisitor.Visitor.rgba" />
+    <EmbeddedResource Include="../../ReleaseMedia/Laugh.wav" LogicalName="PeakVisitor.Laugh.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/CelesteSilk/PcmWave.cs" Link="PcmWave.cs" />
+    <Reference Include="BepInEx" HintPath="$(GameRoot)/BepInEx/core/BepInEx.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AudioModule" HintPath="$(Managed)/UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(Managed)/UnityEngine.Physics2DModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

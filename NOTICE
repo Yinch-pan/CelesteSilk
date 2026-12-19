@@ -1,4 +1,4 @@
-Celeste Silk is licensed under the MIT License (see LICENSE).
+The Celeste Silk code is licensed under the MIT License (see LICENSE).
 
 PixelPlayer.cs, KeyboardAxis.cs and the initial PixelChecks / oracle harness are
 adapted from Yinch's Doloc CelesteMovement project (MIT, Copyright 2026 Yinch).
@@ -6,7 +6,11 @@ The full MIT permission notice is retained in LICENSE. Celeste Silk adds the
 Silksong adapter and corrections verified against a local reference replay.
 
 Celeste and Hollow Knight: Silksong are owned by their respective rights holders.
-No game binaries, decompiled sources, assets or music are distributed here.
+The three Celeste assets in ReleaseMedia (Refill.wav, Visitor.rgba and
+Laugh.wav) are embedded in CelesteSilk.dll and PeakVisitor.dll. They remain
+the property of their respective rights holders and are excluded from the
+MIT license. No original game executables, decompiled sources or music are
+distributed here.
 The optional oracle project requires a separately supplied local reference lab;
 its source files are test orchestration written for this mod, not game code.
 Numeric CSV fixtures record observable reference runs for regression testing.
@@ -17,5 +21,5 @@ src/CelesteSilk/Art/Summit-prompt.txt in the source package.
 The crouch sequence samples sprite frames from the installed game at runtime.
 tests/Fixtures/SummitVoice.wav is synthesized nonverbal speech for the
 developer tests. It contains no samples from Celeste or Silksong.
-CrystalPulse.wav is an original synthesized glass impact effect for this mod.
-It is embedded in the plugin. Optional replacement WAV files are supplied separately by players.
+Art/CrystalPulse.wav is an original synthesized glass impact effect for
+builds without ReleaseMedia. Players may supply optional local WAV overrides.

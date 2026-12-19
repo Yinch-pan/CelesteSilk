@@ -1,6 +1,6 @@
 # Celeste Silk · 蔚蓝
 
-**0.7.5，适配 Windows Mono《空洞骑士：丝之歌》1.1.33404（Steam 构建 27374781）。** 在长椅打开工具页，使用原版切换纹章操作，选中带有雪峰和四角星图案的「蔚蓝」并确认。英文名为 Madeline。它有独立的六槽布局，基础动作沿用漫游者。切换原版纹章即可恢复原版运动与挥针。
+**0.7.6，适配 Windows Mono《空洞骑士：丝之歌》1.1.33404（Steam 构建 27374781）。** 在长椅打开工具页，使用原版切换纹章操作，选中带有雪峰和四角星图案的「蔚蓝」并确认。英文名为 Madeline。它有独立的六槽布局，基础动作沿用漫游者。切换原版纹章即可恢复原版运动与挥针。
 
 ## 蔚蓝的六个槽位
 
@@ -21,7 +21,7 @@
 
 补冲成功时，头顶闪出一颗绿色晶体，同时响起一声水晶碎响。晶体约 0.26 秒后淡出，丝球上刚补回的晶体也会短暂放大。关闭 HUD 后仍有头顶提示和音效。可以立即接冲刺，无需等提示消失。
 
-标准安装包内置原创的 0.32 秒水晶碎响。单文件定制版会把构建时指定的音效嵌入 DLL，安装后无需额外的音频文件。可在 F1 的 `Audio → RefillVolume` 调节音量，设为 0 即可静音。与 DLL 同目录的 `DashRefill.wav` 优先于内置音效，修改后重启游戏。支持 16 位 PCM WAV、单声道或双声道、8–96 kHz、最大 8 MiB。外置文件缺失或无效时使用内置音效。
+安装包内置《蔚蓝》的绿色水晶拾取音效。可在 F1 的 `Audio → RefillVolume` 调节音量，设为 0 即可静音。与 DLL 同目录的 `DashRefill.wav` 优先于内置音效，修改后重启游戏。支持 16 位 PCM WAV、单声道或双声道、8–96 kHz、最大 8 MiB。外置文件缺失或无效时使用内置音效。
 
 在地面、冲刺已满或丝不足时，组合键不扣丝，也不会闪光。要回血就松开上方向，单按治疗键。键盘和手柄都沿用游戏内绑定。切回建筑师后，同一操作仍用于补工具。
 
@@ -177,7 +177,7 @@
 
 ## 织针琴本地音频
 
-0.7.5 安装包不含替换音频。装备蔚蓝并解锁对应演奏后，可在 `BepInEx/plugins/CelesteSilk/` 内与 DLL 同级放置自己的 WAV。每个文件单独生效。缺少、移除或格式无效时，该路使用游戏原声。剧情接管和记忆演奏保留原版行为。
+0.7.6 安装包不含织针琴替换音频。装备蔚蓝并解锁对应演奏后，可在 `BepInEx/plugins/CelesteSilk/` 内与 DLL 同级放置自己的 WAV。每个文件单独生效。缺少、移除或格式无效时，该路使用游戏原声。剧情接管和记忆演奏保留原版行为。
 
 | 操作 | 文件名 |
 | --- | --- |
@@ -224,11 +224,15 @@ F1 的 `Movement → HeldJumpScale` 只增强按住跳跃时的上升速度，�
 ## 安装
 
 1. 安装 [BepInExPack Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/)。手动安装时，把压缩包内 `BepInExPack` 文件夹里面的内容放到游戏根目录。
-2. 解压 `CelesteSilk-0.7.5.zip` 到游戏根目录，得到 `BepInEx/plugins/CelesteSilk/CelesteSilk.dll`。
-3. 启动游戏，日志应有 `Celeste Silk 0.7.5 ready; Madeline crest hooks installed.`。
+2. 解压 `CelesteSilk-0.7.6.zip` 到游戏根目录，得到 `BepInEx/plugins/CelesteSilk/CelesteSilk.dll` 和 `BepInEx/plugins/PeakVisitor/PeakVisitor.dll`。两个插件各保留一份，无需额外安装素材。
+3. 启动游戏，日志应有 `Celeste Silk 0.7.6 ready; Madeline crest hooks installed.`。
 4. 默认遵守能力解锁。设置 `RequireAbilities = false` 可练习冲刺、攀墙和滑翔，不写入解锁。飞针和超级跳仍由游戏判断解锁与消耗。
 
 不需要 ModMenu、FsmUtil 或 Prepatcher。请使用单独练习存档，避免与其他接管运动的模组同时启用。
+
+### 雪灵山访客
+
+《蔚蓝》的老奶奶会出现在雪灵山山脚长椅右侧。无需解锁长椅或装备蔚蓝纹章。走远后笑声逐渐减弱。可在 `BepInEx/config/yinch.peakvisitor.cfg` 中调整 `Audio → Volume`，默认 0.65，设为 0 只保留动画。旧版的本地素材优先于内置素材。详见[访客插件说明](extras/PeakVisitor/README.md)。
 
 ## 操作
 
@@ -314,10 +318,10 @@ dotnet run --project tests/CelesteSilk.Tests.csproj -c Release
 ./build.ps1 -GameRoot 'D:\Games\Hollow Knight Silksong' -Package
 ```
 
-可用 `-DotNet '完整路径/dotnet.exe'` 指定 SDK。输出安装包与源码包到 `artifacts/`，不会自动部署。需要把自己的补冲音效嵌入单独的 DLL 时，使用 `-RefillWav '完整路径/DashRefill.wav'`，输出到 `artifacts/CelesteSilk-0.7.5-single/`。标准安装包和源码包不包含定制音效。参考轨迹来源、实机日志、开发测试入口和未验收部分见 [验证记录](docs/TESTING.md)。
+可用 `-DotNet '完整路径/dotnet.exe'` 指定 SDK。输出安装包与源码包到 `artifacts/`，不会自动部署。标准构建使用 `ReleaseMedia/` 下的三份素材。需要把自己的补冲音效嵌入单独的 DLL 时，使用 `-RefillWav '完整路径/DashRefill.wav'`，输出到 `artifacts/CelesteSilk-0.7.6-single/`。该参数不改变标准安装包。参考轨迹来源、实机日志、开发测试入口和未验收部分见 [验证记录](docs/TESTING.md)。
 
 ## 开源范围
 
-自有代码使用 MIT；运动核心继承作者的 Doloc 蔚蓝运动模组并继续修正，见 [NOTICE](NOTICE)。发布包不包含 Celeste 或丝之歌的代码、程序集、资源，也不包含 BepInEx。参考游戏仅在本地执行，仓库只保存自有测试脚本和数值轨迹。Team Cherry / Maddy Makes Games 与本项目无关联。
+自有代码使用 MIT，运动核心继承作者的 Doloc 蔚蓝运动模组并继续修正。`ReleaseMedia/` 中的绿色水晶音效、访客动画和笑声归原权利人所有，不在 MIT 许可范围内，详见 [NOTICE](NOTICE)。发布包不包含游戏程序集或 BepInEx。Team Cherry / Maddy Makes Games 与本项目无关联。
 
 本项目复现玩家运动规则。弹簧、梦境方块、果冻、羽毛、红泡泡等 Celeste 专属地图物件及其技巧，需要另做对应关卡机制，目前不包含。实机自动化覆盖范围见 [验证记录](docs/TESTING.md)。特殊 Boss 的分体判定、原版工具增益、所有场景门以及键盘与手柄实操仍需逐项验收。
