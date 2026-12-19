@@ -33,6 +33,9 @@ namespace CelesteSilk
             var effector=hit.GetComponentInParent<PlatformEffector2D>();
             return hit.usedByEffector&&effector!=null&&effector.useOneWay;
         }
+        internal bool BlocksExit(Collider2D hit,Vector2 velocity) =>
+            ((1<<hit.gameObject.layer)&8448)!=0&&Valid(hit)&&
+            (!Platform(hit)||velocity.y<0);
         public bool Solid(float x,float y,float w,float h)
         {
             int count=Query(x,y,w,h);

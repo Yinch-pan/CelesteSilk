@@ -3,7 +3,8 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.7.3</Version>
+    <Version>0.7.5</Version>
+    <RefillWav Condition="'$(RefillWav)'==''">Art/CrystalPulse.wav</RefillWav>
     <AssemblyName>CelesteSilk</AssemblyName>
     <GameRoot Condition="'$(GameRoot)' == ''">$(SILKSONG_GAME_ROOT)</GameRoot>
     <Managed>$(GameRoot)/Hollow Knight Silksong_Data/Managed</Managed>
@@ -23,7 +24,7 @@
     <Reference Include="PlayMaker"><HintPath>$(Managed)/PlayMaker.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Managed)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
     <EmbeddedResource Include="Art/Summit.png" LogicalName="CelesteSilk.Summit.png" />
-    <EmbeddedResource Include="Art/CrystalPulse.wav" LogicalName="CelesteSilk.CrystalPulse.wav" />
+    <EmbeddedResource Include="$(RefillWav)" LogicalName="CelesteSilk.CrystalPulse.wav" />
     <EmbeddedResource Include="Art/SnowPeak.png" LogicalName="CelesteSilk.SnowPeak.png" />
     <EmbeddedResource Include="../../tests/Fixtures/SummitVoice.wav" LogicalName="CelesteSilk.TestVoice.wav" Condition="'$(DeveloperTests)' == 'true'" />
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(Managed)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>

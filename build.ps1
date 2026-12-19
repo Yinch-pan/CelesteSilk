@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$GameRoot,
     [string]$DotNet = 'dotnet',
+    [string]$RefillWav,
     [switch]$Package
 )
 $ErrorActionPreference = 'Stop'
@@ -9,11 +10,20 @@ try {
     $resolvedGame = (Resolve-Path -LiteralPath $GameRoot).Path
     & $DotNet run --project tests/CelesteSilk.Tests.csproj -c Release
     if ($LASTEXITCODE -ne 0) { throw 'Movement tests failed.' }
-    & $DotNet build src/CelesteSilk/CelesteSilk.csproj -c Release "-p:GameRoot=$resolvedGame" -p:DeveloperTests=false
+    $version=([xml](Get-Content src/CelesteSilk/CelesteSilk.csproj -Raw)).Project.PropertyGroup[0].Version
+    $artifact="CelesteSilk-$version"
+    if ($RefillWav) {
+        # A separate DLL for local use. Keep user audio out of the publish workflow.
+        $wav=(Resolve-Path -LiteralPath $RefillWav).Path
+        $single=New-Item -ItemType Directory -Force "artifacts/$artifact-single"
+        & $DotNet build src/CelesteSilk/CelesteSilk.csproj -c Release "-p:GameRoot=$resolvedGame" -p:DeveloperTests=false "-p:RefillWav=$wav" "-p:IntermediateOutputPath=obj/single/" -o .local-analysis/single-bin
+        if ($LASTEXITCODE -ne 0) { throw 'Standalone plugin build failed.' }
+        Copy-Item -LiteralPath '.local-analysis/single-bin/CelesteSilk.dll' -Destination $single.FullName -Force
+        if (!$Package) { return }
+    }
+    & $DotNet build src/CelesteSilk/CelesteSilk.csproj -c Release "-p:GameRoot=$resolvedGame" -p:DeveloperTests=false "-p:RefillWav=Art/CrystalPulse.wav"
     if ($LASTEXITCODE -ne 0) { throw 'Plugin build failed.' }
     if ($Package) {
-        $version=([xml](Get-Content src/CelesteSilk/CelesteSilk.csproj -Raw)).Project.PropertyGroup[0].Version
-        $artifact="CelesteSilk-$version"
         $packageRoot = Join-Path $PSScriptRoot "artifacts/$artifact"
         $pluginRoot = Join-Path $packageRoot 'BepInEx/plugins/CelesteSilk'
         New-Item -ItemType Directory -Force $pluginRoot | Out-Null

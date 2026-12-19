@@ -134,10 +134,9 @@ namespace CelesteSilk
             {
                 sound.Load(path);
                 var clip=sound.Clip;
-                var pcm=new float[14112];
-                Check(clip!=null&&clip.samples==pcm.Length&&clip.frequency==44100&&clip.channels==1&&
-                    clip.GetData(pcm,0)&&System.Array.Exists(pcm,v=>Mathf.Abs(v)>.7f)&&
-                    System.Array.TrueForAll(pcm,v=>Mathf.Abs(v)<1),"built-in crystal decodes with signal and no clipping");
+                var pcm=clip==null?System.Array.Empty<float>():new float[clip.samples*clip.channels];
+                Check(clip!=null&&clip.GetData(pcm,0)&&System.Array.Exists(pcm,v=>Mathf.Abs(v)>.1f)&&
+                    System.Array.TrueForAll(pcm,v=>Mathf.Abs(v)<1),"embedded crystal has signal and no clipping, frames="+clip?.samples+" rate="+clip?.frequency+" channels="+clip?.channels);
                 System.IO.File.WriteAllBytes(path,new byte[12]);
                 sound.Load(path);
                 Check(sound.Clip?.name=="Madeline CrystalPulse","invalid WAV falls back to crystal");

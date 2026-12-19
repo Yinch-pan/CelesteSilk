@@ -164,7 +164,12 @@ namespace CelesteSilk
         internal static void EndWallThrowPose(HeroController ___heroCtrl,bool __state) =>
             EndWallTool(___heroCtrl,__state);
         internal static bool Contact(HeroController __instance,UnityEngine.GameObject __0,GlobalEnums.HazardType __3)
-            => __3!=GlobalEnums.HazardType.ENEMY||Active(__instance)?.Deflected(__0)!=true;
+        {
+            var r=Active(__instance);
+            if(r==null) return true;
+            if(__3==GlobalEnums.HazardType.ENEMY) return !r.Deflected(__0)&&!r.Bounced(__0);
+            return (__3!=GlobalEnums.HazardType.SPIKES&&__3!=GlobalEnums.HazardType.COAL_SPIKES)||!r.Bounced(__0);
+        }
         internal static void HardLand(HeroController __instance, ref bool __result)
         { if(Active(__instance)?.Owned==true) __result=false; }
         internal static void Interrupt(HeroController __instance) => Active(__instance)?.Stop(MotionRoute.Script);

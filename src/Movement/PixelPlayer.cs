@@ -32,7 +32,7 @@ namespace CelesteSilk.Movement
     }
 
     public enum PlayerMotion { Normal, Climb, Dash }
-    public enum StrikeResult { Hit, Kill, Guard, Parry, Surface, TooEarly }
+    public enum StrikeResult { Hit, Kill, Guard, Parry, Surface, TooEarly, Flyer }
 
     public sealed class PixelPlayer
     {
@@ -71,10 +71,29 @@ namespace CelesteSilk.Movement
         public bool CanPierce => CanStrike&&StrikeY>=0&&Math.Abs(SpeedX)>=PierceSpeed;
         public float StrikeMultiplier => 1+Math.Min(2,Math.Max(0,Math.Abs(SpeedX)-AttackSpeed)/160);
         public bool HitStop { get; private set; }
-        // Ask the host about interactive surfaces only during a live descent.
-        // Evaluate before MoveV can turn a diagonal landing into a ground slide.
-        internal Func<bool>? TryPogoContact;
+        // Sweep the leading edge before velocity movement can clip the dash.
+        internal Func<(float X,float Y)?>? TryPogoContact;
         public float PogoSpeed=225;
+        // Only hard surfaces use the contact normal. A flat floor preserves
+        // part of the approach. On a curved edge never carry speed inward.
+        internal (float X,float Y) ObstacleLaunch(float nx,float ny)
+        {
+            if(ny>.985f)
+                return (Math.Clamp(SpeedX*.5f,-PogoSpeed*.45f,PogoSpeed*.45f),PogoSpeed);
+            // Lift along a side, tapering to a short downward kick underneath.
+            float lift=ny>=0?Math.Min(1,.65f+.5f*ny):.65f*nx*nx+.55f*ny;
+            return (.9f*nx*PogoSpeed,lift*PogoSpeed);
+        }
+        internal void BounceSurface(float incomingX,bool hitStop=false) =>
+            LaunchRebound((Math.Sign(incomingX)*PogoSpeed,PogoSpeed),hitStop);
+        void LaunchRebound((float X,float Y) launch,bool hitStop)
+        {
+            SpeedX=launch.X;
+            SpeedY=launch.Y;
+            Dashes=MaxDashes;
+            ContactX=ContactY=0;
+            FinishRebound("pogo",hitStop);
+        }
         internal bool ReboundFromObject(float springHeight=0)
         {
             // Use the incoming unit vector recorded before a solid stopped us.
@@ -132,7 +151,16 @@ namespace CelesteSilk.Movement
         {
             if(!CanStrike) return false;
             bool kill=result==StrikeResult.Kill;
-            bool surface=result==StrikeResult.Surface;
+            if(result==StrikeResult.Surface)
+            {
+                LaunchRebound(ObstacleLaunch(-StrikeX,-StrikeY),false);
+                return true;
+            }
+            if(result==StrikeResult.Flyer)
+            {
+                BounceSurface(StrikeX,true);
+                return true;
+            }
             bool early=result==StrikeResult.TooEarly;
             bool defended=result==StrikeResult.Guard||result==StrikeResult.Parry;
             if(kill&&CanPierce)
@@ -151,7 +179,7 @@ namespace CelesteSilk.Movement
             }
             else { SpeedX=-x*(135+65*boost); SpeedY=80+40*boost; }
             if(!early) Dashes=kill||(y<0&&!defended)?MaxDashes:Math.Min(MaxDashes,Dashes+1);
-            FinishRebound(early?"too-early":surface?"pogo":result==StrikeResult.Guard?"guard":result==StrikeResult.Parry?"parry":"rebound",!surface&&!early);
+            FinishRebound(early?"too-early":result==StrikeResult.Guard?"guard":result==StrikeResult.Parry?"parry":"rebound",!early);
             return true;
         }
         void FinishRebound(string action,bool hitStop)
@@ -435,8 +463,8 @@ namespace CelesteSilk.Movement
             if(hadBump&&bumpTicks>0&&!Jumped) bumpTicks--;
             if(!Frozen&&!PickingUp)
             {
-                if(Dashing&&CanStrike&&!Grounded&&dashY<0&&SpeedY<0&&TryPogoContact?.Invoke()==true)
-                    ResolveStrike(StrikeResult.Surface);
+                if(Dashing&&CanStrike&&TryPogoContact?.Invoke() is { } launch)
+                    LaunchRebound(launch,false);
                 // Original post-state assists run before velocity movement.
                 if(!Grounded && SpeedY>=0 && (State!=PlayerMotion.Climb||input.Y>0) &&
                     PlatformsAt(Y) && world.OverlapsOneWay(X-HalfWidth,Y,2*HalfWidth,Height))

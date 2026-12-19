@@ -471,6 +471,7 @@ namespace CelesteSilk
             pendingRestore=false; return true;
         }
         internal bool Deflected(GameObject source) => Owned&&Enabled&&strike.Deflected(source);
+        internal bool Bounced(GameObject source) => Owned&&Enabled&&strike.Bounced(source);
         internal void Dispose()
         {
             Camera.onPreCull-=BeforeRender;

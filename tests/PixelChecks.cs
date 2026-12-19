@@ -325,10 +325,10 @@ internal static class PixelChecks
             p=Fresh(empty); p.SetDashCapacity(2);
             p.UseNativeAirDash();
             int contacts=0;
-            p.TryPogoContact=()=>{contacts++;return true;};
+            p.TryPogoContact=()=>{contacts++;return p.ObstacleLaunch(0,1);};
             Launch(p,empty,x,-1);
             Check(contacts==1&&p.Action=="pogo"&&p.SpeedY==225&&Math.Abs(p.SpeedX-x*84.85281f)<.01f&&
-                !p.Grounded&&!p.Dashing&&p.Dashes==2&&!p.Rebound(),"Surface restores full capacity and half forward speed "+x);
+                !p.Grounded&&!p.Dashing&&p.Dashes==2&&!p.Rebound(),"Flat spike tops restore full capacity and half forward speed "+x);
             Frames(p,empty,2,new PlayerInput{DashPressed=true,Y=-1});
             Check(!p.Dashing&&contacts==1,"No repeated surface contact during cooldown "+x);
             p.Tick(new PlayerInput{Y=-1},empty);
@@ -386,7 +386,7 @@ internal static class PixelChecks
         Check(p.SpeedX==400&&!p.CanStrike,"Held cloak disables speed attack");
         foreach(float speed in new[]{145f,225f,260f})
         {
-            p=Fresh(empty); p.TryPogoContact=()=>true; p.PogoSpeed=speed;
+            p=Fresh(empty); p.TryPogoContact=()=>p.ObstacleLaunch(0,1); p.PogoSpeed=speed;
             Launch(p,empty,0,-1);
             float contact=p.Y,top=p.Y;
             while(p.SpeedY>0) { p.Tick(default,empty); top=Math.Max(top,p.Y); }
@@ -394,10 +394,26 @@ internal static class PixelChecks
                 "Pogo apex after launch speed="+speed+" rise="+(top-contact));
         }
         foreach(int y in new[]{0,1})
+        foreach(int x in new[]{-1,0,1})
         {
-            p=Fresh(empty);p.TryPogoContact=()=>throw new Exception("Non-downward surface test");
-            Launch(p,empty,1,y); Frames(p,empty,16);
-            Check(!p.HasDash,"Side and upward dashes cannot pogo "+y);
+            if(x==0&&y==0) continue;
+            p=Fresh(empty);p.SetDashCapacity(2);p.UseNativeAirDash();
+            p.TryPogoContact=()=>p.ObstacleLaunch(-p.StrikeX,-p.StrikeY);
+            Launch(p,empty,x,y);
+            Check(p.Dashes==2&&p.SpeedX*x+p.SpeedY*y<0&&Math.Sign(p.SpeedX)==-x&&
+                (y!=0||p.SpeedY>0)&&p.Action=="pogo"&&!p.Dashing,
+                "Side and upward dashes separate from hazards "+x+","+y);
+        }
+        foreach(int sign in new[]{-1,1})
+        {
+            p=Fresh(empty);
+            p.SetVelocity(sign*420,0);
+            for(int degree=0;degree<360;degree++)
+            {
+                float nx=(float)Math.Cos(degree*Math.PI/180),ny=(float)Math.Sin(degree*Math.PI/180);
+                var v=p.ObstacleLaunch(nx,ny);
+                Check(v.X*nx+v.Y*ny>=.45f*p.PogoSpeed,"Outward launch at normal "+degree+" drift "+sign);
+            }
         }
         p=Fresh(empty);p.UseNativeAirDash();p.TryPogoContact=()=>throw new Exception("Free surface dash");
         Frames(p,empty,12,new PlayerInput{Y=-1,DashPressed=true});

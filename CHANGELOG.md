@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.5 (Madeline)
+
+- Bounce away from spikes and saws according to the surface you strike. A side hit pushes outward and up. A hit from underneath gives a short downward kick.
+- Check the first three frames of clearance against nearby terrain and hazards. Keep full dash refills and the existing redash timing. Fruit and flying enemies keep their previous bounce.
+
+## 0.7.4 (Madeline)
+
+- Dash from any direction to bounce upward and refill all charges on spikes, saws and objects that accept downward strikes. Horizontal and diagonal hits keep their horizontal direction.
+- Successful dash hits on regular flying enemies give the same bounce, including kills. Enemy damage, silk rewards and repeat-hit cooldowns still apply.
+- Build a separate single-file DLL with a custom crystal sound using the optional `-RefillWav` parameter. The standard release keeps its original built-in sound.
+
 ## 0.7.3 (Madeline)
 
 - The crest selection screen explains how to spend silk to restore one dash and shows the current cost. The native Up + Bind prompt follows your key bindings.

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CelesteSilk.Movement;
 using GlobalEnums;
 using UnityEngine;
+using AI=HutongGames.PlayMaker.Actions;
 
 namespace CelesteSilk
 {
@@ -16,9 +17,29 @@ namespace CelesteSilk
         HealthManager? struck;
         GameObject? surfaceHit;
         double protectionUntil;
+        GameObject? bouncedHazard;
+        Collider2D? bouncedCollider;
+        double bounceStart;
 
 
-        public void Clear() { struck=null; surfaceHit=null; active=false; environment.End(); }
+        public void Clear() { struck=null; surfaceHit=null; bouncedHazard=null; bouncedCollider=null; active=false; environment.End(); }
+        internal bool Bounced(GameObject source) => source!=null&&source==bouncedHazard&&Time.timeAsDouble-bounceStart<.55;
+        void CheckSeparation(Runtime r)
+        {
+            if(bouncedHazard==null||Time.timeAsDouble-bounceStart<.18) return;
+            // A moving blade can follow a rebound. End the extra protection
+            // on separation, even on a redash.
+            if(bouncedCollider!=null&&bouncedCollider.isActiveAndEnabled&&Time.timeAsDouble-bounceStart<.55)
+            {
+                var m=r.Motor;
+                var center=new Vector2(m.X,m.Y+m.Height*.5f)*r.Scale;
+                var bounds=new Bounds(center,new Vector3(2*m.HalfWidth,m.Height,0)*r.Scale);
+                var p=bouncedCollider.ClosestPoint(center);
+                if(bounds.Contains(p)) return;
+            }
+            bouncedHazard=null;
+            bouncedCollider=null;
+        }
         public void Dispose() { native.Dispose(); environment.Dispose(); if(downContact!=null) Object.Destroy(downContact); }
         public bool Deflected(GameObject source) => Time.timeAsDouble<protectionUntil&&source!=null&&
             (source==surfaceHit||(struck!=null&&source.layer==(int)PhysLayers.ENEMIES&&
@@ -28,6 +49,38 @@ namespace CelesteSilk
         // DamageEnemies redirects a linked body part to its owner. A weak
         // point that only forwards HP still checks its own directional guard.
         static HealthManager DamageReceiver(HealthManager part) => part.IsPartOfSendToTarget?Pool(part):part;
+
+        static readonly HarmonyLib.AccessTools.FieldRef<HealthManager,bool> BigDeath=
+            HarmonyLib.AccessTools.FieldRefAccess<HealthManager,bool>("bigEnemyDeath");
+        readonly List<PlayMakerFSM> brains=new List<PlayMakerFSM>();
+        // Check the movement controller before damage can destroy the enemy.
+        // Zero gravity alone also matches turrets, crawling bugs and cutscenes.
+        internal bool IsFlyer(HealthManager foe)
+        {
+            if(foe.hasSpecialDeath||BigDeath(foe)||foe.SendDamageTo!=null||
+               foe.GetComponentInParent<NonBouncer>()?.active==true||foe.GetComponent<Crawler>()!=null||
+               (BossSceneController.Instance!=null&&BossSceneController.Instance.BossHealthLookup?.ContainsKey(foe)==true))
+                return false;
+            var body=foe.GetComponent<Rigidbody2D>();
+            if(body==null) return false;
+            bool flying=foe.GetComponent<IdleBuzzing>()!=null||foe.GetComponent<IdleBuzzingV2>()!=null||
+                foe.GetComponent<NodeFlyer>()!=null;
+            foe.GetComponents(brains);
+            foreach(var brain in brains)
+            foreach(var state in brain.FsmStates)
+            foreach(var action in state.Actions)
+            {
+                if(action is AI.DisplayBossTitle||action is AI.SilkBossIdleBuzz) return false;
+                if(action is AI.DistanceFly||action is AI.DistanceFlyV2||action is AI.DistanceFlyV3||
+                   action is AI.DistanceFlyHorizontal||action is AI.DistanceFlySmooth||action is AI.DirectlyFlyTo||
+                   action is AI.SmoothFlyTo||action is AI.IdleBuzz||action is AI.IdleBuzzV2||
+                   action is AI.IdleBuzzV3||action is AI.IdleBuzzV4||
+                   (body.gravityScale==0&&(action is AI.ChaseObject||action is AI.ChaseObjectV2||
+                    action is AI.ChaseObjectV3||action is AI.ChaseObjectSpread||action is AI.ChaseObjectWisp)))
+                    flying=true;
+            }
+            return flying;
+        }
 
         // TinkEffect reads the direction from DamageEnemies on the source.
         // This inactive, unparented source has no collider and cannot deliver
@@ -50,44 +103,93 @@ namespace CelesteSilk
                 IsHeroDamage=true,IsNailTag=true,IsFirstHit=true,CanTriggerBouncePod=true };
         }
 
-        internal bool TryPogo(Runtime r)
+        // Preview the three frames before another dash is available. If the
+        // lifted arc is blocked, try straight out, then back along the approach.
+        (float X,float Y) ChooseExit(Runtime r,Vector2 start,Vector2 size,Vector2 normal,Vector2 approach,Collider2D surface)
         {
+            var m=r.Motor;
+            float Clearance(Vector2 velocity)
+            {
+                var filter=new ContactFilter2D{useTriggers=true};
+                filter.SetLayerMask(8448|(1<<(int)PhysLayers.HERO_ATTACK)|(1<<(int)PhysLayers.INTERACTIVE_OBJECT)|
+                    (1<<(int)PhysLayers.ENEMIES)|(1<<(int)PhysLayers.ENEMY_ATTACK)|(1<<(int)PhysLayers.PROJECTILES));
+                float distance=velocity.magnitude*PixelPlayer.Frame*r.Scale*3+r.Scale;
+                int count=Physics2D.BoxCast(start,size,0,velocity.normalized,filter,blockers,distance);
+                for(int i=0;i<count;i++)
+                {
+                    var hit=blockers[i];
+                    var col=hit.collider;
+                    if(col==null||col==surface||Vector2.Dot(hit.normal,velocity)>=0) continue;
+                    // A detection trigger may be a child of an enemy. Its
+                    // parent's damage component does not make the sensor hurt.
+                    if(!r.World.BlocksExit(col,velocity)&&col.GetComponent<DamageHero>()?.isActiveAndEnabled!=true) continue;
+                    return hit.distance/distance;
+                }
+                return 1;
+            }
+            var launch=m.ObstacleLaunch(normal.x,normal.y);
+            var best=new Vector2(launch.X,launch.Y);
+            float space=Clearance(best);
+            if(space>=1) return launch;
+            void TryExit(Vector2 direction)
+            {
+                var candidate=direction*m.PogoSpeed*(direction.y<-.1f?.55f:1);
+                float clear=Clearance(candidate);
+                if(clear>space) { best=candidate; space=clear; }
+            }
+            TryExit(normal);
+            if(space<1) TryExit(-approach);
+            return (best.x,best.y);
+        }
 
+        internal (float X,float Y)? TryPogo(Runtime r)
+        {
             var m=r.Motor;
             float u=r.BodyUnit;
-            var feet=new Vector2(m.X,m.Y)*r.Scale;
-            // Include the next pixel step, even when it rounds up. Probe below
-            // the swept feet, never out along a diagonal into a vertical wall.
-            float dx=m.SpeedX*Movement.PixelPlayer.Frame*r.Scale;
-            float reach=2.5f*u+Mathf.Ceil(-m.SpeedY*Movement.PixelPlayer.Frame)*r.Scale;
-            var start=feet+new Vector2(dx*.5f,u*.6f);
+            var start=new Vector2(m.X,m.Y+m.Height*.5f)*r.Scale;
+            // Cast the leading face of the current stance, including the next
+            // pixel step. The native responder still evaluates a down slash.
+            var velocity=new Vector2(m.SpeedX,m.SpeedY);
+            var dir=velocity.normalized;
+            float reach=2.55f*u+Mathf.Ceil(velocity.magnitude*PixelPlayer.Frame)*r.Scale;
+            var size=new Vector2(m.HalfWidth*2,m.Height)*r.Scale-Vector2.one*(.1f*u);
             var filter=new ContactFilter2D{useTriggers=true};
             filter.SetLayerMask((1<<(int)PhysLayers.HERO_ATTACK)|(1<<(int)PhysLayers.INTERACTIVE_OBJECT)|
                 (1<<(int)PhysLayers.ENEMIES));
-            int count=Physics2D.BoxCast(start,new Vector2(7.9f*u+Mathf.Abs(dx),.2f*u),0,
-                Vector2.down,filter,surfaces,reach+.5f*u);
+            int count=Physics2D.BoxCast(start,size,0,dir,filter,surfaces,reach);
             var terrain=new ContactFilter2D{useTriggers=false};
             terrain.SetLayerMask(8448);
             for(int i=0;i<count;i++)
             {
                 var surface=surfaces[i];
                 var col=surface.collider;
-                if(col==null||surface.distance<=0||surface.normal.y<.35f||surface.point.y>feet.y+.1f*u) continue;
-                var t=col.GetComponent<TinkEffect>();
-                if(t==null||!t.isActiveAndEnabled||!t.IsActive||col.GetComponent<NonBouncer>()!=null) continue;
-                var hazard=col.GetComponent<DamageHero>();
-                if(hazard!=null&&hazard.hazardType!=HazardType.SPIKES&&hazard.hazardType!=HazardType.ENEMY) continue;
-                if(col.GetComponentInParent<HealthManager>()!=null) continue;
-                if(EnvironmentStrike.IsBounceTarget(col)&&Runtime.ReplacesAttack(r.Hero)) continue;
-                if(Physics2D.Linecast(feet+Vector2.up*u,surface.point,terrain,blockers)>0) continue;
-                if((IHitResponder.Response)t.Hit(DownContact(surface.point))==IHitResponder.Response.None) continue;
-                if(!r.Owned||!r.Eligible) return false;
-
-                r.Edge.Impact(surface.point,Vector2.down);
+                if(col==null||surface.distance<=0||Vector2.Dot(surface.normal,dir)>-.3f) continue;
+                var t=col.GetComponentInParent<TinkEffect>();
+                if(t==null||!t.isActiveAndEnabled||!t.IsActive||col.GetComponentInParent<NonBouncer>()!=null) continue;
+                var hazard=col.GetComponentInParent<DamageHero>();
+                if(hazard!=null&&hazard.hazardType!=HazardType.SPIKES&&hazard.hazardType!=HazardType.ENEMY&&
+                   hazard.hazardType!=HazardType.COAL_SPIKES) continue;
+                if(col.GetComponentInParent<HealthManager>()!=null||col.GetComponentInParent<HeroController>()!=null||
+                   Projectile(col)||EnvironmentStrike.IsBounceTarget(col)) continue;
+                if(Physics2D.Linecast(start,surface.point,terrain,blockers)>0) continue;
+                r.ResolvingContact=true;
+                IHitResponder.Response response;
+                try { response=t.Hit(DownContact(surface.point)); }
+                finally { r.ResolvingContact=false; }
+                if(!r.Owned||!r.Eligible) return null;
+                if(response==IHitResponder.Response.None) continue;
+                if(hazard!=null)
+                {
+                    // Protect against this source only, never adjacent hazards.
+                    bouncedHazard=hazard.gameObject;
+                    bouncedCollider=col;
+                    bounceStart=Time.timeAsDouble;
+                }
+                r.Edge.Impact(surface.point,dir);
                 r.Hero.IncrementAttackCounter();
-                return true;
+                return ChooseExit(r,start,size,surface.normal,dir,col);
             }
-            return false;
+            return null;
         }
         // Attacks last for a continuous interval at speed, including the
         // transition from a dash into a Super, Hyper or Ultra.
@@ -209,13 +311,16 @@ namespace CelesteSilk
                 if(body.IsInvincible&&body.InvincibleFromDirection==0) return null;
                 if(recent.TryGetValue(target.Key,out var timer)&&Time.timeAsDouble<timer.DamageUntil)
                     return StrikeResult.TooEarly;
-                return native.HitEnemy(enemy,body,Pool(enemy),r.Motor.CanPierce);
+                bool flyer=r.Motor.Dashing&&IsFlyer(enemy);
+                var result=native.HitEnemy(enemy,body,Pool(enemy),!flyer&&r.Motor.CanPierce);
+                return flyer&&(result==StrikeResult.Hit||result==StrikeResult.Kill)?StrikeResult.Flyer:result;
             }
             finally { r.ResolvingContact=false; }
         }
 
         public void Sweep(Runtime r,float x,float y)
         {
+            CheckSeparation(r);
             var m=r.Motor;
             bool combat=m.CanStrike;
             bool interact=Runtime.ReplacesAttack(r.Hero)&&(m.ContactX!=0||m.ContactY!=0);
@@ -277,7 +382,7 @@ namespace CelesteSilk
                     // Separate without a second hit, contact immunity, or a sliding deadline.
                     if(result.Value==StrikeResult.TooEarly) return;
                     recent.TryGetValue(target.Key,out var timer);
-                    if(result.Value==StrikeResult.Hit||result.Value==StrikeResult.Kill)
+                    if(result.Value==StrikeResult.Hit||result.Value==StrikeResult.Kill||result.Value==StrikeResult.Flyer)
                         timer.DamageUntil=Time.timeAsDouble+Plugin.Instance!.SameTargetInterval.Value;
                     else timer.DefenseUntil=Time.timeAsDouble+.1;
                     recent[target.Key]=timer;

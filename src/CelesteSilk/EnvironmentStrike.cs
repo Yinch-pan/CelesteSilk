@@ -46,6 +46,17 @@ namespace CelesteSilk
             col.GetComponentInParent<BouncePod>()!=null||col.GetComponentInParent<BounceBalloon>()!=null||
             col.GetComponentInParent<BounceShroom>()!=null;
 
+        static readonly AccessTools.FieldRef<HitResponse,bool> SignalsLanding=
+            AccessTools.FieldRefAccess<HitResponse,bool>("sendHitLandedEvent");
+        static readonly AccessTools.FieldRef<HitResponse,bool> IgnoresDown=
+            AccessTools.FieldRefAccess<HitResponse,bool>("ignoreDown");
+        // Only receivers that acknowledge a down slash should become launch
+        // points. Ordinary switches and breakables also accept generic hits.
+        static bool AcceptsPogo(MonoBehaviour obj,Collider2D col) =>
+            (obj is HealthFlyer||obj is CatchingGameFish||
+                (obj is HitResponse response&&SignalsLanding(response)&&!IgnoresDown(response)))&&
+            col.GetComponentInParent<NonBouncer>()?.active!=true;
+
         // Native down strikes hold the launch over several physics steps.
         // Match their measured rise in world units, not their initial speed.
         const float PodRise=3.78f,BalloonRise=6.21f,ShroomRise=5.04f;
@@ -153,9 +164,25 @@ namespace CelesteSilk
                         if(SpringHit||!r.Owned||!r.Eligible) return;
                         continue;
                     }
-                    var hit=Prepare(r,center,angle);
+                    bool cocoon=target is HitResponse&&obj.CompareTag("Hornet Cocoon");
+                    bool pogo=r.Motor.Dashing&&!cocoon&&AcceptsPogo(obj,col);
+                    var hit=Prepare(r,center,pogo?270:angle);
                     hit.CanTriggerBouncePod=dir.y<0&&point.y<=center.y;
-                    if(target is HitResponse&&obj.CompareTag("Hornet Cocoon"))
+                    if(pogo)
+                    {
+                        bool previous=r.ResolvingContact;
+                        r.ResolvingContact=true;
+                        IHitResponder.Response result;
+                        try { result=target.Hit(hit); }
+                        finally { r.ResolvingContact=previous; }
+                        if(!r.Owned||!r.Eligible) return;
+                        if(result==IHitResponder.Response.None) continue;
+                        r.Motor.BounceSurface(dir.x);
+                        SpringHit=true;
+                        r.Edge.Impact(point,dir);
+                        return;
+                    }
+                    if(cocoon)
                     {
                         // Let the Break FSM own currency, spool repair and silk.
                         // A rejected or queued hit must not grant a free launch.

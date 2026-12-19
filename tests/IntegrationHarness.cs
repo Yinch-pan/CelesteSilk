@@ -625,6 +625,31 @@ namespace CelesteSilk
                     if(found) break;
                 }
                 Check(found,"found an exposed native spike collider");
+                var mobs=Resources.FindObjectsOfTypeAll<HealthManager>();
+                var flyer=System.Array.Find(mobs,e=>e.gameObject.scene.name=="Bone_01"&&e.isActiveAndEnabled&&
+                    e.name.StartsWith("Bone Flyer")&&e.GetComponent<Collider2D>()?.enabled==true&&!e.GetIsDead());
+                var walker=System.Array.Find(mobs,e=>e.gameObject.scene.name=="Bone_01"&&e.name.StartsWith("Bone Goomba"));
+                var classifier=new DashStrike();
+                Check(flyer!=null&&classifier.IsFlyer(flyer)&&walker!=null&&!classifier.IsFlyer(walker),
+                    "native Bone Flyer classified separately from Bone Goomba");
+                classifier.Dispose();
+                if(flyer!=null)
+                {
+                    var rb=flyer.GetComponent<Rigidbody2D>();
+                    rb.constraints=RigidbodyConstraints2D.FreezeAll;
+                    foreach(var brain in flyer.GetComponents<PlayMakerFSM>()) brain.enabled=false;
+                    yield return Place(r,new Vector2(-40,-32));
+                    var center=r.Body.position+r.FeetOffset+Vector2.up*(5.5f*r.BodyUnit);
+                    var bounds=flyer.GetComponent<Collider2D>().bounds;
+                    rb.position+=center+Vector2.right*(bounds.extents.x+10*r.BodyUnit)-(Vector2)bounds.center;
+                    Physics2D.SyncTransforms();
+                    int oldHp=flyer.hp;
+                    r.Motor.UseNativeAirDash();
+                    yield return Steps(r,1,new PlayerInput{X=1,DashPressed=true});
+                    for(int k=0;k<16&&r.Motor.Dashing;k++) yield return Steps(r,1,new PlayerInput{X=1});
+                    Check((flyer==null||flyer.hp<oldHp)&&r.Motor.SpeedX==225&&r.Motor.SpeedY==225&&r.Motor.Dashes==2,
+                        "native Bone Flyer takes damage and launches right with full charges "+r.Motor.Action);
+                }
             }
             finally
             {
@@ -959,6 +984,133 @@ namespace CelesteSilk
                 }
             }
             finally { Clear(); pd.hasDoubleJump=two; pd.silk=oldSilk; r.TestNoFreeze=true; }
+        }
+        static IEnumerator DirectionalPogo(Runtime r)
+        {
+            var pd=r.Hero.playerData;
+            bool two=pd.hasDoubleJump;
+            pd.hasDoubleJump=true;
+            var m=r.Motor;
+            float u=r.BodyUnit;
+            var start=new Vector2(-40,-32);
+            GameObject? obj=null,wall=null;
+            try
+            {
+                foreach(string mode in new[]{"spikes","blade","low ceiling","second hazard","moving target","flyer","flyer kill","locked","disabled","behind","reject down","not bounceable","normal prop","phase","stationary"})
+                foreach(int y in new[]{-1,0,1})
+                foreach(int x in new[]{-1,0,1})
+                {
+                    if(x==0&&y==0) continue;
+                    bool enemy=mode=="flyer"||mode=="flyer kill"||mode=="phase"||mode=="stationary";
+                    bool prop=mode=="moving target"||mode=="normal prop"||mode=="reject down";
+                    bool launch=mode=="spikes"||mode=="blade"||mode=="moving target"||mode=="flyer"||mode=="flyer kill";
+                    if(!launch&&(x!=1||y!=0)) continue;
+                    bool constrained=mode=="low ceiling"||mode=="second hazard";
+                    launch|=constrained;
+                    yield return Place(r,start);
+                    var center=r.Body.position+r.FeetOffset+Vector2.up*5.5f*u;
+                    var aim=new Vector2(x,y).normalized;
+                    var point=center+aim*13*u;
+                    int hits=0;
+                    HealthManager? hp=null;
+                    int initial=mode=="flyer kill"?1:100;
+                    if(enemy)
+                    {
+                        hp=CombatTarget(point,initial,u);
+                        obj=hp.gameObject;
+                        obj.GetComponent<BoxCollider2D>().size=Vector2.one*4*u;
+                        var body=obj.AddComponent<Rigidbody2D>();
+                        body.gravityScale=0;body.constraints=RigidbodyConstraints2D.FreezeAll;
+                        if(mode!="stationary")obj.AddComponent<IdleBuzzing>().enabled=false;
+                        hp.hasSpecialDeath=mode=="phase";
+                    }
+                    else
+                    {
+                        obj=Box(mode,point,Vector2.one*(4*u));
+                        obj.SetActive(false);
+                        obj.layer=prop?19:17;
+                        var col=obj.GetComponent<BoxCollider2D>();
+                        col.isTrigger=true;
+                        if(prop)
+                        {
+                            col.enabled=false;
+                            var leaf=Box("moving target child",point,Vector2.one*4*u);
+                            leaf.transform.SetParent(obj.transform,true); leaf.layer=19;
+                            leaf.GetComponent<BoxCollider2D>().isTrigger=true;
+                            var response=obj.AddComponent<HitResponse>();
+                            foreach(string name in new[]{"spawnFling","hitShake","OnCombo"})
+                            {
+                                var f=HarmonyLib.AccessTools.Field(typeof(HitResponse),name);
+                                f.SetValue(response,f.FieldType.IsArray?System.Array.CreateInstance(f.FieldType.GetElementType(),0):System.Activator.CreateInstance(f.FieldType,true));
+                            }
+                            var evt=new UnityEngine.Events.UnityEvent();
+                            evt.AddListener(()=>hits++);
+                            HarmonyLib.AccessTools.Field(typeof(HitResponse),"OnHit").SetValue(response,evt);
+                            HarmonyLib.AccessTools.Field(typeof(HitResponse),"sendHitLandedEvent").SetValue(response,mode!="normal prop");
+                            HarmonyLib.AccessTools.Field(typeof(HitResponse),"ignoreDown").SetValue(response,mode=="reject down");
+                            HarmonyLib.AccessTools.Field(typeof(HitResponse),"ignoreRight").SetValue(response,mode=="moving target");
+                        }
+                        else
+                        {
+                            if(mode=="blade")
+                            {
+                                col.enabled=false;
+                                var blade=obj.AddComponent<CircleCollider2D>();
+                                blade.isTrigger=true;blade.radius=2*u;
+                            }
+                            var hazard=obj.AddComponent<DamageHero>();
+                            hazard.hazardType=mode=="blade"?GlobalEnums.HazardType.ENEMY:GlobalEnums.HazardType.SPIKES;
+                            hazard.enabled=false;
+                            var t=obj.AddComponent<TinkEffect>();
+                            t.OnTinked=new UnityEngine.Events.UnityEvent();
+                            t.OnTinkedDown=new UnityEngine.Events.UnityEvent();
+                            t.OnTinkedHeavy=new UnityEngine.Events.UnityEvent();
+                            t.IsActive=mode!="disabled";
+                            if(mode=="not bounceable") obj.AddComponent<NonBouncer>();
+                            if(mode=="locked") HarmonyLib.AccessTools.Field(typeof(TinkEffect),"directionMask").SetValue(t,3);
+                            if(mode=="behind") wall=Box("solid",center+aim*8*u,new Vector2(u,20*u));
+                            if(constrained)
+                            {
+                                wall=Box("overhead",center+Vector2.up*7*u,new Vector2(30*u,u));
+                                if(mode=="second hazard")
+                                {
+                                    wall.layer=17;
+                                    wall.GetComponent<BoxCollider2D>().isTrigger=true;
+                                    wall.AddComponent<DamageHero>().hazardType=GlobalEnums.HazardType.SPIKES;
+                                }
+                            }
+                        }
+                        obj.SetActive(true);
+                    }
+                    Physics2D.SyncTransforms();
+                    m.UseNativeAirDash();
+                    yield return Steps(r,1,new PlayerInput{X=x,Y=y,DashPressed=true});
+                    for(int tick=0;tick<15&&m.Dashing;tick++)yield return Steps(r,1,new PlayerInput{X=x,Y=y});
+                    string label=mode+" "+x+","+y+" action="+m.Action+" v="+m.SpeedX+","+m.SpeedY+" charges="+m.Dashes;
+                    bool safe=enemy||prop?m.SpeedX==x*225&&m.SpeedY==225:
+                        Vector2.Dot(aim,new Vector2(m.SpeedX,m.SpeedY))<0;
+                    Check(launch?m.Action=="pogo"&&safe&&m.Dashes==2:
+                        (enemy?m.Action=="rebound"&&m.Dashes==1:m.Action!="pogo"&&m.Dashes==0),label);
+                    if(enemy)Check(hp==null||hp.hp<initial,"native damage "+label);
+                    if(constrained)Check(m.SpeedX<0&&Mathf.Abs(m.SpeedY)<.01f&&Hooks.Contact(r.Hero,wall!,GlobalEnums.HazardType.SPIKES),
+                        "exit avoids overhead obstacle without granting immunity "+label);
+                    if(prop)Check(hits==1,"single callback "+label+" hits="+hits);
+                    if(!prop&&!enemy)
+                    {
+                        var type=mode=="blade"?GlobalEnums.HazardType.ENEMY:GlobalEnums.HazardType.SPIKES;
+                        Check(Hooks.Contact(r.Hero,obj!,type)!=launch&&Hooks.Contact(r.Hero,r.Hero.gameObject,type)&&
+                            Hooks.Contact(r.Hero,obj!,GlobalEnums.HazardType.ACID),"contact limited to accepted hazard "+label);
+                    }
+                    if(obj!=null){obj.SetActive(false); Object.Destroy(obj);}
+                    if(wall!=null){wall.SetActive(false); Object.Destroy(wall);}
+                }
+            }
+            finally
+            {
+                if(obj!=null) Object.Destroy(obj);
+                if(wall!=null) Object.Destroy(wall);
+                pd.hasDoubleJump=two;
+            }
         }
         static IEnumerator Interactions(Runtime r)
         {
@@ -1871,6 +2023,72 @@ namespace CelesteSilk
             p.RequireAbilities.Value=false; r.TestNoFreeze=true; p.DashOnly.Value=true;
             try
             {
+                if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-cog")>=0)
+                {
+                    var load=UnityEngine.AddressableAssets.Addressables.LoadSceneAsync("Scenes/Cog_04",UnityEngine.SceneManagement.LoadSceneMode.Additive);
+                    yield return load;
+                    var source=System.Array.Find(Resources.FindObjectsOfTypeAll<TinkEffect>(),t=>
+                        t.gameObject.scene.name=="Cog_04"&&t.name.StartsWith("Broken Cog Spike Collider")&&
+                        t.IsActive&&t.GetComponent<CircleCollider2D>()!=null&&t.GetComponent<DamageHero>()!=null);
+                    Check(source!=null,"located native Cog_04 saw collider");
+                    if(source==null)yield break;
+                    var saw=Object.Instantiate(source.gameObject);
+                    saw.SetActive(false);
+                    saw.transform.localScale=source.transform.lossyScale;
+                    var circle=saw.GetComponent<CircleCollider2D>();
+                    var point=new Vector2(-40,-32);
+                    pd.hasDoubleJump=true;
+                    try
+                    {
+                        foreach(int offset in new[]{0,-1,1})
+                        foreach(int y in new[]{-1,0,1})
+                        foreach(int x in new[]{-1,0,1})
+                        {
+                            if((x==0&&y==0)||(offset!=0&&y!=0))continue;
+                            yield return Place(r,point);
+                            int life=pd.health;
+                            r.Motor.UseNativeAirDash();
+                            var aim=new Vector2(x,y).normalized;
+                            var center=r.Body.position+r.FeetOffset+Vector2.up*5.5f*r.BodyUnit;
+                            float radius=circle.radius*Mathf.Abs(saw.transform.lossyScale.x);
+                            saw.transform.position=center+aim*(13*r.BodyUnit+radius)+Vector2.up*(offset*.85f*radius)-
+                                (Vector2)saw.transform.TransformVector(circle.offset);
+                            saw.SetActive(true);Physics2D.SyncTransforms();
+                            yield return Steps(r,1,new PlayerInput{X=x,Y=y,DashPressed=true});
+                            for(int k=0;k<16&&r.Motor.Dashing;k++) yield return Steps(r,1,new PlayerInput{X=x,Y=y});
+                            float Gap()
+                            {
+                                var m=r.Motor;
+                                Vector2 delta=(Vector2)circle.bounds.center-new Vector2(m.X,m.Y+m.Height*.5f)*r.Scale;
+                                return new Vector2(Mathf.Max(0,Mathf.Abs(delta.x)-m.HalfWidth*r.Scale),
+                                    Mathf.Max(0,Mathf.Abs(delta.y)-m.Height*.5f*r.Scale)).magnitude-circle.bounds.extents.x;
+                            }
+                            float atImpact=Gap(),minimum=atImpact;
+                            var launch=new Vector2(r.Motor.SpeedX,r.Motor.SpeedY);
+                            Check(circle.enabled&&saw.GetComponent<DamageHero>().isActiveAndEnabled&&r.Motor.Action=="pogo"&&
+                                r.Motor.Dashes==2&&Vector2.Dot(launch,aim)<0,
+                                "Cog_04 saw "+x+","+y+" offset="+offset+" action="+r.Motor.Action+" launch="+launch);
+                            for(int k=0;k<22;k++)
+                            {
+                                yield return Steps(r,1,offset==0?default:new PlayerInput{X=x});
+                                minimum=Mathf.Min(minimum,Gap());
+                            }
+                            Check(minimum>0&&Gap()>atImpact&&pd.health==life&&!h.cState.hazardDeath,
+                                "saw separation "+x+","+y+" offset="+offset+" start="+atImpact+" min="+minimum+" end="+Gap());
+                            saw.SetActive(false);
+                        }
+                    }
+                    finally {Object.Destroy(saw);}
+                    yield return UnityEngine.AddressableAssets.Addressables.UnloadSceneAsync(load);
+                    yield break;
+                }
+                if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-pogo")>=0)
+                {
+                    yield return DirectionalPogo(r);
+                    yield return Interactions(r);
+                    yield return Combat(r);
+                    yield break;
+                }
                 if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-refill")>=0)
                 {
                     yield return SilkRefills(r);
