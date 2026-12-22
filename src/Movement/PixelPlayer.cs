@@ -16,6 +16,7 @@ namespace CelesteSilk.Movement
     {
         public int X, Y;
         public bool JumpPressed, JumpHeld, DashPressed, GrabHeld, GrabPressed, SummonPressed, CrouchDashPressed, DropPressed, RefillPressed;
+        public bool LinkedDash;
     }
 
     // Optional host adaptation for continuous slopes. Celeste's rectangular

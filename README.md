@@ -1,6 +1,6 @@
 # Celeste Silk · 蔚蓝
 
-**0.7.6，适配 Windows Mono《空洞骑士：丝之歌》1.1.33404（Steam 构建 27374781）。** 在长椅打开工具页，使用原版切换纹章操作，选中带有雪峰和四角星图案的「蔚蓝」并确认。英文名为 Madeline。它有独立的六槽布局，基础动作沿用漫游者。切换原版纹章即可恢复原版运动与挥针。
+**0.7.7，适配 Windows Mono《空洞骑士：丝之歌》1.1.33404（Steam 构建 27374781）。** 在长椅打开工具页，使用原版切换纹章操作，选中带有雪峰和四角星图案的「蔚蓝」并确认。英文名为 Madeline。它有独立的六槽布局，基础动作沿用漫游者。切换原版纹章即可恢复原版运动与挥针。
 
 ## 蔚蓝的六个槽位
 
@@ -177,7 +177,7 @@
 
 ## 织针琴本地音频
 
-0.7.6 安装包不含织针琴替换音频。装备蔚蓝并解锁对应演奏后，可在 `BepInEx/plugins/CelesteSilk/` 内与 DLL 同级放置自己的 WAV。每个文件单独生效。缺少、移除或格式无效时，该路使用游戏原声。剧情接管和记忆演奏保留原版行为。
+0.7.7 安装包不含织针琴替换音频。装备蔚蓝并解锁对应演奏后，可在 `BepInEx/plugins/CelesteSilk/` 内与 DLL 同级放置自己的 WAV。每个文件单独生效。缺少、移除或格式无效时，该路使用游戏原声。剧情接管和记忆演奏保留原版行为。
 
 | 操作 | 文件名 |
 | --- | --- |
@@ -224,8 +224,8 @@ F1 的 `Movement → HeldJumpScale` 只增强按住跳跃时的上升速度，�
 ## 安装
 
 1. 安装 [BepInExPack Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/)。手动安装时，把压缩包内 `BepInExPack` 文件夹里面的内容放到游戏根目录。
-2. 解压 `CelesteSilk-0.7.6.zip` 到游戏根目录，得到 `BepInEx/plugins/CelesteSilk/CelesteSilk.dll` 和 `BepInEx/plugins/PeakVisitor/PeakVisitor.dll`。两个插件各保留一份，无需额外安装素材。
-3. 启动游戏，日志应有 `Celeste Silk 0.7.6 ready; Madeline crest hooks installed.`。
+2. 解压 `CelesteSilk-0.7.7.zip` 到游戏根目录，得到 `BepInEx/plugins/CelesteSilk/CelesteSilk.dll` 和 `BepInEx/plugins/PeakVisitor/PeakVisitor.dll`。两个插件各保留一份，无需额外安装素材。
+3. 启动游戏，日志应有 `Celeste Silk 0.7.7 ready; Madeline crest hooks installed.`。
 4. 默认遵守能力解锁。设置 `RequireAbilities = false` 可练习冲刺、攀墙和滑翔，不写入解锁。飞针和超级跳仍由游戏判断解锁与消耗。
 
 不需要 ModMenu、FsmUtil 或 Prepatcher。请使用单独练习存档，避免与其他接管运动的模组同时启用。
@@ -238,9 +238,13 @@ F1 的 `Movement → HeldJumpScale` 只增强按住跳跃时的上升速度，�
 
 移动、跳跃、普通冲刺沿用游戏绑定。新增按键支持游戏内修改：安装可选的 [BepInEx ConfigurationManager（BepInEx 5 版本）](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases)，将其 ConfigurationManager 文件夹放入 `BepInEx/plugins`，首次安装后重启游戏。
 
-在主菜单或暂停后按 **F1**，搜索 `Celeste Silk`，展开设置：`Input → GrabKey` 为抓墙，`Input → CrouchDashKey` 为蹲冲，`General → ToggleKey` 为开关。点击 **Set...** 后按下并松开新按键，或直接使用下拉列表。修改立即供模组读取，并自动保存，不需要再次重启。普通移动、跳跃、冲刺仍在游戏原版控制设置中修改。
+在主菜单或暂停后按 **F1**，搜索 `Celeste Silk Input`。在动作旁点 **+ 添加 / Add**，按下键盘键或手柄按钮。重复添加可给同一动作绑定任意多个键。点已有按键即可移除，录入时按 Esc 取消。修改会立即保存，旧版主键和备用键会自动合并。
 
-没有安装配置管理器时，也可退出游戏后编辑 `BepInEx/config/yinch.celestesilk.cfg`。
+**一键下冲**可以这样设。在「向下 / Down」和「冲刺 / Dash」两行分别添加同一个空闲键，回到游戏后在空中轻点它。也可以继续给这个键添加左右方向来做斜下冲。只想取消组合时，从其中一行移除该键即可。
+
+这些附加绑定仅在启用模组并装备蔚蓝纹章时生效。原版操作依然有效，建议避开已用于工具、治疗等动作的键。全局开关在 `General → ToggleKey`，默认 F8。
+
+没有安装配置管理器时，也可退出游戏后编辑 `BepInEx/config/yinch.celestesilk.cfg` 的 `[Input]` 段。每个动作填写用逗号分隔的 Unity KeyCode，例如 `J, K, JoystickButton0`，填 `None` 清空附加按键。
 
 | 操作 | 默认输入 |
 | --- | --- |
@@ -284,13 +288,14 @@ F1 的 `Movement → HeldJumpScale` 只增强按住跳跃时的上升速度，�
 | DashCount | 1 | 练习模式未解锁二段跳时可选 1 或 2。解锁二段跳后自动为 2 |
 | DashRefillCost | 3 | 上方向 + 治疗每次补 1 次冲刺所需的丝，可设为 1 到 9 格 |
 | GrabKey | LeftShift | 抓墙键，也可填 Unity KeyCode 的 JoystickButton 编号 |
-| SummonKey / SummonAlt | H / None | 解下或穿回披风，可绑定手柄按钮 |
+| SummonKey | H | 解下或穿回披风 |
+| RefillKey | None | 耗丝补冲的快捷键，沿用上方向加治疗的消耗和使用条件 |
 | Movement → PogoSpeed | 225 | 弹刺基准速度、下冲命中敌人的纵速、破茧回弹速度、弹跳物的水平起速，范围 145 至 320 像素/秒。花苞、气球和蘑菇各自的弹起高度独立 |
 | Movement → RingJumpSpeed | 180 | 飞针挂环向上起跳的速度，范围 120 至 260 像素/秒 |
 | CrouchDashKey | B | 专用蹲冲键，同样可绑定手柄按钮 |
 | ToggleKey | F8 | 开关并保存配置 |
-| JumpAlt / DashAlt | None | 原版跳跃、冲刺之外的第二按键 |
-| GrabAlt / CrouchDashAlt | None | 抓墙、蹲冲的第二按键，可与键盘同时绑定手柄按钮 |
+| JumpAlt / DashAlt | None | 跳跃和冲刺的附加按键 |
+| UpAlt / DownAlt / LeftAlt / RightAlt | None | 上、下、左、右方向的附加按键 |
 | DeadZone | 0.3 | 横纵轴共用阈值，范围 0.1–0.8，按 45° 分八向 |
 | DashFreeze | 0.05 | 默认停顿三个 60 Hz 帧，0 关闭停顿 |
 | ShowHUD | true | 显示蔚蓝专属丝球外框、冲刺晶体和体力弧线 |
@@ -318,7 +323,7 @@ dotnet run --project tests/CelesteSilk.Tests.csproj -c Release
 ./build.ps1 -GameRoot 'D:\Games\Hollow Knight Silksong' -Package
 ```
 
-可用 `-DotNet '完整路径/dotnet.exe'` 指定 SDK。输出安装包与源码包到 `artifacts/`，不会自动部署。标准构建使用 `ReleaseMedia/` 下的三份素材。需要把自己的补冲音效嵌入单独的 DLL 时，使用 `-RefillWav '完整路径/DashRefill.wav'`，输出到 `artifacts/CelesteSilk-0.7.6-single/`。该参数不改变标准安装包。参考轨迹来源、实机日志、开发测试入口和未验收部分见 [验证记录](docs/TESTING.md)。
+可用 `-DotNet '完整路径/dotnet.exe'` 指定 SDK。输出安装包与源码包到 `artifacts/`，不会自动部署。标准构建使用 `ReleaseMedia/` 下的三份素材。需要把自己的补冲音效嵌入单独的 DLL 时，使用 `-RefillWav '完整路径/DashRefill.wav'`，输出到 `artifacts/CelesteSilk-0.7.7-single/`。该参数不改变标准安装包。参考轨迹来源、实机日志、开发测试入口和未验收部分见 [验证记录](docs/TESTING.md)。
 
 ## 开源范围
 

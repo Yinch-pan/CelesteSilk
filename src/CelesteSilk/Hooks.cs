@@ -36,7 +36,8 @@ namespace CelesteSilk
             if(r==null||!r.Owned||r.Hero==null||__instance.Fsm.Name!="Bind"||
                __instance.State.Name!="Idle"||__instance.Owner!=r.Hero.gameObject) return true;
             var input=Bridge.Input(r.Hero).inputActions;
-            if(!input.Cast.WasPressed||!input.Up.IsPressed||!r.Eligible||r.Motor.MaxDashes==0) return true;
+            if(!input.Cast.WasPressed||!r.Eligible||r.Motor.MaxDashes==0) return true;
+            if(!input.Up.IsPressed&&!Plugin.Instance!.Bindings.Read().Active(MoveKey.Up)) return true;
             r.QueueSilkRefill();
             return false;
         }

@@ -24,6 +24,35 @@ namespace CelesteSilk
             if(r.TestTicks<r.TestLimit) throw new System.TimeoutException("Motor stopped at "+r.TestTicks+" "+r.LastAction);
             r.TestLimit=int.MaxValue;
         }
+        static void CheckUpDash(GameObject effect)
+        {
+            var t=effect.transform;
+            var position=t.localPosition;
+            var rotation=t.localRotation;
+            var camera=new GameObject("Dash exhaust test").AddComponent<Camera>();
+            camera.enabled=false;
+            var target=RenderTexture.GetTemporary(16,16,16);
+            bool upright=false;
+            void Observe(Camera c)
+            {
+                if(c==camera) upright=Quaternion.Angle(t.localRotation,Quaternion.Euler(0,0,-90))<.1f;
+            }
+            Camera.onPreRender+=Observe;
+            try
+            {
+                camera.targetTexture=target;
+                camera.Render();
+                Check(upright&&t.localPosition==position&&t.localRotation==rotation,
+                    effect.name+" points down only while rendering an upward dash");
+            }
+            finally
+            {
+                Camera.onPreRender-=Observe;
+                camera.targetTexture=null;
+                RenderTexture.ReleaseTemporary(target);
+                Object.Destroy(camera.gameObject);
+            }
+        }
         // Exercise real scene geometry without moving the player's body.
         static void CheckSceneWalls(Runtime r)
         {
@@ -181,6 +210,40 @@ namespace CelesteSilk
             {
                 p.Hud.Value=hud; p.CloakColors.Value=colors; p.DashCount.Value=count;
             }
+        }
+        static void TestBindings(Plugin p)
+        {
+            string path=Path.Combine(Path.GetTempPath(),System.Guid.NewGuid()+".cfg");
+            try
+            {
+                File.WriteAllText(path,"[Input]\nGrabKey = Z\nGrabAlt = V\nDashAlt = V\nCrouchDashKey = Semicolon\n");
+                var keys=new CrestBindings(new BepInEx.Configuration.ConfigFile(path,false));
+                bool V(KeyCode k) => k==KeyCode.V;
+                var sample=keys.Sample(V,V);
+                Check(sample.Active(MoveKey.Grab)&&sample.Down(MoveKey.Dash)&&!sample.LinkedDash&&
+                      keys[MoveKey.CrouchDash].Value=="Semicolon","migrate primary and alternate keys");
+                keys[MoveKey.Down].Value="V, E, R, T, V";
+                sample=keys.Sample(V,V);
+                Check(sample.LinkedDash&&sample.Axis(MoveKey.Down,0)==1&&sample.Down(MoveKey.Dash)&&
+                    sample.Down(MoveKey.Grab),"one key drives three actions including down + dash");
+                sample=keys.Sample(k=>k==KeyCode.T,k=>false);
+                Check(sample.Active(MoveKey.Down)&&sample.Pressed==0,"fourth binding holds direction without repeated presses");
+                keys[MoveKey.Refill].Value="T";
+                sample=keys.Sample(k=>k==KeyCode.T,k=>k==KeyCode.T);
+                Check(sample.Down(MoveKey.Refill)&&sample.Active(MoveKey.Down)&&!sample.LinkedDash,"silk refill shares keys without a dash");
+                keys[MoveKey.Grab].Value="Z";
+                keys=new CrestBindings(new BepInEx.Configuration.ConfigFile(path,false));
+                sample=keys.Sample(V,V);
+                Check(!sample.Active(MoveKey.Grab)&&sample.LinkedDash,"removed alternate stays removed across reload");
+                var type=System.Type.GetType("ConfigurationManager.ConfigSettingEntry, ConfigurationManager");
+                if(type!=null)
+                {
+                    var setting=System.Activator.CreateInstance(type,p.Bindings[MoveKey.Down],p);
+                    Check(type.GetProperty("CustomHotkeyDrawer")!.GetValue(setting) is System.Delegate&&
+                        type.GetProperty("DispName")!.GetValue(setting) as string=="向下 / Down","F1 discovers the binding editor");
+                }
+            }
+            finally { File.Delete(path); }
         }
         static void TestVoice(Plugin p,HeroController h)
         {
@@ -2166,8 +2229,9 @@ namespace CelesteSilk
                 float b=r.BodyUnit;
                 var a=handler.inputActions;
                 p.Report("SELFTEST Needolin key="+handler.GetKeyBindingForAction(a.DreamNail)+" down="+handler.GetKeyBindingForAction(a.Down));
+                TestBindings(p);
                 TestVoice(p,h);
-                p.Report("SELFTEST units="+r.Scale+" grab="+p.GrabKey.Value+" attack="+handler.GetKeyBindingForAction(a.Attack)+
+                p.Report("SELFTEST units="+r.Scale+" grab="+p.Bindings[MoveKey.Grab].Value+" attack="+handler.GetKeyBindingForAction(a.Attack)+
                     " jump="+handler.GetKeyBindingForAction(a.Jump)+" dash="+handler.GetKeyBindingForAction(a.Dash));
                 p.Report("SELFTEST progress slot="+h.playerData.profileID+" crest="+h.playerData.CurrentCrestID+" dash="+h.playerData.hasDash+" wall="+h.playerData.hasWalljump);
                 float s=r.Scale; Vector2 start=new Vector2(-40,-40);
@@ -2177,6 +2241,13 @@ namespace CelesteSilk
                 CheckSceneWalls(r);
                 p.Report("SELFTEST feet offset="+feetXOffset+","+feetOffset);
                 floor=Box("floor",new Vector2(start.x,start.y+feetOffset-s),new Vector2(160*s,2*s));
+                yield return Place(r,start+Vector2.up*(80*s));
+                r.Motor.UseNativeAirDash();
+                yield return Steps(r,1,new PlayerInput{Y=-1,DashPressed=true,LinkedDash=true});
+                Check(r.Motor.BufferedDash,"shared down-dash tap waits for an available charge");
+                r.Motor.RestoreAirDash();
+                yield return Steps(r,6,default);
+                Check(r.Motor.Dashing&&r.Motor.SpeedY<0&&r.Motor.SpeedX==0,"released shared key aims down through dash buffer and freeze");
                 // Native ability exercises run last, after baseline movement tests.
                 foreach(int side in new[]{1,-1})
                 {
@@ -2327,6 +2398,10 @@ namespace CelesteSilk
                 yield return Steps(r,4,default);
                 Check(r.Motor.SpeedX==240&&r.Motor.SpeedY==0,"released diagonal launches horizontally");
                 yield return Place(r,start);
+                yield return Steps(r,1,new PlayerInput{X=1,DashPressed=true});
+                yield return Steps(r,4,new PlayerInput{Y=1});
+                CheckUpDash(h.dashBurstPrefab);
+                yield return Place(r,start);
                 yield return Steps(r,1,new PlayerInput{X=1,DashPressed=true,JumpPressed=true,JumpHeld=true});
                 yield return Steps(r,4,new PlayerInput{X=1,JumpHeld=true});
                 Check(r.LastAction=="super"&&r.Motor.SpeedX==260&&r.Motor.SpeedY==105,"same-tick dash jump cancels at launch");
@@ -2339,6 +2414,7 @@ namespace CelesteSilk
                     yield return Place(r,start+Vector2.up*(35*s));
                     yield return Steps(r,1,new PlayerInput{X=dx,Y=dy,DashPressed=true});
                     yield return Steps(r,4,new PlayerInput{X=dx,Y=dy});
+                    if(dx==0&&dy==1) CheckUpDash(h.airDashEffect);
                     Check(r.Motor.Dashing&&Mathf.Abs(new Vector2(r.Motor.SpeedX,r.Motor.SpeedY).magnitude-240)<.1f&&
                         Mathf.Sign(r.Motor.SpeedX)==(dx==0?1:dx)&&Mathf.Sign(r.Motor.SpeedY)==(dy==0?1:dy),
                         "eight-way dash direction "+dx+","+dy+" has normalized speed "+(240));
@@ -2882,6 +2958,8 @@ namespace CelesteSilk
                 ToolItemManager.SendEquippedChangedEvent(true);
                 r.Update();
                 Check(original==SummitCrest.Id||(!r.Eligible&&!r.Owned&&!Runtime.ReplacesAttack(h)),"unequip restores native motion and attack");
+                var inactive=p.Bindings.Sample(_=>true,_=>true);
+                Check(original==SummitCrest.Id||(inactive.Held==0&&inactive.Pressed==0),"unequip disables all custom bindings");
                 var empty=AudioClip.Create("hornet_needolin_general_02",2205,1,22050,false);
                 var originalClip=empty;
                 NeedolinVoice.SelectClip(ref originalClip);

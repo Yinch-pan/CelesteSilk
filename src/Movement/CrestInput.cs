@@ -7,13 +7,14 @@ namespace CelesteSilk.Movement
     {
         readonly KeyboardAxis horizontal=new KeyboardAxis(), vertical=new KeyboardAxis();
         PlayerInput state;
+        int aimX,aimY;
         public void Clear()
         {
             horizontal.Clear(); vertical.Clear(); state=default;
         }
         public void QueueRefill() => state.RefillPressed=true;
         public void Sample(float left,float right,float down,float up,float deadZone,
-            bool jump,bool jumpPressed,bool dash,bool grab,bool demo,bool grabPressed=false,bool summon=false)
+            bool jump,bool jumpPressed,bool dash,bool grab,bool demo,bool grabPressed=false,bool summon=false,bool linkedDash=false)
         {
             int x=horizontal.Update(left>=deadZone,right>=deadZone);
             int y=vertical.Update(down>=deadZone,up>=deadZone);
@@ -29,17 +30,19 @@ namespace CelesteSilk.Movement
                 }
             }
             state.X=x; state.Y=y;
+            if(dash||demo) { state.LinkedDash=linkedDash; aimX=x; aimY=y; }
             state.JumpHeld=jump; state.JumpPressed|=jumpPressed;
             state.DashPressed|=dash; state.CrouchDashPressed|=demo;
             state.GrabHeld=grab;
             state.GrabPressed|=grabPressed;
             state.SummonPressed|=summon;
         }
-        // Edges survive multiple render samples. Aim always comes from the
-        // launch tick, so releasing a diagonal falls back to facing.
+        // Preserve a shared key's direction if released between simulation ticks.
         public PlayerInput Take()
         {
             var next=state;
+            if(next.LinkedDash&&next.X==0&&next.Y==0) { next.X=aimX; next.Y=aimY; }
+            state.LinkedDash=false;
             state.JumpPressed=state.DashPressed=state.CrouchDashPressed=state.GrabPressed=state.SummonPressed=state.RefillPressed=false;
             return next;
         }

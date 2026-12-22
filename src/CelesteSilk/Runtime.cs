@@ -44,6 +44,7 @@ namespace CelesteSilk
         readonly CrestInput controls=new CrestInput();
         readonly DashStrike strike=new DashStrike();
         internal readonly StrikeVisual Edge=new StrikeVisual();
+        readonly DashExhaust exhaust=new DashExhaust();
         internal readonly RefillFlash Refill=new RefillFlash();
         RigidbodyType2D bodyType;
         float gravity;
@@ -97,12 +98,14 @@ namespace CelesteSilk
             h.OnDeath+=ReleaseForDeath;
             h.OnHazardDeath+=ReleaseForDeath;
             Camera.onPreCull+=BeforeRender;
+            Camera.onPostRender+=exhaust.Restore;
         }
         // Some native clips select a new tk2d atlas after our LateUpdate.
         void BeforeRender(Camera camera)
         {
             if(Hero!=null&&(camera.cullingMask&(1<<Hero.gameObject.layer))!=0)
                 cloak.Draw(this);
+            exhaust.Draw(camera);
         }
         void ReleaseForDeath() => Stop(MotionRoute.Reset);
         static Vector2 Size(Collider2D c) => c is BoxCollider2D b?b.size:c is CapsuleCollider2D p?p.size:
@@ -174,15 +177,14 @@ namespace CelesteSilk
         {
             var a=Bridge.Input(Hero).inputActions;
             var p=Plugin.Instance!;
-            bool Held(KeyCode key) => key!=KeyCode.None&&Input.GetKey(key);
-            bool Press(KeyCode key) => key!=KeyCode.None&&Input.GetKeyDown(key);
-            target.Sample(a.Left.Value,a.Right.Value,a.Down.Value,a.Up.Value,p.DeadZone.Value,
-                a.Jump.IsPressed||Held(p.JumpAlt.Value),a.Jump.WasPressed||Press(p.JumpAlt.Value),
-                a.Dash.WasPressed||Press(p.DashAlt.Value),Held(p.GrabKey.Value)||Held(p.GrabAlt.Value)||
-                (a.Attack.IsPressed&&ReplacesAttack(Hero)),
-                Press(p.DemoKey.Value)||Press(p.DemoAlt.Value),
-                Press(p.GrabKey.Value)||Press(p.GrabAlt.Value)||(a.Attack.WasPressed&&ReplacesAttack(Hero)),
-                Press(p.SummonKey.Value)||Press(p.SummonAlt.Value));
+            var keys=p.Bindings.Read();
+            if(keys.Down(MoveKey.Refill)) target.QueueRefill();
+            target.Sample(keys.Axis(MoveKey.Left,a.Left.Value),keys.Axis(MoveKey.Right,a.Right.Value),
+                keys.Axis(MoveKey.Down,a.Down.Value),keys.Axis(MoveKey.Up,a.Up.Value),p.DeadZone.Value,
+                a.Jump.IsPressed||keys.Active(MoveKey.Jump),a.Jump.WasPressed||keys.Down(MoveKey.Jump),
+                a.Dash.WasPressed||keys.Down(MoveKey.Dash),keys.Active(MoveKey.Grab)||(a.Attack.IsPressed&&ReplacesAttack(Hero)),
+                keys.Down(MoveKey.CrouchDash),keys.Down(MoveKey.Grab)||(a.Attack.WasPressed&&ReplacesAttack(Hero)),
+                keys.Down(MoveKey.Cloak),keys.LinkedDash);
         }
         internal void QueueSilkRefill() => controls.QueueRefill();
         internal void TrySilkRefill()
@@ -278,23 +280,25 @@ namespace CelesteSilk
 #if DEVELOPER_TESTS
                 if(TestInput.HasValue) next=TestInput.Value;
 #endif
+                if(!Motor.Dashing&&(next.DashPressed||next.CrouchDashPressed))
+                    exitAim=next.LinkedDash?new Vector2Int(next.X,next.Y):default;
                 if(queuedExit.HasValue)
                 {
                     next=queuedExit.Value; queuedExit=null;
                     if(next.SummonPressed) next.GrabHeld=ReadExit().GrabHeld;
                     if(next.DashPressed) exitAim=new Vector2Int(next.X,next.Y);
                 }
-                // The needle return or ring release can outlast a short direction tap.
-                // Keep the requested exit vector unless the player re-aims.
+                // A shared direction/dash tap or traversal exit can end before launch.
+                // Keep its direction through the freeze unless the player re-aims.
                 if(Motor.WaitingForAim&&exitAim!=Vector2Int.zero)
                 {
                     if(next.X==0&&next.Y==0) { next.X=exitAim.x; next.Y=exitAim.y; }
                     else exitAim=new Vector2Int(next.X,next.Y);
                 }
-                bool wasDash=Motor.Dashing;
+                bool wasDash=Motor.Dashing, aiming=Motor.WaitingForAim;
                 float startX=Motor.X,startY=Motor.Y;
                 Motor.Tick(next,World);
-                if(!Motor.WaitingForAim) exitAim=default;
+                if(!Motor.WaitingForAim&&!Motor.BufferedDash) exitAim=default;
                 strike.Sweep(this,startX,startY);
                 if(!Owned||!CanRun()) return;
                 // Let landing and native contact rewards settle before charging.
@@ -310,7 +314,15 @@ namespace CelesteSilk
                 {
                     if(wasDash&&!Motor.Dashing) Bridge.CancelDash(Hero);
                     if(Motor.Jumped) Bridge.StartJump(Hero);
-                    if(Motor.DashStarted) { Bridge.StartDash(Hero); Bridge.DownDash(Hero)=false; }
+                    if(Motor.DashStarted)
+                    {
+                        var fx=Hero.cState.onGround?Hero.dashBurstPrefab:Hero.airDashEffect;
+                        Bridge.StartDash(Hero);
+                        Bridge.DownDash(Hero)=false;
+                        exhaust.Begin(fx,next.X,next.Y);
+                    }
+                    else if(aiming&&!Motor.WaitingForAim)
+                        exhaust.Aim(Motor.StrikeX,Motor.StrikeY);
                     if(Motor.Landed) Bridge.Land(Hero);
                 }
                 finally { InternalCall=false; }
@@ -433,7 +445,7 @@ namespace CelesteSilk
             sampleFrame=Time.frameCount;
             ReleaseFreeze();
             controls.Clear(); Motor.ClearInput(); clock=default;
-            strike.Clear(); Edge.Hide(); Refill.Hide();
+            strike.Clear(); Edge.Hide(); Refill.Hide(); exhaust.Clear();
             Motor.ClearJelly(); JellyArt.Hide();
             Owned=false;
             if(Hero!=null&&Motor.Dashing&&Hero.cState.dashing)
@@ -475,6 +487,7 @@ namespace CelesteSilk
         internal void Dispose()
         {
             Camera.onPreCull-=BeforeRender;
+            Camera.onPostRender-=exhaust.Restore;
             if(Hero!=null) { Hero.OnDeath-=ReleaseForDeath; Hero.OnHazardDeath-=ReleaseForDeath; }
             Stop(); strike.Dispose(); cloak.Dispose(); Pose.Dispose(); Edge.Dispose(); JellyArt.Dispose();
             Refill.Dispose();

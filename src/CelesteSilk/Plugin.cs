@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CelesteSilk
 {
-    [BepInPlugin(Id,"Celeste Silk","0.7.6")]
+    [BepInPlugin(Id,"Celeste Silk","0.7.7")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Id="yinch.celestesilk";
@@ -19,8 +19,8 @@ namespace CelesteSilk
         internal ConfigEntry<bool> VoiceEnabled=null!, CloakColors=null!;
         internal ConfigEntry<float> VoiceVolume=null!, RefillVolume=null!;
         internal readonly RefillSound RefillSound=new();
-        internal ConfigEntry<KeyCode> ToggleKey=null!, GrabKey=null!, DemoKey=null!, GrabAlt=null!, DemoAlt=null!, JumpAlt=null!, DashAlt=null!;
-        internal ConfigEntry<KeyCode> SummonKey=null!, SummonAlt=null!;
+        internal ConfigEntry<KeyCode> ToggleKey=null!;
+        internal CrestBindings Bindings=null!;
         internal ConfigEntry<float> DeadZone=null!, FreezeTime=null!, DistanceScale=null!;
         internal ConfigEntry<float> HeldJumpScale=null!, ClimbScale=null!;
         Harmony? harmony;
@@ -46,17 +46,10 @@ namespace CelesteSilk
             ClimbScale=Config.Bind("Movement","ClimbScale",1.6f,new ConfigDescription("Upward climb speed and grip response. 1 restores reference timing.",new AcceptableValueRange<float>(1,2.25f)));
             DashCount=Config.Bind("Movement","DashCount",1,new ConfigDescription("Practice capacity before double jump. Unlocking double jump grants two dashes automatically.",new AcceptableValueRange<int>(1,2)));
             ToggleKey=Config.Bind("General","ToggleKey",KeyCode.F8,"Toggle and save enabled setting.");
-            GrabKey=Config.Bind("Input","GrabKey",KeyCode.LeftShift,"Hold to climb or to catch the loose cloak. Empty hands never glide.");
-            SummonKey=Config.Bind("Input","SummonKey",KeyCode.H,"Toggle between detaching your cloak here and wearing it again. Hold Grab to catch it.");
+            Bindings=new CrestBindings(Config);
             PogoSpeed=Config.Bind("Movement","PogoSpeed",225f,new ConfigDescription("Downward strike rebound speed, cocoon reflection speed and horizontal spring speed (pixels/s). Springs use their own rise heights.",new AcceptableValueRange<float>(145f,320f)));
             RingJumpSpeed=Config.Bind("Movement","RingJumpSpeed",180f,new ConfigDescription("Upward speed when jumping off a harpoon ring (pixels/s). Hold jump for a higher exit.",new AcceptableValueRange<float>(120f,260f)));
-            SummonAlt=Config.Bind("Input","SummonAlt",KeyCode.None,"Alternate cloak key or joystick button.");
             DashRefillCost=Config.Bind("Movement","DashRefillCost",3,new ConfigDescription("Silk spent per dash charge with Up + Bind.",new AcceptableValueRange<int>(1,9)));
-            DemoKey=Config.Bind("Input","CrouchDashKey",KeyCode.B,"Dedicated crouch dash (demo). Regular dash uses the game's binding.");
-            GrabAlt=Config.Bind("Input","GrabAlt",KeyCode.None,"Additional grab key or controller button.");
-            DemoAlt=Config.Bind("Input","CrouchDashAlt",KeyCode.None,"Additional crouch dash key or controller button.");
-            JumpAlt=Config.Bind("Input","JumpAlt",KeyCode.None,"Additional jump key or controller button.");
-            DashAlt=Config.Bind("Input","DashAlt",KeyCode.None,"Additional dash key or controller button.");
             DeadZone=Config.Bind("Input","DeadZone",.3f,new ConfigDescription("Minimum directional input.",new AcceptableValueRange<float>(.1f,.8f)));
             FreezeTime=Config.Bind("Movement","DashFreeze",.05f,new ConfigDescription("Dash aim time in seconds. Set to 0.05 for classic timing.",new AcceptableValueRange<float>(0,.08f)));
             // Older default was two ticks. Keep custom choices, including zero.
@@ -138,7 +131,7 @@ namespace CelesteSilk
                 Patch("RelinquishControlNotVelocity",nameof(Hooks.KeepMomentum));
                 foreach(string name in new[]{"RelinquishControl","OnDisable"}) Patch(name,nameof(Hooks.Interrupt));
                 Enabled.SettingChanged+=(_,__)=>{ if(!Enabled.Value) Runtime.Current?.Stop(); };
-                Logger.LogInfo("Celeste Silk 0.7.6 ready; Madeline crest hooks installed.");
+                Logger.LogInfo("Celeste Silk 0.7.7 ready; Madeline crest hooks installed.");
 #if DEVELOPER_TESTS
                 var args=Environment.GetCommandLineArgs();
                 int index=Array.IndexOf(args,"-celestesilk-fixture");
@@ -166,7 +159,7 @@ namespace CelesteSilk
         {
             if(Runtime.Current!=null&&Runtime.Current.Hero==null)
             { Runtime.Current.Dispose(); Runtime.Current=null; }
-            if(ToggleKey.Value!=KeyCode.None&&Input.GetKeyDown(ToggleKey.Value)) Enabled.Value=!Enabled.Value;
+            if(!Bindings.Capturing&&ToggleKey.Value!=KeyCode.None&&Input.GetKeyDown(ToggleKey.Value)) Enabled.Value=!Enabled.Value;
             try { Runtime.Current?.Update(); }
             catch(Exception ex) { Fail(ex); }
         }

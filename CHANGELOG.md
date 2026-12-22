@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.7 (Madeline)
+
+- Upward and diagonal upward dashes now aim the burst behind the player, on the ground and in the air.
+- Bind multiple keys or controller buttons to each Madeline action, or share one key across actions. For a one-button downward dash, assign the same key to Down and Dash. You can also bind a dedicated silk refill key. Existing bindings carry over and native controls stay active.
+
+With ConfigurationManager installed, press F1 and search for Celeste Silk Input. Click + Add to bind a key or click an existing key to remove it.
+
 ## 0.7.6 (Madeline)
 
 - Spend silk to restore a dash and hear the green crystal pickup sound from Celeste. The sound is built into CelesteSilk.dll.

@@ -301,6 +301,18 @@ internal static class PixelChecks
         Check(queued.X==0&&queued.Y==1&&!queued.DashPressed&&!queued.JumpPressed,"Freeze redirects aim without replaying edges");
         Sample(0,0);
         Check(controls.Take().Y==0,"Released direction clears before launch");
+        void DownDash() => controls.Sample(0,0,1,0,.3f,false,false,true,false,false,linkedDash:true);
+        DownDash(); Sample(0,0);
+        queued=controls.Take();
+        Check(queued.LinkedDash&&queued.DashPressed&&queued.Y==-1,"Shared down-dash tap survives until the next tick");
+        queued=controls.Take();
+        Check(queued.Y==0&&!queued.LinkedDash,"Shared direction does not stick");
+        DownDash(); Sample(1,0);
+        queued=controls.Take();
+        Check(queued.LinkedDash&&queued.X==1&&queued.Y==0,"New aim overrides the shared key");
+        DownDash(); controls.Clear();
+        queued=controls.Take();
+        Check(!queued.DashPressed&&!queued.LinkedDash,"Reset discards a queued shared dash");
         controls.Clear();
         p=Fresh(empty);
         p.Tick(new PlayerInput{X=1,DashPressed=true},empty);

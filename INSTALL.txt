@@ -1,4 +1,4 @@
-Celeste Silk 0.7.6  |  蔚蓝 / Madeline
+Celeste Silk 0.7.7  |  蔚蓝 / Madeline
 Windows Mono · Hollow Knight Silksong 1.1.33404 (Steam build 27374781)
 
 中文
@@ -7,6 +7,8 @@ Windows Mono · Hollow Knight Silksong 1.1.33404 (Steam build 27374781)
 雪灵山山脚长椅右侧会出现《蔚蓝》的老奶奶，无需装备指定纹章。笑声随距离衰减。在 BepInEx/config/yinch.peakvisitor.cfg 中调整 Audio 下的 Volume，默认 0.65，设为 0 只保留动画。旧版 Granny 文件夹中的本地素材优先于内置素材。
 
 在长椅打开工具页，选择「蔚蓝」。红色工具在星辰上方，丝技在山体中央，两侧上方为蓝槽，下方为黄槽。旧七槽若三个黄槽都已装备，中间护符会卸下并保留在背包中。两侧有空位时优先补入空位。
+
+安装 ConfigurationManager 后按 F1，搜索 Celeste Silk Input。点「+ 添加」再按下新键，点已有键移除，Esc 取消。每个动作可添加多个键，同一键也能用于多个动作。要一键下冲，在「向下」和「冲刺」两行添加同一个键。附加键仅在装备蔚蓝且启用模组时生效，原版按键保留。
 
 蔚蓝的六槽全部开放，旧存档也无需再花回忆盒。已用的回忆盒不返还。解锁冲刺后，空中或抓墙时按住上方向再点按治疗键，消耗 3 格丝补 1 次冲刺。成功时头顶闪出绿色晶体，丝球上刚恢复的晶体会短暂放大。长按只生效一次，冲刺已满或丝不足时不扣丝。松开上方向，单按治疗键仍可回血。
 
@@ -33,6 +35,8 @@ Back up your saves. Install BepInExPack Silksong (BepInEx 5). With the game clos
 Granny appears to the right of the bench at the foot of Mount Fay with any crest equipped. Her laugh fades with distance. Set Audio.Volume in BepInEx/config/yinch.peakvisitor.cfg to adjust it (default 0.65) or use 0 for animation only. Existing overrides in the Granny folder take priority.
 
 Select Madeline on the Tools page at a bench. The red tool sits above the star and the silk skill inside the mountain. Blue slots sit above yellow slots on each side. When upgrading a full seven-slot crest the middle yellow item returns to your inventory. It moves into a free yellow slot if one is available.
+
+With ConfigurationManager installed, press F1 and search for Celeste Silk Input. Click + Add and press a key, or press Esc to cancel. Click an existing key to remove it. Each action accepts multiple keys, and each key can trigger multiple actions. Assign the same key to Down and Dash for a one-button downward dash. Extra bindings apply only while Madeline is equipped and the mod is enabled. Native controls remain active.
 
 Dashing into spikes or saws that accept a downward strike sends you away from the contact point. Tops launch you upward, sides push you out and up, and undersides give a short downward kick. Nearby obstacles may redirect the bounce. Other bounce targets and regular flying enemies still launch you upward. These hits refill all dashes. Ground enemies and bosses keep their combat rules.
 
