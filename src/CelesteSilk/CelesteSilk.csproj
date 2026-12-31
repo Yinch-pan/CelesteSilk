@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.7.7</Version>
+    <Version>0.7.9.11</Version>
     <RefillWav Condition="'$(RefillWav)'==''">Art/CrystalPulse.wav</RefillWav>
     <AssemblyName>CelesteSilk</AssemblyName>
     <GameRoot Condition="'$(GameRoot)' == ''">$(SILKSONG_GAME_ROOT)</GameRoot>
@@ -24,12 +24,14 @@
     <Reference Include="PlayMaker"><HintPath>$(Managed)/PlayMaker.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Managed)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
     <EmbeddedResource Include="Art/Summit.png" LogicalName="CelesteSilk.Summit.png" />
+    <EmbeddedResource Condition="'$(HeartMedia)' != ''" Include="$(HeartMedia)/*.rgba;$(HeartMedia)/*.wav" LogicalName="CelesteSilk.BlueHeart.%(Filename)%(Extension)" />
+    <EmbeddedResource Condition="'$(TheoMedia)' != ''" Include="$(TheoMedia)/*.wav" LogicalName="CelesteSilk.Theo.%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(RefillWav)" LogicalName="CelesteSilk.CrystalPulse.wav" />
     <EmbeddedResource Include="Art/SnowPeak.png" LogicalName="CelesteSilk.SnowPeak.png" />
     <EmbeddedResource Include="../../tests/Fixtures/SummitVoice.wav" LogicalName="CelesteSilk.TestVoice.wav" Condition="'$(DeveloperTests)' == 'true'" />
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(Managed)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
     <Compile Include="../Movement/PixelPlayer.cs" Link="PixelPlayer.cs" />
-    <Compile Include="../Movement/SummitJelly.cs" Link="SummitJelly.cs" />
+    <Compile Include="../Movement/SummitJelly.cs" Link="SummitJelly.cs" /><Compile Include="../Movement/SummitTheo.cs" Link="SummitTheo.cs" />
     <Compile Include="../Movement/MotionClock.cs" Link="MotionClock.cs" />
     <Compile Include="../Movement/CrestInput.cs" Link="CrestInput.cs" />
     <Reference Include="TeamCherry.Localization"><HintPath>$(Managed)/TeamCherry.Localization.dll</HintPath><Private>false</Private></Reference>

@@ -29,6 +29,147 @@ internal static class PixelChecks
                 p.Tick(new PlayerInput{X=x,Y=y},w);
             if(count>=10) throw new Exception("Dash never launched");
         }
+        var grab=new PlayerInput{GrabHeld=true};
+        var pool=new World{Water=0};
+        var swimmer=Fresh(pool);
+        swimmer.Swimming=true;
+        Frames(swimmer,pool,15,new PlayerInput{X=1});
+        Check(swimmer.SpeedX==80&&swimmer.Y==0&&swimmer.HasDash,"Surface swimming accelerates to 80 and refills");
+        swimmer.Tick(new PlayerInput{JumpPressed=true,JumpHeld=true},pool);
+        Check(swimmer.SpeedY==105&&!swimmer.Swimming,"Surface jump leaves swimming with normal impulse");
+        var wetDash=Fresh(pool);
+        wetDash.Swimming=true;
+        wetDash.Tick(new PlayerInput{DashPressed=true,Y=1},pool);
+        for(int i=0;i<8&&wetDash.SpeedY==0;i++) wetDash.Tick(new PlayerInput{Y=1},pool);
+        Check(wetDash.SpeedY==180&&wetDash.Dashes==0&&!wetDash.Swimming,"Dash out of water uses 75 percent launch speed");
+        Frames(wetDash,pool,20);
+        Check(wetDash.Y>30&&wetDash.Dashes==0,"Dash clears water without a midair refill");
+        var deliverySwim=Fresh(pool);
+        deliverySwim.Swimming=true;
+        deliverySwim.SetDelivery(true);
+        deliverySwim.Tick(new PlayerInput{DashPressed=true,GrabHeld=true},pool);
+        Check(deliverySwim.Theo.Held&&!deliverySwim.Dashing,"No dash while carrying in water");
+        deliverySwim.Tick(new PlayerInput{X=1},pool);
+        Frames(deliverySwim,pool,100);
+        Check(!deliverySwim.Theo.Held&&deliverySwim.Theo.SpeedY==0&&deliverySwim.Theo.Y==0,"Thrown cargo floats at water level");
+        for(int i=0;i<125&&!deliverySwim.Theo.Held;i++) deliverySwim.Tick(new PlayerInput{X=1,GrabHeld=true},pool);
+        Check(deliverySwim.Theo.Held,"Catch a floating parcel while swimming");
+        var cargo=Fresh(floor);
+        cargo.SetDelivery(true);
+        var theo=cargo.Theo;
+        Frames(cargo,floor,30,new PlayerInput{X=1,DashPressed=true,SummonPressed=true});
+        Check(theo.Held&&cargo.SpeedX==70&&cargo.Dashes==1&&!cargo.Gliding,"Rasher starts held without a spurious throw");
+        cargo.Tick(grab,floor);
+        cargo.Tick(new PlayerInput{X=1},floor);
+        Check(!theo.Held&&theo.SpeedX==200&&theo.SpeedY==80&&cargo.SpeedX<30,"Forward throw and recoil");
+        Frames(cargo,floor,105);
+        Check(theo.SpeedY==0&&theo.Y<1&&theo.X>cargo.X+30,$"Crystal arcs and settles x={theo.X} y={theo.Y} vy={theo.SpeedY}");
+        int chase=0;
+        while(!theo.Held&&chase++<100) cargo.Tick(new PlayerInput{GrabHeld=true,X=1},floor);
+        Check(theo.Held&&cargo.PickingUp,"Running grab without the cloak ability");
+        Frames(cargo,floor,21,grab);
+        Check(!cargo.PickingUp&&!cargo.Gliding&&theo.Held,"Theo has no glider boost");
+        cargo.Tick(new PlayerInput{Y=-1},floor);
+        Check(!theo.Held&&theo.SpeedX==0&&theo.SpeedY==0,"Down release drops gently");
+        Frames(cargo,floor,5,grab);
+        Check(!theo.Held,"Grab lockout prevents instant recapture");
+        cargo.Tick(grab,floor);
+        Check(theo.Held&&cargo.PickingUp,"Grab becomes available on the sixth tick");
+        cargo.SetDelivery(false);
+        Check(!theo.Active&&!cargo.PickingUp,"Delivery ending during lift releases player");
+        cargo.Tick(new PlayerInput{DashPressed=true},floor);
+        Check(cargo.Dashing,"Hand-in restores dash");
+        var wallRoom=new World().Box(-100,-20,200,20).Box(16,0,1,100);
+        var toss=Fresh(wallRoom);
+        toss.SetDelivery(true);
+        toss.Tick(grab,wallRoom);
+        toss.Tick(default,wallRoom);
+        bool wallSound=false;
+        for(int i=0;i<4;i++)
+        {
+            toss.Tick(default,wallRoom);
+            wallSound|=toss.Theo.Sound==SummitTheo.Cue.Wall;
+        }
+        Check(wallSound,"Theo wall impact sound fires on rebound");
+        Check(toss.Theo.X<=12&&toss.Theo.SpeedX<0,"A thin wall reflects the crystal");
+        foreach(bool gentle in new[]{false,true})
+        {
+            var delivery=Fresh(floor);
+            delivery.SetDelivery(true);
+            delivery.Tick(grab,floor);
+            delivery.Tick(new PlayerInput{Y=gentle?-1:0},floor);
+            var landing=SummitTheo.Cue.None;
+            for(int i=0;i<90&&landing==SummitTheo.Cue.None;i++)
+            {
+                delivery.Tick(default,floor);
+                landing=delivery.Theo.Sound;
+            }
+            Check(landing==(gentle?SummitTheo.Cue.SoftFloor:SummitTheo.Cue.Floor),
+                gentle?"Theo soft placement sound":"Theo hard landing sound");
+            Check(!delivery.Theo.HardFall,"Same-level throws and drops never cost durability");
+        }
+        var falling=Fresh(floor,0,70);
+        falling.SetDelivery(true);
+        falling.DropOnDamage(floor);
+        Check(!falling.Theo.Held&&falling.Theo.SpeedX<0,"A hit knocks the parcel off behind the carrier");
+        int hardFalls=0;
+        for(int i=0;i<130;i++)
+        {
+            falling.Tick(default,floor);
+            if(falling.Theo.HardFall) hardFalls++;
+        }
+        Check(hardFalls==1,"High fall counts once across bounces");
+        var interrupted=Fresh(floor);
+        interrupted.SetDelivery(true);
+        interrupted.Tick(grab,floor);
+        interrupted.Tick(new PlayerInput{Y=-1},floor);
+        Frames(interrupted,floor,6,grab);
+        Check(interrupted.PickingUp,"Test grab is in progress");
+        interrupted.DropOnDamage(floor);
+        Frames(interrupted,floor,8,grab);
+        Check(!interrupted.PickingUp&&!interrupted.Theo.Held,"A hit interrupts pickup without instant recapture");
+        var divide=new World().Box(5,-10,1,40);
+        var blocked=Fresh(floor);
+        blocked.SetDelivery(true);
+        blocked.Theo.Held=false;
+        blocked.Theo.X=10; blocked.Theo.Y=0;
+        Check(!blocked.Theo.Catch(blocked,divide),"Cannot grab through a thin wall");
+        var air=new PixelPlayer(2.1f);
+        air.Reset(0,120,90,60);
+        air.SetDelivery(true);
+        air.Tick(grab,empty);
+        air.Tick(new PlayerInput{X=1,DashPressed=true},empty);
+        for(int i=0;i<18&&!air.Theo.Held;i++)
+            air.Tick(new PlayerInput{GrabHeld=true,X=1},empty);
+        Check(air.PickingUp&&air.Theo.Held&&!air.Dashing&&air.Dashes==0,
+            "Air dash catch cancels the dash without refunding it");
+        Frames(air,empty,13,grab);
+        Check(!air.Gliding&&air.SpeedX>180&&air.SpeedY<0,"Air catch preserves horizontal momentum but cannot glide");
+        var lowRoom=new World().Box(-100,-20,200,20).Box(-25,12,50,1);
+        var low=Fresh(lowRoom);
+        low.SetDelivery(true);
+        low.Tick(grab,lowRoom);
+        low.Tick(default,lowRoom);
+        Check(low.Theo.Y<=2,"Throw starts below a low ceiling");
+        var heart=Fresh(empty);
+        heart.SetDashCapacity(2);
+        Launch(heart,empty,1,0);
+        float dashVelocity=heart.SpeedX;
+        heart.HeartContact(-1,0,true);
+        Check(heart.HitStop&&heart.Dashes==1&&heart.Dashing&&heart.SpeedX==dashVelocity,
+              "Summit heart keeps the dash and its charge cost");
+        heart.Tick(default,empty);
+        Check(!heart.HitStop,"Summit heart freeze clears on resume");
+        heart.HeartContact(-1,0,false);
+        Check(!heart.Dashing&&!heart.HitStop&&heart.SpeedX==-330&&heart.SpeedY==44&&heart.Stamina==110&&heart.Dashes==2,
+              "Summit heart side contact restores charges and bumps away");
+        heart.HeartContact(0,-1,false);
+        Check(heart.SpeedX==-100&&heart.SpeedY==-220,"Heart underside points down, away from facing");
+        heart.HeartContact(.01f,1,false);
+        Check(heart.SpeedX==100&&heart.SpeedY>219,"Near vertical heart contact has minimum lateral speed");
+        heart.SetDashCapacity(0);
+        heart.HeartContact(0,0,false);
+        Check(heart.Dashes==0&&heart.SpeedX==-100&&heart.SpeedY==44,"Centred bump preserves ability gates");
         var p=Fresh(floor);
         Frames(p,floor,60,new PlayerInput{X=1});
         Check(p.SpeedX==90&&p.Y==0,"Pixel run reaches 90 and remains on floor");
@@ -919,8 +1060,10 @@ internal static class PixelChecks
         }
         Console.WriteLine($"{passed} pixel movement checks passed.");
     }
-    private sealed class World:IPixelWorld,IPixelWallWorld
+    private sealed class World:IPixelWorld,IPixelWallWorld,IPixelWaterWorld
     {
+        internal float? Water;
+        public float? FloatHeight(float x,float y,float unit)=>Water;
         internal int BlockedSide;
         public bool BlocksWall(float x,float y,float height,int side,int reach) => side==BlockedSide;
         private readonly List<(float x,float y,float w,float h,bool one)> boxes=new();

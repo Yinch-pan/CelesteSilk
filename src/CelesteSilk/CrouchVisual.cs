@@ -15,9 +15,13 @@ namespace CelesteSilk
         MeshRenderer? renderer;
         bool hidden;
         float depth, elapsed;
-        internal enum Phase { Standing, Lowering, Holding, Rising, Sliding, Tucked, Grip, Ascend, Descend, Glide, Detached }
+        internal enum Phase { Standing, Lowering, Holding, Rising, Sliding, Tucked, Grip, Ascend, Descend, Glide, Detached, LoadedWalk }
         internal bool CloakOff { get; private set; }
-        float stride,previousY;
+        float stride,previousY,previousX,load;
+        internal bool LoadedWalk => Visible&&Current==Phase.LoadedWalk;
+        // Two footfalls in each native 14-frame walk cycle. Let the pack
+        // settle slightly after the leading foot contacts the ground.
+        internal float PackRise => LoadedWalk ? load*(1.5f-.36f*Mathf.Cos(stride*4*Mathf.PI-.65f)) : 0;
         internal Phase Current { get; private set; }
         internal bool Visible => hidden&&renderer!=null&&renderer.enabled;
         internal MeshRenderer CurrentRenderer => Visible?renderer!:original;
@@ -48,14 +52,24 @@ namespace CelesteSilk
             bool climb=r.Owned&&m.State==PlayerMotion.Climb;
             bool glide=r.Owned&&m.Gliding;
             bool detached=r.Owned&&m.Jelly.Active;
+            bool loaded=r.Owned&&m.Theo.Held&&m.Grounded&&!m.PickingUp&&!duck&&!lowCeiling&&
+                !detached&&m.State==PlayerMotion.Normal&&m.SpeedX*m.Facing>1;
             if(!r.Owned&&!lowCeiling||state.dead||state.hazardDeath||state.transitioning||
                state.attacking||state.isToolThrowing||state.casting||state.isBinding||state.recoiling||
                state.recoilingLeft||state.recoilingRight||state.isInCutsceneMovement||
-               (!detached&&!glide&&!climb&&!duck&&!lowCeiling&&(!m.Grounded||m.Dashing||Mathf.Abs(m.SpeedX)>20)))
+               (!loaded&&!detached&&!glide&&!climb&&!duck&&!lowCeiling&&(!m.Grounded||m.Dashing||Mathf.Abs(m.SpeedX)>20)))
             { Reset(); return; }
             float dt=r.Hero.IsPaused()?0:Time.deltaTime;
             Phase phase;
-            if(glide) phase=Phase.Glide;
+            if(loaded)
+            {
+                phase=Phase.LoadedWalk;
+                // Measure travel in body pixels, independent of render rate.
+                stride=phase==Current?(stride+Mathf.Abs(m.X-previousX)/(15*m.BodyUnit))%1:0;
+                load=Mathf.SmoothStep(0,1,Mathf.Abs(m.SpeedX)/70f);
+                previousX=m.X;
+            }
+            else if(glide) phase=Phase.Glide;
             else if(climb)
             {
                 phase=m.SpeedY>1?Phase.Ascend:m.SpeedY< -1?Phase.Descend:Phase.Grip;
@@ -78,7 +92,7 @@ namespace CelesteSilk
                 if(depth>=1) phase=Phase.Holding;
                 if(depth<=0&&!duck) { Reset(); return; }
             }
-            else depth=climb||glide||phase==Phase.Detached?0:1;
+            else depth=loaded||climb||glide||phase==Phase.Detached?0:1;
             elapsed=phase==Current?elapsed+dt:0;
             Current=phase;
             if(original==null||!original.enabled||original.forceRenderingOff) return;
@@ -87,6 +101,8 @@ namespace CelesteSilk
             int frame;
             switch(phase)
             {
+                case Phase.LoadedWalk:
+                    clip="Weak Walk"; frame=(int)(stride*14); break;
                 case Phase.Detached:
                     clip=animator.CurrentClip?.name??"Idle"; frame=animator.CurrentFrame; break;
                 case Phase.Glide:
@@ -156,6 +172,16 @@ namespace CelesteSilk
             // Align the hand and foot in world space without moving the hitbox.
             pose.transform.localPosition=climb?source.transform.InverseTransformVector(
                 new Vector3(m.Facing*2*r.BodyUnit,m.ClimbRemainder*r.Scale,0)):Vector3.zero;
+            pose.transform.localRotation=Quaternion.identity;
+            if(loaded)
+            {
+                // The artwork faces left before mirroring. Pitch the visual
+                // forward around the hips while leaving the collider upright.
+                float lean=load*(6.5f+.85f*Mathf.Cos(stride*4*Mathf.PI));
+                pose.transform.localRotation=Quaternion.Euler(0,0,lean);
+                pose.transform.localPosition=source.transform.InverseTransformVector(
+                    new Vector3(m.Facing*.48f,0,0)*(load*r.BodyUnit));
+            }
             renderer!.sortingLayerID=original.sortingLayerID;
             renderer.sortingOrder=original.sortingOrder;
             original.GetPropertyBlock(properties);

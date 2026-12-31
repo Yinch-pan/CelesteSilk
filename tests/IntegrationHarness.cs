@@ -3,6 +3,8 @@ using System.Collections;
 using System.IO;
 using CelesteSilk.Movement;
 using UnityEngine;
+using PM=HutongGames.PlayMaker;
+using Q=QuestPlaymakerActions;
 namespace CelesteSilk
 {
     internal static partial class IntegrationHarness
@@ -329,7 +331,17 @@ namespace CelesteSilk
             string vanillaCrest=save.playerData.CurrentCrestID;
             save.playerData.respawnType=0;
             gm.LoadGameFromUI(4,save);
-            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-early")>=0)
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-water")>=0)
+                yield return WaterRoom(p,gm);
+            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-courier")>=0)
+                yield return SuppliesRoom(p,true);
+            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-supplies")>=0)
+                yield return SuppliesRoom(p);
+            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-theo")>=0)
+                yield return TheoRoom(p);
+            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-heart")>=0)
+                yield return HeartRoom(p,gm);
+            else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-early")>=0)
                 yield return Early(p,gm,vanillaCrest);
             else if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-celestesilk-flow")>=0)
                 yield return Flow(p,gm);
@@ -345,6 +357,646 @@ namespace CelesteSilk
             Application.Quit();
         }
         static InControl.PlayerAction? smokeNeedolin, smokeUp, smokeDown;
+        static bool OnBack(Runtime r)
+        {
+            if(!r.Delivery.Visible||!r.Motor.Theo.Held) return false;
+            var center=r.Delivery.ShownBounds.center;
+            var body=r.Pose.CurrentRenderer;
+            float side=(center.x-r.Motor.X*r.Scale)*(r.Hero.cState.facingRight?-1:1)/r.BodyUnit;
+            float height=(center.y-r.Motor.Y*r.Scale)/r.BodyUnit;
+            return body.enabled&&!body.forceRenderingOff&&center.z>body.transform.position.z&&
+                side>2&&side<5&&height>5&&height<10;
+        }
+        static bool Loose(Runtime r)
+        {
+            var t=r.Motor.Theo;
+            if(t.Held||!r.Delivery.Visible) return false;
+            var box=r.Delivery.ShownBounds;
+            return Mathf.Abs(box.center.x-t.X*r.Scale)<.01f&&Mathf.Abs(box.min.y-t.Y*r.Scale)<.01f;
+        }
+        static System.Func<bool> TrackCargo(Runtime r)
+        {
+            var renderer=r.Delivery.ShownRenderer;
+            if(renderer==null) return ()=>false;
+            var icon=renderer.sprite;
+            var material=renderer.sharedMaterial;
+            float size=Mathf.Abs(renderer.transform.lossyScale.x);
+            return ()=>
+            {
+                var hero=r.Pose.CurrentRenderer;
+                if(renderer==null||r.Delivery.ShownRenderer!=renderer) return false;
+                var scale=renderer.transform.lossyScale;
+                float depth=renderer.transform.position.z-hero.transform.position.z;
+                return renderer.sprite==icon&&renderer.sharedMaterial==material&&
+                    renderer.sortingLayerID==hero.sortingLayerID&&renderer.sortingOrder==hero.sortingOrder&&
+                    depth>0&&depth<.03f&&Mathf.Abs(Mathf.Abs(scale.x)-size)<.001f&&
+                    Mathf.Abs(Mathf.Abs(scale.y)-size)<.001f;
+            };
+        }
+        static bool SkipCourierPersistence()=>false;
+        static IEnumerator WaterRoom(Plugin p,GameManager gm)
+        {
+            plugin=p; passed=failed=0;
+            while(!Ready()) yield return null;
+            yield return new WaitForSecondsRealtime(1);
+            ToolItemManager.SetEquippedCrest(SummitCrest.Id);
+            ToolItemManager.SendEquippedChangedEvent(true);
+            while(Runtime.Current?.Owned!=true) yield return null;
+            var r=Runtime.Current!;
+            var t=r.Motor.Theo;
+            var hero=r.Hero;
+            var ctrl=hero.WaterCtrl;
+            var quest=QuestManager.GetQuest("Courier Delivery Songclave");
+            var bag=(DeliveryQuestItem)quest.Targets[0].Counter;
+            quest.BeginQuest(null,false);
+            bag.Collect(quest.Targets[0].Count,false);
+            var start=new Vector2(-40,-32);
+            var origin=gm.sceneName;
+            var gate="right1";
+            p.Report("WATER room="+origin+" gate="+gate);
+            var pool=Box("pool",start-Vector2.up*.4f,new Vector2(50,2));
+            var col=pool.GetComponent<BoxCollider2D>();
+            pool.layer=0;
+            col.isTrigger=true;
+            col.offset=Vector2.down;
+            Physics2D.IgnoreCollision(col,hero.GetComponent<Collider2D>());
+            // Supply the trigger without requiring a room-specific splash prefab.
+            var guard=new HarmonyLib.Harmony("celestesilk.fixture.water");
+            var awake=HarmonyLib.AccessTools.Method(typeof(SurfaceWaterRegion),"Awake");
+            guard.Patch(awake,prefix:new HarmonyLib.HarmonyMethod(typeof(IntegrationHarness),nameof(SkipCourierPersistence)));
+            var region=pool.AddComponent<SurfaceWaterRegion>();
+            guard.Unpatch(awake,HarmonyLib.HarmonyPatchType.Prefix,guard.Id);
+            yield return Place(r,start);
+            ctrl.EnterWaterRegion(region);
+            yield return Steps(r,25,default);
+            Check(hero.cState.swimming&&r.Motor.Swimming&&r.Owned&&t.Held,"water controller shares surface with motor");
+            yield return Steps(r,2,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,1,new PlayerInput{X=1});
+            float throwY=t.Y;
+            yield return Steps(r,105,default);
+            p.Report($"WATER y={t.Y*r.Scale} line={pool.transform.position.y} feet={r.Motor.Y*r.Scale} held={t.Held} v={t.SpeedX},{t.SpeedY}");
+            Check(!t.Held&&t.Y<throwY&&t.SpeedY==0&&Mathf.Abs(t.Y*r.Scale-pool.transform.position.y+2*r.BodyUnit)<.1f,
+                "parcel thrown while swimming lands on the water");
+            int dash=r.Motor.Dashes;
+            yield return Steps(r,1,new PlayerInput{DashPressed=true,Y=1});
+            yield return Steps(r,1,new PlayerInput{Y=1});
+            p.Report($"WATER dash={r.Motor.SpeedY} state={ctrl.CurrentState} charges={r.Motor.Dashes}");
+            Check(!hero.cState.swimming&&r.Motor.Dashing&&r.Motor.SpeedY==180&&r.Motor.Dashes==dash-1,
+                "swim dash launches upwards with a spent charge");
+            yield return Steps(r,15,default);
+            Check(r.Body.position.y>start.y+2,"up dash clears surface pin");
+            ctrl.ExitWaterRegion();
+            yield return Place(r,start);
+            ctrl.EnterWaterRegion(region);
+            yield return Steps(r,20,default);
+            yield return Steps(r,1,new PlayerInput{JumpPressed=true,JumpHeld=true});
+            Check(!hero.cState.swimming&&r.Motor.SpeedY==105&&r.Motor.Jumped,"swim jump uses the normal jump impulse");
+            yield return Steps(r,8,new PlayerInput{JumpHeld=true});
+            Check(r.Body.position.y>start.y+1&&r.Motor.SpeedY==105,"held jump clears water");
+            ctrl.ExitWaterRegion();
+            yield return Place(r,start);
+            ctrl.EnterWaterRegion(region);
+            yield return Steps(r,20,default);
+            for(int i=0;i<135&&!t.Held;i++)
+                yield return Steps(r,1,new PlayerInput{X=System.Math.Sign(t.X-r.Motor.X),GrabHeld=true});
+            Check(t.Held&&hero.cState.swimming&&quest.CanComplete,"swim to a floating parcel and recover it");
+            yield return Steps(r,24,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,1,new PlayerInput{Y=-1});
+            yield return Steps(r,60,default);
+            Check(!t.Held&&t.SpeedY==0&&bag.CollectedAmount==quest.Targets[0].Count,"gentle release floats without damage");
+            ctrl.ExitWaterRegion();
+            Object.Destroy(pool);
+            var floor=Box("floor",start+r.FeetOffset-Vector2.up*.5f,new Vector2(100,1));
+            yield return Place(r,start);
+            yield return Steps(r,30,default);
+            float x=t.X;
+            Check(t.Active&&!t.Held,"loose item survives same-room reset");
+            yield return Place(r,start+Vector2.left*32);
+            Check(t.Active&&!t.Held&&t.X==x,"long distance no longer recalls a loose order");
+            gm.ChangeToScene(SummitHeart.Room,"left1",0);
+            while(gm.sceneName!=SummitHeart.Room||!Ready()||Runtime.Current?.Owned!=true) yield return null;
+            r=Runtime.Current!;
+            yield return Steps(r,5,default);
+            Check(!r.Motor.Theo.Active&&!r.Delivery.Visible&&!quest.CanComplete&&bag.CollectedAmount>0,
+                "empty-handed transition leaves cargo and hand-in behind");
+            yield return new WaitForSecondsRealtime(2);
+            gm.ChangeToScene(origin,gate,0);
+            float until=Time.realtimeSinceStartup+16;
+            while((gm.sceneName!=origin||!Ready()||Runtime.Current?.Owned!=true)&&Time.realtimeSinceStartup<until) yield return null;
+            p.Report($"WATER return={gm.sceneName} ready={Ready()} route={Runtime.Current?.Route}");
+            r=Runtime.Current!;
+            t=r.Motor.Theo;
+            yield return Steps(r,4,default);
+            Check(t.Active&&!t.Held&&Mathf.Abs(t.X-x)<1,"return restores the loose item in the original room");
+            Box("return floor",start+r.FeetOffset-Vector2.up*.5f,new Vector2(100,1));
+            yield return Place(r,new Vector2(t.X*r.Scale,start.y));
+            yield return Steps(r,4,new PlayerInput{GrabHeld=true});
+            Check(t.Held&&quest.CanComplete,"retrieval after returning unlocks hand-in");
+            p.Report("WATER COMPLETE passed="+passed+" failed="+failed);
+        }
+        static IEnumerator SuppliesRoom(Plugin p,bool dialogue=false)
+        {
+            plugin=p; passed=failed=0;
+            while(!Ready()) yield return null;
+            yield return new WaitForSecondsRealtime(1);
+            var quest=QuestManager.GetQuest("Courier Delivery Songclave");
+            var bag=(DeliveryQuestItem)quest.Targets[0].Counter;
+            bool loaded=bag.CollectedAmount>0;
+            if(!loaded)
+            {
+                ToolItemManager.SetEquippedCrest(SummitCrest.Id);
+                ToolItemManager.SendEquippedChangedEvent(true);
+            }
+            while(Runtime.Current==null||!Runtime.Current.Owned) yield return null;
+            var r=Runtime.Current!;
+            var t=r.Motor.Theo;
+            if(!loaded)
+            {
+                if(CheatManager.AllowSaving) throw new System.Exception("Fixture saving must be off");
+                var guard=new HarmonyLib.Harmony("celestesilk.fixture.courier");
+                foreach(var method in typeof(GameManager).GetMethods(System.Reflection.BindingFlags.Instance|
+                    System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic))
+                    if(method.Name=="AwardAchievement"||method.Name=="QueueAchievement"||method.Name=="QueueSaveGame")
+                        guard.Patch(method,prefix:new HarmonyLib.HarmonyMethod(typeof(IntegrationHarness),nameof(SkipCourierPersistence)));
+                Check(!t.Active,"no delivery before accepting ordinary supplies");
+                quest.BeginQuest(null,false);
+                bag.Collect(quest.Targets[0].Count,false);
+            }
+            yield return Steps(r,5,default);
+            int count=bag.CollectedAmount;
+            Check(t.Held&&r.Delivery.Visible&&count>0&&quest.IsAccepted,
+                (loaded?"loaded":"new")+" Songclave supplies show carried parcel, durability="+count);
+            Check(r.Delivery.ShownSprite==bag.GetIcon(CollectableItem.ReadSource.Inventory),"ordinary delivery uses native bag sprite");
+            bool timed=false;
+            foreach(var timer in r.Hero.GetDeliveryTimers()) timed|=timer.Item.Item==bag;
+            Check(!timed,"ordinary supplies remain untimed");
+            var start=new Vector2(-40,-32);
+            var floor=Box("supplies",start+r.FeetOffset-Vector2.up*.5f,new Vector2(44,1));
+            yield return Place(r,start);
+            yield return Steps(r,14,default);
+            Check(OnBack(r),"ordinary parcel rests on the back");
+            if(dialogue)
+            {
+                if(loaded||CheatManager.AllowSaving) throw new System.Exception("Use a fresh, no-save courier fixture");
+                yield return CourierDialogue(r,quest,bag,count);
+                p.Report("COURIER COMPLETE passed="+passed+" failed="+failed);
+                yield break;
+            }
+            var sameParcel=TrackCargo(r);
+            r.Delivery.TogglePractice(r);
+            yield return Steps(r,2,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,1,new PlayerInput{X=1});
+            Check(!t.Held&&t.SpeedX==200&&t.SpeedY==80,"F9 leaves real cargo throwable");
+            Check(sameParcel(),"ordinary parcel retains size and depth on release");
+            yield return Steps(r,105,default);
+            Check(Loose(r)&&sameParcel(),"grounded parcel keeps the same sprite and layer");
+            if(!loaded)
+            {
+                r.Stop(MotionRoute.Impact);
+                r.Delivery.Draw(r);
+                Check(r.Delivery.Visible,"loose parcel remains visible during native recoil");
+                yield return Steps(r,4,default);
+                bool finished=false;
+                Check(!quest.CanComplete&&!quest.GetIsReadyToTurnIn(false)&&
+                    !quest.TryEndQuest(()=>finished=true,true,true,false)&&finished&&bag.CollectedAmount==count,
+                    "a grounded full parcel blocks even forced hand-in and releases the dialogue");
+                int hp=PlayerData.instance.health;
+                r.Hero.TakeQuickDamage(1,false);
+                yield return Steps(r,100,default);
+                Check(PlayerData.instance.health==hp-1&&bag.CollectedAmount==count&&!t.Held,
+                    "carrier damage does not touch a loose parcel");
+            }
+            for(int i=0;i<100&&!t.Held;i++)
+                yield return Steps(r,1,new PlayerInput{GrabHeld=true,X=1});
+            Check(t.Held&&bag.CollectedAmount==count,"catch keeps ordinary cargo durability");
+            Check(OnBack(r),"ordinary parcel returns to the back after a catch");
+            Check(sameParcel(),"catch reuses the same parcel renderer");
+            if(loaded) bag.Take(count,false);
+            else
+            {
+                var grab=new PlayerInput{GrabHeld=true};
+                yield return Steps(r,20,grab);
+                Check(quest.GetIsReadyToTurnIn(false),"carried full parcel is ready for turn-in");
+                r.Hero.TakeQuickDamage(1,false);
+                yield return Steps(r,95,default);
+                Check(Loose(r)&&bag.CollectedAmount==count-1&&!quest.CanComplete,"a hit costs one point and drops the parcel");
+                var trap=Box("cargo hazard",new Vector2(t.X,t.Y)*r.Scale+Vector2.up*4*r.BodyUnit,Vector2.one*.25f);
+                trap.layer=0;
+                trap.GetComponent<BoxCollider2D>().isTrigger=true;
+                var damage=trap.AddComponent<DamageHero>();
+                damage.hazardType=GlobalEnums.HazardType.SPIKES;
+                damage.damageDealt=1;
+                Physics2D.SyncTransforms();
+                yield return Steps(r,55,default);
+                Check(bag.CollectedAmount==count-2,"continuous contact with spikes costs one point");
+                Object.Destroy(trap);
+                for(int i=0;i<100&&!t.Held;i++)
+                    yield return Steps(r,1,new PlayerInput{GrabHeld=true,X=System.Math.Sign(t.X-r.Motor.X)});
+                yield return Steps(r,18,grab);
+                Check(t.Held&&quest.GetIsReadyToTurnIn(false)&&bag.CollectedAmount==count-2,
+                    "recovered damaged parcel is deliverable without restoring its durability");
+                Check(quest.TryEndQuest(null,true,false,false)&&quest.IsCompleted&&bag.CollectedAmount==0,
+                    "native hand-in consumes the damaged parcel");
+            }
+            yield return Steps(r,4,default);
+            Check(!t.Active&&!r.Delivery.Visible,"empty quest counter clears parcel");
+            Object.Destroy(floor);
+            p.Report("SUPPLIES COMPLETE passed="+passed+" failed="+failed);
+        }
+        static PM.Fsm? receiver;
+        static string? receiverEvent;
+        static bool CaptureReceiverEvent(PM.Fsm __instance,PM.FsmEvent __0)
+        {
+            if(receiver==null||receiver!=__instance) return true;
+            receiverEvent=__0?.Name;
+            return false;
+        }
+        static IEnumerator CourierDialogue(Runtime r,FullQuestBase quest,DeliveryQuestItem bag,int count)
+        {
+            var gm=GameManager.instance;
+            IEnumerator Go(string scene,string gate)
+            {
+                gm.ChangeToScene(scene,gate,0);
+                float end=Time.realtimeSinceStartup+24;
+                while(gm.sceneName!=scene||!Ready()||Runtime.Current?.Owned!=true)
+                {
+                    if(Time.realtimeSinceStartup>end) throw new System.TimeoutException(scene);
+                    yield return null;
+                }
+                yield return new WaitForSecondsRealtime(2);
+                r=Runtime.Current!;
+            }
+            PM.Fsm Dialogue(string name)
+            {
+                var brain=System.Array.Find(Resources.FindObjectsOfTypeAll<PlayMakerFSM>(),b=>b!=null&&
+                    b.gameObject.scene.name==gm.sceneName&&b.FsmName=="Dialogue"&&b.name==name);
+                var fsm=brain.Fsm;
+                if(!fsm.Initialized) fsm.Init(brain);
+                return fsm;
+            }
+            IEnumerator Drop()
+            {
+                yield return Steps(r,2,new PlayerInput{GrabHeld=true});
+                yield return Steps(r,1,new PlayerInput{Y=-1});
+                yield return Steps(r,45,default);
+            }
+            foreach(var entry in DeliveryQuestItem.GetActiveItems())
+                if(entry.Item==bag) DeliveryQuestItem.TakeHitForItem(entry,true,1);
+            yield return Steps(r,4,default);
+            yield return Drop();
+            Check(!r.Motor.Theo.Held&&bag.CollectedAmount==count-1,"damaged order left behind");
+            yield return Go("Belltown","left3");
+            var sender=Dialogue("Couriers Quest Giver");
+            sender.Start();
+            IEnumerator Answer(bool yes)
+            {
+                sender.SetState("In Progress");
+                yield return new WaitForSecondsRealtime(1);
+                var box=(DialogueYesNoBox)HarmonyLib.AccessTools.Field(typeof(DialogueYesNoBox),"_instance").GetValue(null);
+                Check(sender.ActiveState.Name=="In Progress"&&box.gameObject.activeInHierarchy,"native recovery prompt opens");
+                if(yes) box.SelectYes(); else box.SelectNo();
+                yield return new WaitForSecondsRealtime(1.3f);
+                Check(sender.ActiveState.Name=="Idle"&&r.Motor.Theo.Held==yes,"return to idle after recovery choice "+yes);
+            }
+            yield return Answer(false);
+            Check(!r.Motor.Theo.Active&&!quest.CanComplete,"declining leaves the original parcel behind");
+            yield return Answer(true);
+            Check(bag.CollectedAmount==count-1&&quest.CanComplete,"accepting recovers the same damaged order");
+            yield return Go("Song_Enclave","left1");
+            var fsm=Dialogue("Enclave Caretaker");
+            T Action<T>(string name) where T:PM.FsmStateAction
+            {
+                var state=System.Array.Find(fsm.States,s=>s.Name==name);
+                var action=(T)System.Array.Find(state.Actions,a=>a is T);
+                action.Init(state);
+                return action;
+            }
+            var check=Action<Q.CheckQuestStateV2>("Delivery?");
+            var finish=Action<Q.EndQuest>("Delivery Quest End");
+            var reward=Action<Q.GetQuestRewardV2>("Delivery Quest Reward");
+            var pay=Action<PM.Actions.SavedItemGetV2>("Delivery Quest Reward");
+            pay.ShowPopup=new PM.FsmBool{Value=false};
+            var hook=new HarmonyLib.Harmony("celestesilk.fixture.receiver");
+            hook.Patch(HarmonyLib.AccessTools.Method(typeof(PM.Fsm),"Event",new[]{typeof(PM.FsmEvent)}),
+                prefix:new HarmonyLib.HarmonyMethod(typeof(IntegrationHarness),nameof(CaptureReceiverEvent)));
+            bool OffersDelivery()
+            {
+                receiverEvent=null;
+                receiver=fsm;
+                try { check.OnEnter(); }
+                finally { receiver=null; }
+                return receiverEvent=="DELIVERY";
+            }
+            var pos=new Vector2(-40,-32);
+            Box("receiver",pos+r.FeetOffset-Vector2.up*.5f,new Vector2(44,1));
+            yield return Place(r,pos);
+            yield return Drop();
+            Check(!r.Motor.Theo.Held&&!OffersDelivery(),"empty-handed player stays out of delivery dialogue");
+            int balance=PlayerData.instance.geo;
+            finish.OnEnter();
+            reward.StoreReward.Value=quest.RewardItem;
+            reward.StoreAmount.Value=99;
+            reward.OnEnter();
+            pay.OnEnter();
+            Check(!quest.IsCompleted&&bag.CollectedAmount==count-1&&reward.StoreReward.Value==null&&
+                reward.StoreAmount.Value==0&&PlayerData.instance.geo==balance,"forced hand-in cannot pay");
+            yield return Steps(r,20,new PlayerInput{GrabHeld=true});
+            Check(r.Motor.Theo.Held&&OffersDelivery(),"recovered parcel unlocks delivery dialogue");
+            // Mirror the receiver's action, disabling the completion popup in the fixture.
+            var handin=new Q.EndQuestV2{Quest=finish.Quest,ConsumeCurrency=finish.ConsumeCurrency,
+                ShowPrompt=new PM.FsmBool{Value=false}};
+            handin.Init(finish.State);
+            handin.OnEnter();
+            reward.OnEnter();
+            Check(quest.IsCompleted&&bag.CollectedAmount==0&&reward.StoreReward.Value==quest.RewardItem&&
+                reward.StoreAmount.Value==quest.RewardCount,"native hand-in consumes the damaged parcel and releases its reward");
+            pay.OnEnter();
+            yield return new WaitForSecondsRealtime(2);
+            int paid=PlayerData.instance.geo;
+            Check(paid-balance==quest.RewardCount,"quest payment credited "+(paid-balance)+" of "+quest.RewardCount);
+            reward.OnEnter();
+            pay.OnEnter();
+            yield return new WaitForSecondsRealtime(1);
+            Check(reward.StoreReward.Value==null&&reward.StoreAmount.Value==0&&PlayerData.instance.geo==paid,
+                "replayed reward action cannot pay twice");
+
+            yield return Go("Belltown","left3");
+            sender=Dialogue("Couriers Quest Giver");
+            sender.Start();
+            Box("courier",pos+r.FeetOffset-Vector2.up*.5f,new Vector2(44,1));
+            yield return Place(r,pos);
+            var meat=System.Array.Find(Resources.FindObjectsOfTypeAll<DeliveryQuestItemStandalone>(),
+                o=>o.name=="Courier Supplies Gourmand");
+            float Remaining()
+            {
+                foreach(var timer in r.Hero.GetDeliveryTimers())
+                    if(timer.Item.Item==meat) return timer.TimeLeft;
+                return -1;
+            }
+            meat.Collect(meat.TargetCount,false);
+            yield return Steps(r,5,default);
+            foreach(var entry in DeliveryQuestItem.GetActiveItems())
+                if(entry.Item==meat) DeliveryQuestItem.TakeHitForItem(entry,false,1);
+            yield return Drop();
+            float remaining=Remaining();
+            int portions=meat.CollectedAmount;
+            yield return Answer(true);
+            Check(r.Motor.Theo.Held&&portions==meat.CollectedAmount&&Remaining()>0&&Remaining()<remaining,
+                "rasher recovery preserves missing portions and continues the timer");
+        }
+        static IEnumerator TheoRoom(Plugin p)
+        {
+            plugin=p; passed=failed=0;
+            while(!Ready()) yield return null;
+            yield return new WaitForSecondsRealtime(1);
+            ToolItemManager.SetEquippedCrest(SummitCrest.Id);
+            ToolItemManager.SendEquippedChangedEvent(true);
+            while(Runtime.Current==null||!Runtime.Current.Owned) yield return null;
+            var r=Runtime.Current!;
+            var t=r.Motor.Theo;
+            var meat=System.Array.Find(Resources.FindObjectsOfTypeAll<DeliveryQuestItemStandalone>(),
+                o=>o.name=="Courier Supplies Gourmand");
+            Check(meat!=null,"native rasher available");
+            if(meat==null) yield break;
+            Check(!t.Active,"no cargo without the rasher");
+            var start=new Vector2(-40,-32);
+            var floor=Box("delivery",start+r.FeetOffset-Vector2.up*.5f,new Vector2(44,1));
+            yield return Place(r,start);
+            int count=meat.TargetCount;
+            float Remaining()
+            {
+                foreach(var timer in r.Hero.GetDeliveryTimers())
+                    if(timer.Item.Item==meat) return timer.TimeLeft;
+                return -1;
+            }
+            var bag=(DeliveryQuestItem)CollectableItemManager.GetItemByName("Courier Supplies");
+            Check(p.TheoPracticeKey.Value==KeyCode.F9,"fresh config binds practice to F9");
+            r.Delivery.TogglePractice(r);
+            yield return Steps(r,3,default);
+            Check(t.Held&&r.Delivery.Visible&&meat.CollectedAmount==0&&Remaining()<0,
+                "practice summons without inventory or timer");
+            Check(r.Delivery.ShownSprite==bag.GetIcon(CollectableItem.ReadSource.Inventory)&&bag.CollectedAmount==0,"practice uses native parcel art only");
+            if(r.Delivery.HasSounds) Check(r.Delivery.LastSound=="lift","practice plays the Theo pickup");
+            Check(OnBack(r),"practice starts with the parcel on the back");
+            yield return Steps(r,12,default);
+            Check(OnBack(r),"idle keeps native sprite and back position");
+            var samePractice=TrackCargo(r);
+            Check(!r.Pose.Visible,"stationary courier keeps the normal idle animation");
+            yield return Steps(r,8,new PlayerInput{X=-1});
+            Check(!r.Hero.cState.facingRight&&OnBack(r),"parcel follows left turn");
+            Check(r.Pose.LoadedWalk,"leftward carry uses the native weighted gait");
+            Check(samePractice(),"weighted walk keeps the same cargo size and layer");
+            float high=r.Pose.PackRise,low=high;
+            for(int i=0;i<14;i++)
+            {
+                yield return Steps(r,1,new PlayerInput{X=-1});
+                high=Mathf.Max(high,r.Pose.PackRise); low=Mathf.Min(low,r.Pose.PackRise);
+            }
+            Check(high-low>.5f&&low>.8f&&high<1.9f,"pack settles with each footfall");
+            yield return Steps(r,8,default);
+            Check(!r.Pose.Visible&&r.Pose.PackRise==0&&OnBack(r),"stopping releases the lean");
+            yield return Steps(r,8,new PlayerInput{X=1});
+            Check(r.Hero.cState.facingRight&&OnBack(r),"parcel follows right turn");
+            Check(r.Pose.LoadedWalk,"rightward carry mirrors the weighted gait");
+            yield return Steps(r,4,new PlayerInput{JumpPressed=true,JumpHeld=true});
+            Check(!r.Motor.Grounded&&OnBack(r),"jump keeps parcel on the back");
+            Check(!r.Pose.Visible&&r.Pose.PackRise==0,"jump keeps the native airborne animation");
+            yield return Steps(r,60,default);
+            yield return Steps(r,1,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,2,new PlayerInput{X=1});
+            Check(!t.Held&&t.SpeedX>0,"practice parcel can be thrown");
+            Check(Loose(r)&&!r.Pose.Visible,"throw uses the physical parcel position and native sprite");
+            Check(samePractice(),"practice throw keeps the same cargo size and layer");
+            r.Delivery.TogglePractice(r);
+            yield return Steps(r,2,default);
+            Check(!t.Active&&!r.Delivery.Visible&&meat.CollectedAmount==0,"practice dismisses loose cargo");
+            r.Delivery.TogglePractice(r);
+            yield return Steps(r,2,default);
+            r.Stop(MotionRoute.Reset);
+            yield return Place(r,start);
+            Check(!t.Active&&!r.Delivery.Visible,"room reset clears practice");
+            r.Delivery.TogglePractice(r);
+            yield return Steps(r,2,default);
+            meat.Collect(count,false);
+            yield return Steps(r,4,default);
+            float initialTime=Remaining();
+            r.Delivery.TogglePractice(r);
+            yield return Steps(r,2,default);
+            Check(t.Held&&meat.CollectedAmount==count&&Remaining()>0&&Remaining()<=initialTime,
+                "real rasher takes priority and ignores practice toggle");
+            p.Report($"THEO amount={meat.CollectedAmount}/{count} held={t.Held} visible={r.Delivery.Visible} u={r.Motor.BodyUnit}");
+            Check(t.Held&&r.Delivery.Visible&&r.Delivery.ShownSprite==meat.GetIcon(CollectableItem.ReadSource.Inventory),
+                "collection shows the native rasher sprite");
+            Check(OnBack(r),"rasher rests on the back");
+            var sameRasher=TrackCargo(r);
+            Check(sameRasher(),"rasher sits between the cloak and the hero glow");
+            yield return Steps(r,10,default);
+            yield return Steps(r,2,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,1,new PlayerInput{X=1});
+            Check(!t.Held&&t.SpeedX==200&&t.SpeedY==80,"release throws the cargo");
+            if(r.Delivery.HasSounds) Check(r.Delivery.LastSound=="throw","release plays the Theo throw");
+            yield return Steps(r,4,default);
+            Check(Loose(r),"thrown rasher follows its physical arc");
+            Check(sameRasher(),"airborne rasher retains sprite, size and layer");
+            yield return Steps(r,101,default);
+            Check(!t.Held&&t.SpeedY==0&&t.X>r.Motor.X,"thrown cargo settles ahead");
+            Check(Loose(r)&&sameRasher(),"grounded rasher retains sprite, size and layer");
+            var recipient=new PM.Fsm();
+            var receive=new PM.FsmState(recipient);
+            var itemRef=new PM.FsmObject { Value=meat };
+            var take=new PM.Actions.CollectableItemTake { Item=itemRef,Amount=new PM.FsmInt { Value=count },
+                ShowCounter=new PM.FsmBool() };
+            var read=new PM.Actions.CollectableItemGetDataV2 { Item=itemRef,ItemName=new PM.FsmString(),
+                Sprite=new PM.FsmObject(),CollectedAmount=new PM.FsmInt(),IsHoldingAny=new PM.FsmBool(),
+                NeededAmount=new PM.FsmInt { Value=1 } };
+            receive.Actions=new PM.FsmStateAction[]{read,take};
+            recipient.States=new[]{receive};
+            read.Init(receive);
+            take.Init(receive);
+            read.OnEnter();
+            take.OnEnter();
+            Check(!read.IsHoldingAny.Value&&read.CollectedAmount.Value==0&&meat.CollectedAmount==count,
+                "recipient cannot see or take a loose rasher");
+            for(int i=0;i<100&&!t.Held;i++)
+                yield return Steps(r,1,new PlayerInput{GrabHeld=true,X=1});
+            Check(t.Held&&!r.Motor.Gliding,"running grab recovers cargo without glide");
+            Check(OnBack(r),"catch returns rasher to the back");
+            Check(sameRasher(),"caught rasher retains sprite, size and layer");
+            if(r.Delivery.HasSounds) Check(r.Delivery.LastSound=="lift","catch plays the Theo pickup");
+            yield return Steps(r,5,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,18,new PlayerInput{GrabHeld=true});
+            yield return Steps(r,1,new PlayerInput{Y=-1});
+            Check(!t.Held&&r.LastAction=="theo-drop"&&t.SpeedX==0&&meat.CollectedAmount==count,"gentle drop preserves durability");
+            Check(Remaining()>0&&Remaining()<initialTime,"native timer runs while throwing and catching");
+            yield return Steps(r,7,new PlayerInput{Y=-1});
+            Check(Loose(r),"gentle drop detaches the rasher");
+            yield return Steps(r,20,default);
+            if(r.Delivery.HasSoftLanding) Check(r.Delivery.LastSound=="hit_soft","gentle drop uses the soft Theo landing");
+            Check(Loose(r)&&sameRasher(),"gentle drop keeps the rasher behind the hero");
+            float looseX=t.X;
+            r.Stop(MotionRoute.NativeAction);
+            yield return Steps(r,4,default);
+            Check(!t.Held&&t.X==looseX,"brief native handoff leaves loose cargo in place");
+            p.TheoEnabled.Value=false;
+            yield return Steps(r,3,default);
+            Check(!t.Active&&!r.Delivery.Visible&&meat.CollectedAmount==count,"toggle returns rasher to vanilla");
+            p.TheoEnabled.Value=true;
+            yield return Steps(r,3,default);
+            Check(!t.Held&&t.Active&&t.X==looseX&&r.Delivery.Visible,"toggle preserves the detached rasher");
+            yield return Steps(r,3,new PlayerInput{GrabHeld=true});
+            Check(t.Held,"pick the rasher back up before delivery");
+            read.OnEnter();
+            Check(read.IsHoldingAny.Value&&read.CollectedAmount.Value==count,"recipient sees recovered rasher");
+            take.OnEnter();
+            yield return Steps(r,4,default);
+            Check(!t.Active&&!r.Delivery.Visible,"ordinary hand-in removes cargo immediately");
+            meat.Collect(count,false);
+            yield return Steps(r,4,default);
+            foreach(var a in DeliveryQuestItem.GetActiveItems())
+                if(a.Item==meat) { DeliveryQuestItem.TakeHitForItem(a,false,1); break; }
+            yield return Steps(r,4,default);
+            Check(t.Held&&r.Delivery.Visible&&meat.CollectedAmount==count-1,"one point of damage preserves the cargo");
+            Object.Destroy(floor);
+            var gm=GameManager.instance;
+            gm.ChangeToScene(SummitHeart.Room,"left1",0);
+            while(gm.sceneName!=SummitHeart.Room||!Ready()||Runtime.Current?.Owned!=true) yield return null;
+            r=Runtime.Current!;
+            t=r.Motor.Theo;
+            yield return Steps(r,5,default);
+            Check(t.Held&&r.Delivery.Visible&&meat.CollectedAmount==count-1,"room change restores carry with remaining durability");
+            foreach(var a in DeliveryQuestItem.GetActiveItems())
+                if(a.Item==meat) { DeliveryQuestItem.TakeHitForItem(a,false,count); break; }
+            yield return Steps(r,4,default);
+            Check(!t.Active&&!r.Delivery.Visible,"native break removes the carried item");
+            yield return new WaitForSeconds(1.5f);
+            Check(!r.Delivery.Visible&&meat.CollectedAmount==0,"destroyed delivery stays cleared");
+            p.Report("SELFTEST COMPLETE passed="+passed+" failed="+failed);
+        }
+        static IEnumerator HeartRoom(Plugin p,GameManager gm)
+        {
+            plugin=p; passed=failed=0;
+            while(!Ready()) yield return null;
+            yield return new WaitForSecondsRealtime(1);
+            gm.ChangeToScene(SummitHeart.Room,"left1",0);
+            while(gm.sceneName!=SummitHeart.Room||!Ready()) yield return null;
+            var pd=PlayerData.instance;
+            var hero=HeroController.instance;
+            var pos=SummitHeart.Anchor;
+            var start=pos+new Vector2(-2.6f,.25f);
+            hero.transform.position=start;
+            hero.GetComponent<Rigidbody2D>().position=start;
+            Physics2D.SyncTransforms();
+            p.RequireAbilities.Value=false;
+            ToolItemManager.SetEquippedCrest(SummitCrest.Id);
+            ToolItemManager.SendEquippedChangedEvent(true);
+            yield return new WaitForSecondsRealtime(.65f);
+            p.Report($"HEART room={gm.sceneName} ready={Ready()} pos={hero.transform.position} slot={pd.profileID} bench={pd.atBench}");
+            var r=Runtime.Current!;
+            bool Exists()=>GameObject.Find("Summit Blue Heart")!=null;
+            pd.atBench=true; yield return null; pd.atBench=false;
+            yield return Place(r,start);
+            Check(Exists(),"summit heart spawned");
+            Check(Mathf.Abs(r.Motor.SpeedX)<1,"no bump just outside the heart");
+            var ground=Physics2D.Raycast(pos,Vector2.down,12,1<<8);
+            Check(ground.collider!=null,"solid platform below heart");
+            Vector2 centred=pos-r.FeetOffset-Vector2.up*(r.Motor.Height*.5f*r.Scale);
+            // Between the original hero-sized box and the new 1.6x contact box.
+            float reach=8*SummitHeart.HeartPixel+r.Motor.HalfWidth*r.Scale;
+            yield return Place(r,centred-Vector2.right*(reach+.16f));
+            Check(Mathf.Abs(r.Motor.SpeedX)<1&&Exists(),"no early bump beyond the reduced heart");
+            float edge=8*SummitHeart.HeartPixel+r.Motor.Height*.5f*r.Scale-.18f;
+            yield return Place(r,centred+Vector2.up*edge);
+            yield return Steps(r,3,default);
+            p.Report($"HEART upper contact {r.LastAction} vx={r.Motor.SpeedX} vy={r.Motor.SpeedY}");
+            Check(r.Motor.SpeedY>0&&Exists(),"upper touch bumps without collecting");
+            yield return Place(r,start);
+            yield return Place(r,centred-Vector2.up*edge);
+            yield return Steps(r,3,default);
+            p.Report($"HEART lower contact {r.LastAction} vx={r.Motor.SpeedX} vy={r.Motor.SpeedY}");
+            Check(r.Motor.SpeedY< -150&&Exists(),"underside touch points down");
+            yield return Place(r,start);
+            yield return Steps(r,1,new PlayerInput{X=1,DashPressed=true});
+            yield return Steps(r,7,new PlayerInput{X=1});
+            p.Report($"HEART dash={r.Motor.Dashes} x={r.Body.position} scale={Time.timeScale} last={r.LastAction}");
+            Check(r.Motor.Dashes==r.Motor.MaxDashes-1,"collection preserves dash cost");
+            yield return new WaitForSecondsRealtime(3.6f);
+            Check(p.Heart.Waiting&&Time.timeScale<.01f,"collection pauses for confirmation");
+            var confirm=Bridge.Input(r.Hero).inputActions.Jump;
+            var now=HarmonyLib.AccessTools.Field(typeof(InControl.OneAxisInputControl),"thisState");
+            var old=HarmonyLib.AccessTools.Field(typeof(InControl.OneAxisInputControl),"lastState");
+            var savedNow=now.GetValue(confirm);
+            var savedOld=old.GetValue(confirm);
+            try
+            {
+                old.SetValue(confirm,default(InControl.InputControlState));
+                now.SetValue(confirm,new InControl.InputControlState{State=true,Value=1});
+                p.Heart.Update(r);
+                Check(!p.Heart.Waiting,"jump confirms the heart screen while frozen");
+            }
+            finally { now.SetValue(confirm,savedNow); old.SetValue(confirm,savedOld); }
+            if(p.Heart.Waiting) p.Heart.Continue();
+            yield return new WaitForSecondsRealtime(.8f);
+            Check(!Exists()&&Time.timeScale>.99f,"burst clears and time resumes");
+            r.Stop(); yield return null; yield return null;
+            Check(!Exists(),"reacquiring movement keeps spent state");
+            pd.atBench=true; yield return null; pd.atBench=false;
+            yield return null; yield return null;
+            Check(Exists(),"resting restores the heart");
+            yield return Place(r,ground.point+Vector2.up*1.2f);
+            yield return Steps(r,24,default);
+            Check(r.Motor.Grounded,"grounded at summit");
+            yield return Steps(r,1,new PlayerInput{JumpHeld=true,JumpPressed=true});
+            yield return Steps(r,8,new PlayerInput{JumpHeld=true});
+            yield return Steps(r,1,new PlayerInput{Y=1,DashPressed=true});
+            yield return Steps(r,11,new PlayerInput{Y=1});
+            yield return new WaitForSecondsRealtime(3.6f);
+            Check(p.Heart.Waiting,"jump and up dash reach the heart from the platform");
+            p.Heart.Continue();
+            yield return new WaitForSecondsRealtime(.8f);
+            Check(!Exists()&&Time.timeScale>.99f,"second confirmation releases time");
+            pd.atBench=true; yield return null; pd.atBench=false;
+            p.Report("HEART COMPLETE passed="+passed+" failed="+failed);
+        }
         static bool smokeHeld;
         static int smokeDirection;
         static bool SmokePressed(InControl.OneAxisInputControl __instance, ref bool __result)

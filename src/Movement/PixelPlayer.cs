@@ -31,6 +31,10 @@ namespace CelesteSilk.Movement
     {
         bool BlocksWall(float x,float y,float height,int side,int reach);
     }
+    public interface IPixelWaterWorld
+    {
+        float? FloatHeight(float x,float y,float unit);
+    }
 
     public enum PlayerMotion { Normal, Climb, Dash }
     public enum StrikeResult { Hit, Kill, Guard, Parry, Surface, TooEarly, Flyer }
@@ -43,6 +47,9 @@ namespace CelesteSilk.Movement
         public float Y { get; private set; }
         public float SpeedX { get; private set; }
         public float SpeedY { get; private set; }
+        internal bool Swimming;
+        internal float SwimFlow;
+        bool waterDash;
         public int Facing { get; private set; } = 1;
         public bool Ducking { get; private set; }
         public bool Grounded { get; private set; }
@@ -63,7 +70,7 @@ namespace CelesteSilk.Movement
         bool jumpAtContact,springHyper;
         internal bool SpringJumpPending => springJumpTime>0;
         public bool CanStrike => Dashing ? !launchPending&&(SpeedX*dashX+SpeedY*dashY)>0 :
-            State==PlayerMotion.Normal&&!Jelly.Held&&recoilTicks==0&&Math.Abs(SpeedX)>=AttackSpeed;
+            State==PlayerMotion.Normal&&!Carrying&&recoilTicks==0&&Math.Abs(SpeedX)>=AttackSpeed;
         public float StrikeX => Dashing?dashX:Math.Sign(SpeedX);
         public float StrikeY => Dashing?dashY:0;
         // A solid can stop the dash in its launch tick. Keep its incoming
@@ -87,6 +94,31 @@ namespace CelesteSilk.Movement
         }
         internal void BounceSurface(float incomingX,bool hitStop=false) =>
             LaunchRebound((Math.Sign(incomingX)*PogoSpeed,PogoSpeed),hitStop);
+        internal void HeartContact(float dx,float dy,bool collect)
+        {
+            if(collect)
+            {
+                // The collection sequence suspends the dash, without a point bounce.
+                HitStop=true;
+                Action="heart";
+                return;
+            }
+            else
+            {
+                // Celeste uses down-positive coordinates. The shallow-angle band
+                // therefore runs from -0.4 through +0.2 in this motor.
+                float distance=(float)Math.Sqrt(dx*dx+dy*dy);
+                float ny=distance==0?0:dy/distance;
+                float vx=distance==0?0:330*dx/distance;
+                SpeedX=vx==0?-Facing*100:Math.Sign(vx)*Math.Max(100,Math.Abs(vx));
+                SpeedY=ny>=-.4f&&ny<.2f?44:220*ny;
+                if(Dashing) State=PlayerMotion.Normal;
+                Grounded=false;
+                Action="heart-bump";
+                RefillDashes();
+            }
+            Stamina=110;
+        }
         void LaunchRebound((float X,float Y) launch,bool hitStop)
         {
             SpeedX=launch.X;
@@ -200,6 +232,34 @@ namespace CelesteSilk.Movement
         public bool EnableWallJump = true;
         public bool EnableGlide;
         public readonly SummitJelly Jelly=new SummitJelly();
+        internal readonly SummitTheo Theo=new SummitTheo();
+        bool Carrying => Jelly.Held||Theo.Held;
+        internal void DropOnDamage(IPixelWorld world)
+        {
+            if(!Theo.Held) return;
+            Theo.KnockOff(this,world);
+            if(Theo.Held) return;
+            if(PickingUp) { SpeedX=pickupX; SpeedY=beforePickupY; }
+            PickupFrames=holdFrames=0;
+        }
+        internal void SetDelivery(bool active)
+        {
+            if(active==Theo.Active) return;
+            if(active)
+            {
+                ClearJelly();
+                Theo.Start(this);
+            }
+            else
+            {
+                if(Theo.Held)
+                {
+                    if(PickingUp) { SpeedX=pickupX; SpeedY=beforePickupY; }
+                    PickupFrames=holdFrames=0;
+                }
+                Theo.Clear();
+            }
+        }
         bool summonQueued;
         internal const int PickupDuration=12;
         internal int PickupFrames { get; private set; }
@@ -210,7 +270,7 @@ namespace CelesteSilk.Movement
         internal void ClearJelly()
         {
             Jelly.Clear();
-            PickupFrames=holdFrames=0;
+            if(!Theo.Held) PickupFrames=holdFrames=0;
             summonQueued=false;
             Fold();
         }
@@ -300,6 +360,7 @@ namespace CelesteSilk.Movement
         internal bool DashBlocked;
         public void Reset(float x, float y, float vx = 0, float vy = 0, int facing = 1, bool refillDash = true)
         {
+            Swimming=waterDash=false; SwimFlow=0;
             X=x; Y=y; SpeedX=vx; SpeedY=vy; Facing=facing<0?-1:1;
             State=PlayerMotion.Normal; Ducking=false; Grounded=false;
             if (refillDash) { NativeLanding(); cooldown=refill=0; }
@@ -307,6 +368,8 @@ namespace CelesteSilk.Movement
             wallBoost=forceTime=climbWait=retainTime=dropTime=liftGrace=0;
             lastLiftX=lastLiftY=0; wallSlide=1.2f; fallLimit=160; hopWait=previousMove=0;
             LiftX=LiftY=0;
+            // A brief native action should not teleport a loose delivery.
+            if(refillDash||Theo.Held) Theo.Clear();
             ClearJelly(); UpdraftSpeed=0;
             WindX=ConveyorX=WalkLimit=0; InConveyorZone=false;
             SoarJump=false;
@@ -372,9 +435,10 @@ namespace CelesteSilk.Movement
         {
             world=geometry; input=next; input.X=Math.Sign(input.X); input.Y=Math.Sign(input.Y);
             Jumped=DashStarted=Landed=HitStop=false; Action="";
+            Theo.Sound=SummitTheo.Cue.None;
             ContactX=ContactY=0;
             if(!EnableGlide) ClearJelly();
-            else if(input.SummonPressed)
+            else if(input.SummonPressed&&!Theo.Held)
             {
                 if(Jelly.Active)
                 {
@@ -392,13 +456,26 @@ namespace CelesteSilk.Movement
             // Input buffers survive the three-frame dash freeze, as in the original engine.
             if(freeze>0) { freeze=Down(freeze); return; }
             Jelly.Tick(this,world);
+            Theo.Tick(this,world);
             if(holdFrames>0) holdFrames--;
-            if(Jelly.Held&&holdFrames==0&&!input.GrabHeld)
+            if(Theo.Held&&(input.GrabHeld||input.GrabPressed)) Theo.Armed=true;
+            if(Carrying&&holdFrames==0&&!input.GrabHeld)
             {
                 int direction=input.Y<0?0:input.X==0?Facing:input.X;
-                Jelly.Release(this,world,direction);
-                SpeedX-=80*direction;
-                Gliding=false; Action=input.Y<0?"jelly-drop":"jelly-throw";
+                if(Theo.Held)
+                {
+                    if(Theo.Armed&&Theo.Release(this,world,direction))
+                    {
+                        SpeedX-=80*direction;
+                        Action=direction==0?"theo-drop":"theo-throw";
+                    }
+                }
+                else
+                {
+                    Jelly.Release(this,world,direction);
+                    SpeedX-=80*direction;
+                    Gliding=false; Action=input.Y<0?"jelly-drop":"jelly-throw";
+                }
             }
             if(summonQueued&&!Dashing)
             {
@@ -408,7 +485,7 @@ namespace CelesteSilk.Movement
             dropTime=Down(dropTime);
             if(input.DropPressed) DropThrough();
             bool wasGrounded=Grounded;
-            Grounded=SpeedY<=0 && GroundAt(X,Y);
+            Grounded=!Swimming&&SpeedY<=0 && GroundAt(X,Y);
             Landed=Grounded&&!wasGrounded;
             if(Grounded)
             {
@@ -417,7 +494,7 @@ namespace CelesteSilk.Movement
             }
             else grace=Down(grace);
             if(refill>0) refill=Down(refill);
-            else if(Grounded) Dashes=MaxDashes;
+            else if(Grounded||Swimming&&!Dashing) Dashes=MaxDashes;
             cooldown=Down(cooldown); attack=Down(attack);
             if(!PickingUp) variable=Down(variable);
             if(LiftX!=0 || LiftY!=0) { lastLiftX=LiftX; lastLiftY=LiftY; liftGrace=.1f; }
@@ -452,14 +529,15 @@ namespace CelesteSilk.Movement
                 if(--PickupFrames==0)
                 {
                     SpeedX=pickupX; SpeedY=pickupY;
-                    Gliding=!Grounded;
-                    Action=pickupBump?"jelly-bump":"jelly-carry";
+                    Gliding=Jelly.Held&&!Grounded;
+                    Action=Theo.Held?"theo-carry":pickupBump?"jelly-bump":"jelly-carry";
                 }
             }
             else if(SoarJump) ExitSoar();
             else if(launchPending) LaunchDash();
             else if(State==PlayerMotion.Climb) Climb();
             else if(State==PlayerMotion.Dash) Dash();
+            else if(Swimming) Swim(move);
             else Normal(move);
             if(hadBump&&bumpTicks>0&&!Jumped) bumpTicks--;
             if(!Frozen&&!PickingUp)
@@ -470,7 +548,7 @@ namespace CelesteSilk.Movement
                 if(!Grounded && SpeedY>=0 && (State!=PlayerMotion.Climb||input.Y>0) &&
                     PlatformsAt(Y) && world.OverlapsOneWay(X-HalfWidth,Y,2*HalfWidth,Height))
                     MoveV(40*Frame);
-                if(!Grounded && DashAttacking && dashY==0 && GroundAt(X,Y-2))
+                if(!Swimming&&!Grounded && DashAttacking && dashY==0 && GroundAt(X,Y-2))
                     for(int i=0;i<3&&!GroundAt(X,Y);i++) Y--;
                 if(!Grounded && SpeedY<0 && grace<=0 && CanStand()) Ducking=false;
                 // The host resolves fruit contacts after Finish ages the
@@ -479,9 +557,29 @@ namespace CelesteSilk.Movement
                 Move();
             }
             if(Jelly.Held) Jelly.Attach(this);
+            if(Theo.Held) Theo.Attach(this);
             Finish();
         }
 
+        // Silksong pools are surface-only. The host supplies the water line
+        // and flow, while jumps and directional dashes use the normal motor.
+        void Swim(int move)
+        {
+            Stamina=110; grace=variable=0; autoJump=false; Gliding=false;
+            SpeedY=0;
+            if(CanStand()) Ducking=false;
+            if(Theo.Active&&TryPickup(true)) return;
+            if(CanDash()) { BeginDash(); return; }
+            float target=move*(Theo.Held?70:80)*(input.Y!=0?.70710678f:1);
+            float rate=Math.Abs(SpeedX)>80&&Math.Sign(SpeedX)==move?400:600;
+            SpeedX=Approach(SpeedX,target,rate*Frame);
+            if(jumpBuffer>0&&CanStand())
+            {
+                Swimming=false;
+                Jump("jump",SpeedX+40*move,105,.2f,false);
+                variableSpeed=SpeedY;
+            }
+        }
         private void Normal(int move)
         {
             if(SpringJumpPending)
@@ -497,7 +595,9 @@ namespace CelesteSilk.Movement
                 if(!Grounded) { SpeedY=Approach(SpeedY,-160,900*Frame); return; }
                 recoilTicks=0;
             }
-            if(!Jelly.Held && EnableWallJump && input.GrabHeld && Stamina+(wallBoost>0?27.5f:0)>=20 && !Ducking &&
+            // A reachable delivery at the base of a wall takes priority over climbing.
+            if(Theo.Active&&TryPickup(true)) return;
+            if(!Carrying && EnableWallJump && input.GrabHeld && Stamina+(wallBoost>0?27.5f:0)>=20 && !Ducking &&
                SpeedY<=0 && Math.Sign(SpeedX)!=-Facing)
             {
                 if(SolidAt(X+Facing*2,Y))
@@ -509,7 +609,7 @@ namespace CelesteSilk.Movement
                         if(!SolidAt(X,Y+up)&&SolidAt(X+Facing*2,Y+up)&&!BlocksWall(Facing,2,Y+up))
                         { Y+=up; BeginClimb(); return; }
             }
-            if(TryPickup()) return;
+            if(Jelly.Active&&TryPickup()) return;
             if(CanDash()) { BeginDash(); return; }
             Gliding=Jelly.Held&&!Grounded;
             if(Grounded)
@@ -520,7 +620,7 @@ namespace CelesteSilk.Movement
                     Jelly.Release(this,world,0);
                     Action="jelly-drop";
                 }
-                if(input.Y<0&&!Jelly.Held) Ducking=true;
+                if(input.Y<0&&!Carrying) Ducking=true;
                 else if(CanStand()) Ducking=false;
                 else if(SpeedX==0)
                     for(int i=4;i>0;i--)
@@ -533,7 +633,7 @@ namespace CelesteSilk.Movement
             if(Ducking&&Grounded) SpeedX=Approach(SpeedX,0,500*Frame);
             else
             {
-                float run=Grounded&&WalkLimit>0?WalkLimit:Gliding?108:90;
+                float run=Grounded&&WalkLimit>0?WalkLimit:Theo.Held?70:Gliding?108:90;
                 float accel=Math.Abs(SpeedX)>run&&Math.Sign(SpeedX)==move?400:1000;
                 SpeedX=Grounded&&WalkLimit>0?move*run:Approach(SpeedX,move*run,accel*(Grounded?1:Gliding?.325f:.65f)*Frame);
             }
@@ -561,25 +661,29 @@ namespace CelesteSilk.Movement
             }
         }
 
-        bool TryPickup()
+        bool TryPickup(bool theoOnly=false)
         {
-            if(!input.GrabHeld||CheckStamina<20||(Ducking&&(!Dashing||!CanStand()))||!Jelly.Catch(this,world)) return false;
+            if(Carrying||!input.GrabHeld||CheckStamina<20||(Ducking&&(!Dashing||!CanStand()))) return false;
+            bool theo=Theo.Catch(this,world);
+            if(!theo&&(theoOnly||!Jelly.Catch(this,world))) return false;
+            if(theo) ClearJelly();
             // Capture momentum on contact. Only the holder pauses, not the scene or input buffers.
             pickupX=SpeedX;
             beforePickupY=SpeedY;
-            pickupY=SpeedY>0?Math.Max(105,SpeedY):0;
-            pickupBump=bumpTicks>0;
+            pickupY=theo?Math.Max(0,SpeedY):SpeedY>0?Math.Max(105,SpeedY):0;
+            pickupBump=!theo&&bumpTicks>0;
             if(pickupBump) pickupY=Math.Max(pickupY,bumpSpeed);
             PickupFrames=PickupDuration; holdFrames=21;
             springJumpTime=0;
             State=PlayerMotion.Normal; Ducking=canDropOnGround=false;
             SpeedX=SpeedY=attack=dashTime=retainTime=wallBoost=0;
-            Fold(); Action="jelly-grab";
+            Fold(); Action=theo?"theo-grab":"jelly-grab";
             return true;
         }
-        private bool CanDash() => !Jelly.Held&&dashBuffer>0&&HasDash&&cooldown<=0;
+        private bool CanDash() => !Carrying&&dashBuffer>0&&HasDash&&cooldown<=0;
         private void BeginDash()
         {
+            waterDash=Swimming;
             springJumpTime=0;
             Fold();
             wallBoost=retainTime=0; hopWait=0;
@@ -596,10 +700,16 @@ namespace CelesteSilk.Movement
         {
             launchPending=false; demoPending=false;
             int ax=input.X, ay=input.Y;
+            if(waterDash&&ay<0) ay=0;
             if(ax==0&&ay==0) ax=wallDashFallback!=0?wallDashFallback:Facing;
             float norm=ax!=0&&ay!=0?.70710678118f:1;
             dashX=ax*norm; dashY=ay*norm; SpeedX=dashX*240; SpeedY=dashY*240;
             if(Math.Sign(beforeDashX)==Math.Sign(SpeedX)&&Math.Abs(beforeDashX)>Math.Abs(SpeedX)) SpeedX=beforeDashX;
+            if(waterDash)
+            {
+                SpeedX*=.75f; SpeedY*=.75f;
+                if(ay>0) Swimming=false;
+            }
             if(ax!=0) Facing=ax;
             dashTime=.15f;
             if(Grounded&&dashX!=0&&dashY<0) Slide();
@@ -653,7 +763,7 @@ namespace CelesteSilk.Movement
             int distance=bounce?5:3;
             int wall=JumpWall(distance);
             if(wall==0) return false;
-            bool climbJump=!Jelly.Held&&Facing==wall&&input.GrabHeld&&Stamina>0;
+            bool climbJump=!Carrying&&Facing==wall&&input.GrabHeld&&Stamina>0;
             if(bounce && (inDash||!climbJump))
                 WallBounce(-wall);
             else if(climbJump)
@@ -825,6 +935,7 @@ namespace CelesteSilk.Movement
         private void Move()
         {
             float drift=Gliding?WindX:0;
+            if(Swimming) drift+=SwimFlow;
             if(InConveyorZone||Grounded&&!Dashing) drift+=ConveyorX;
             MoveH((SpeedX+drift)*Frame);
             MoveV(SpeedY*Frame);

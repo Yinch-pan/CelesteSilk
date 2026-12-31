@@ -23,3 +23,9 @@ tests/Fixtures/SummitVoice.wav is synthesized nonverbal speech for the
 developer tests. It contains no samples from Celeste or Silksong.
 Art/CrystalPulse.wav is an original synthesized glass impact effect for
 builds without ReleaseMedia. Players may supply optional local WAV overrides.
+The private Blue Heart edition also uses locally supplied Celeste sprite
+frames and sound effects. These are not covered by the MIT license and
+are excluded from public builds.
+Delivery sprites are referenced from Silksong at runtime. The private build
+uses locally supplied Celeste sound effects. These belong to their respective
+rights holders and are excluded from the MIT license and public builds.

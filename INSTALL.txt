@@ -1,10 +1,18 @@
-Celeste Silk 0.7.7  |  蔚蓝 / Madeline
+Celeste Silk 0.7.9.11  |  蔚蓝 / Madeline
 Windows Mono · Hollow Knight Silksong 1.1.33404 (Steam build 27374781)
 
 中文
+快速测试送货。装备「蔚蓝」纹章后离开长椅，在空地按 F9 召唤练习包裹，再按一次收起。无需接单，没有倒计时。换房间或死亡会自动收起。正式递送期间不会触发。按 F1 在 Delivery 下修改 TheoPracticeKey。
+
+练习和正式送货都使用原版角色动作。背着包裹或熏肉走动时，大黄蜂会前倾屈膝，货物随脚步起伏。停下、跳起或抛出货物后恢复平常的动作。
+
 先备份存档，再安装 BepInExPack Silksong（BepInEx 5）。退出游戏后，将压缩包内的 BepInEx 文件夹合并至游戏根目录。CelesteSilk.dll 和 PeakVisitor.dll 各保留一份即可。两个插件已内置素材，无需另装音频或动画。
 
 雪灵山山脚长椅右侧会出现《蔚蓝》的老奶奶，无需装备指定纹章。笑声随距离衰减。在 BepInEx/config/yinch.peakvisitor.cfg 中调整 Audio 下的 Volume，默认 0.65，设为 0 只保留动画。旧版 Granny 文件夹中的本地素材优先于内置素材。
+
+仅限本地蓝心版。装备「蔚蓝」后可在雪灵山山顶音叉左上方找到蓝心。普通碰触会弹开并恢复冲刺和耐力，冲刺击中会收集蓝心。等「雪灵山」完全显现后按跳跃或回车继续。坐长椅休息后重新出现。可在主插件配置中调整 Audio 下的 HeartVolume。
+
+装备「蔚蓝」并携带普通补给、熏肉等送货物品时自动背上对应的原版货物。已接单的存档无需重新领取。按住左 Shift（纯冲刺模式也可用 J）再松开向前抛，按住下再松开则轻放。按住抓握靠近即可接回，也能冲刺接住。背上时无法冲刺、抓墙或滑翔。正式货物要背着过门。空手离开可返回原房间捡取，也可回钟心镇找发货的快递商补领。补领会移走原处的货物，保留剩余耐久和时间。货物位置仅在本次游戏中保留。货物落到普通水面会漂浮，游近可抓回。按跳跃出水，空手时按上加冲刺可向上冲出水面。背着受伤会扣耐久并掉货。放下后货物单独承受危险物和高落差摔伤，熏肉照常计时。捡回后再交货，普通单目标包裹还有耐久就能交。可在 Delivery 下关闭 TheoCrystal，在 Audio 下调整 TheoVolume。
 
 在长椅打开工具页，选择「蔚蓝」。红色工具在星辰上方，丝技在山体中央，两侧上方为蓝槽，下方为黄槽。旧七槽若三个黄槽都已装备，中间护符会卸下并保留在背包中。两侧有空位时优先补入空位。
 
@@ -33,6 +41,10 @@ English
 Back up your saves. Install BepInExPack Silksong (BepInEx 5). With the game closed, merge the archive's BepInEx folder into your game directory. Keep one copy each of CelesteSilk.dll and PeakVisitor.dll. Both plugins include their media.
 
 Granny appears to the right of the bench at the foot of Mount Fay with any crest equipped. Her laugh fades with distance. Set Audio.Volume in BepInEx/config/yinch.peakvisitor.cfg to adjust it (default 0.65) or use 0 for animation only. Existing overrides in the Granny folder take priority.
+
+Press F9 while wearing Madeline to summon or dismiss a practice parcel without a delivery. With Madeline equipped, any active courier delivery, including ordinary supplies and the rasher, automatically becomes a throwable item with its original sprite. Existing deliveries work on load. Hold Grab (Left Shift, or J in dash-only mode) and release to throw. Hold Down when releasing to drop. Hold Grab as you run or dash into the cargo to catch it. Throw before dashing, climbing or gliding. Carry cargo through exits. Loose deliveries stay in the original room until recovered or the save is reloaded. Talk to the Bellhart couriers while empty-handed to recover a lost delivery without resetting durability or time. Cargo floats on ordinary pools. Jump or dash up to leave the surface. Hits damage and dislodge carried cargo. Loose cargo takes hazard and high-fall damage independently. The timer continues. Recover cargo before handing it in. Settings are Delivery.TheoCrystal and Audio.TheoVolume.
+
+Local Blue Heart edition only. Equip Madeline to find the heart above and to the left of the tuning fork atop Mount Fay. Touch it to bounce and restore dashes and stamina, or dash through it to collect it. Press Jump or Enter once the title 雪灵山 fades in. Rest at a bench to restore it. Adjust Audio.HeartVolume in the main plugin settings.
 
 Select Madeline on the Tools page at a bench. The red tool sits above the star and the silk skill inside the mountain. Blue slots sit above yellow slots on each side. When upgrading a full seven-slot crest the middle yellow item returns to your inventory. It moves into a free yellow slot if one is available.
 

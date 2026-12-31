@@ -13,6 +13,7 @@ namespace CelesteSilk
         internal readonly HeroController Hero;
         internal readonly PixelPlayer Motor;
         internal readonly Traversal Flight;
+        internal SurfaceWaterRegion? DepartingPool;
         readonly CrestInput exitKeys=new CrestInput();
         PlayerInput? queuedExit;
         Vector2Int exitAim;
@@ -21,7 +22,8 @@ namespace CelesteSilk
         internal readonly float BodyUnit;
         internal float Scale { get; private set; }
         // Measured at the hero plane in Tut_01. Never retune on camera zoom.
-        float Distance => .09f*Plugin.Instance!.DistanceScale.Value;
+        internal const float ReferencePixel=.09f;
+        float Distance => ReferencePixel*Plugin.Instance!.DistanceScale.Value;
         internal bool Owned { get; private set; }
         // A native animation can take movement control without invalidating
         // the dash count. Reset and respawn wait for a fresh motor snapshot.
@@ -40,6 +42,7 @@ namespace CelesteSilk
         readonly Vector2 hurtSize, hurtOffset;
         internal readonly CrouchVisual Pose;
         readonly CloakVisual cloak=new CloakVisual();
+        internal readonly TheoDelivery Delivery=new TheoDelivery();
         internal readonly JellyVisual JellyArt=new JellyVisual();
         readonly CrestInput controls=new CrestInput();
         readonly DashStrike strike=new DashStrike();
@@ -123,6 +126,7 @@ namespace CelesteSilk
                 if(Hero.IsPaused()) return MotionRoute.Pause;
                 if(s.recoiling||s.recoilingLeft||s.recoilingRight||s.recoilFrozen||s.castRecoiling||
                    s.bouncing||s.shroomBouncing||s.downSpikeBouncing) return MotionRoute.Impact;
+                if(SurfaceSwim.Active(Hero)) return MotionRoute.Motor;
                 if(!Hero.acceptingInput||Hero.controlReqlinquished||Hero.hero_state==ActorStates.no_input||
                    Hero.IsInputBlocked()||InteractManager.BlockingInteractable!=null||s.isInCutsceneMovement)
                     return MotionRoute.Script;
@@ -147,13 +151,14 @@ namespace CelesteSilk
             else
             {
                 if(Owned) Stop(route);
-                if(route==MotionRoute.Reset) RefillOnAcquire=true;
+                if(route==MotionRoute.Reset) { RefillOnAcquire=true; Delivery.EndPractice(this); }
                 Flight.Observe(route);
             }
             return false;
         }
         internal bool SampleInput()
         {
+            if(Plugin.Instance!.Heart.HoldInput) { controls.Clear(); return false; }
             // A native input poll must not be replayed by LateUpdate if control
             // changes before the next simulation tick.
             if(!CanRun()||!Owned) { sampleFrame=Time.frameCount; return false; }
@@ -263,6 +268,7 @@ namespace CelesteSilk
             Motor.PogoSpeed=Plugin.Instance.PogoSpeed.Value;
             Motor.ClimbScale=Plugin.Instance.ClimbScale.Value;
             Flight.Configure();
+            Delivery.Sync(this);
             Motor.DashBlocked=Hero.cState.preventDash;
             if(freeze!=null)
             {
@@ -297,10 +303,17 @@ namespace CelesteSilk
                 }
                 bool wasDash=Motor.Dashing, aiming=Motor.WaitingForAim;
                 float startX=Motor.X,startY=Motor.Y;
+                SurfaceSwim.Prepare(this);
+                bool inWater=Motor.Swimming;
                 Motor.Tick(next,World);
+                if(inWater&&!Motor.Swimming) SurfaceSwim.TakeOff(this);
+                Delivery.Track(this);
+                Delivery.Play(Motor.Theo.Sound);
+                Delivery.CheckImpact(this);
                 if(!Motor.WaitingForAim&&!Motor.BufferedDash) exitAim=default;
                 strike.Sweep(this,startX,startY);
                 if(!Owned||!CanRun()) return;
+                bool collected=Plugin.Instance.Heart.Touch(this,startX,startY);
                 // Let landing and native contact rewards settle before charging.
                 if(next.RefillPressed) TrySilkRefill();
 #if DEVELOPER_TESTS
@@ -337,7 +350,7 @@ namespace CelesteSilk
 #if DEVELOPER_TESTS
                     if(TestNoFreeze) continue;
 #endif
-                    clock.Freeze(Motor.HitStop?.05f:Plugin.Instance.FreezeTime.Value);
+                    clock.Freeze(collected?.2f:Motor.HitStop?.05f:Plugin.Instance.FreezeTime.Value);
                     if(!clock.Paused) { Motor.CompleteHostFreeze(); continue; }
                     freeze=TimeManager.CreateTimeControl(1f); freeze.TimeScale=0;
                     break;
@@ -388,7 +401,7 @@ namespace CelesteSilk
             s.wallSliding=false;
             Bridge.AirDashed(Hero)=!Motor.HasDash;
             InternalCall=true;
-            try { Bridge.SetState(Hero,Motor.Grounded?(Mathf.Abs(Motor.SpeedX)>1?ActorStates.running:ActorStates.idle):ActorStates.airborne); }
+            try { if(!s.swimming) Bridge.SetState(Hero,Motor.Grounded?(Mathf.Abs(Motor.SpeedX)>1?ActorStates.running:ActorStates.idle):ActorStates.airborne); }
             finally { InternalCall=false; }
             ApplyShape();
         }
@@ -415,11 +428,13 @@ namespace CelesteSilk
         {
             if(Hero==null) return;
             if(Owned) Advance();
+            else Delivery.NativeSwim(this);
             if(Owned) { ApplyShape(); Edge.Draw(this); }
             else if(pendingRestore) ApplyShapeAt(Body.position+feetOffset,6*Motor.BodyUnit,true);
             Pose.Draw(this,pendingRestore);
             cloak.Draw(this);
             JellyArt.Draw(this);
+            Delivery.Draw(this);
             Refill.Draw(this);
         }
         void ReleaseFreeze()
@@ -434,7 +449,11 @@ namespace CelesteSilk
         {
             if(InternalCall) return;
             if(reason==MotionRoute.Reset) { RefillOnAcquire=true; Flight.Clear(); }
-            if(reason==MotionRoute.Reset||reason==MotionRoute.Inactive) cloak.Restore();
+            if(reason==MotionRoute.Reset||reason==MotionRoute.Inactive)
+            {
+                Delivery.EndPractice(this);
+                cloak.Restore();
+            }
             if(!Owned) return;
             Flight.Release(reason); queuedExit=null; exitKeys.Clear(); exitAim=default;
 #if DEVELOPER_TESTS
@@ -490,7 +509,7 @@ namespace CelesteSilk
             Camera.onPostRender-=exhaust.Restore;
             if(Hero!=null) { Hero.OnDeath-=ReleaseForDeath; Hero.OnHazardDeath-=ReleaseForDeath; }
             Stop(); strike.Dispose(); cloak.Dispose(); Pose.Dispose(); Edge.Dispose(); JellyArt.Dispose();
-            Refill.Dispose();
+            Delivery.Dispose(this); Refill.Dispose();
         }
     }
 }

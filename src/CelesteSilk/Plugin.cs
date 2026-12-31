@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CelesteSilk
 {
-    [BepInPlugin(Id,"Celeste Silk","0.7.7")]
+    [BepInPlugin(Id,"Celeste Silk","0.7.9.11")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Id="yinch.celestesilk";
@@ -16,9 +16,13 @@ namespace CelesteSilk
         internal ConfigEntry<int> DashCount=null!, DashRefillCost=null!;
         internal ConfigEntry<float> PogoSpeed=null!, RingJumpSpeed=null!;
         internal ConfigEntry<float> SameTargetInterval=null!;
+        internal ConfigEntry<bool> TheoEnabled=null!;
+        internal ConfigEntry<KeyCode> TheoPracticeKey=null!;
+        internal ConfigEntry<float> TheoVolume=null!;
         internal ConfigEntry<bool> VoiceEnabled=null!, CloakColors=null!;
         internal ConfigEntry<float> VoiceVolume=null!, RefillVolume=null!;
         internal readonly RefillSound RefillSound=new();
+        internal SummitHeart Heart=null!;
         internal ConfigEntry<KeyCode> ToggleKey=null!;
         internal CrestBindings Bindings=null!;
         internal ConfigEntry<float> DeadZone=null!, FreezeTime=null!, DistanceScale=null!;
@@ -28,6 +32,11 @@ namespace CelesteSilk
         private void Awake()
         {
             Instance=this;
+            Heart=new SummitHeart(Config);
+            TheoEnabled=Config.Bind("Delivery","TheoCrystal",true,"Carry and throw active courier deliveries with Grab, including ordinary supplies and the rasher.");
+            TheoPracticeKey=Config.Bind("Delivery","TheoPracticeKey",KeyCode.F9,
+                    "没有送货时召唤或收起练习包裹。Toggle a practice parcel outside deliveries.");
+            TheoVolume=Config.Bind("Audio","TheoVolume",.6f,new ConfigDescription("Parcel pickup, throw and impact sounds.",new AcceptableValueRange<float>(0,1)));
             Enabled=Config.Bind("General","Enabled",true,"Enable Madeline crest movement and dash strikes. Toggle at runtime with ToggleKey.");
             RequireAbilities=Config.Bind("General","RequireAbilities",true,"Require dash, double jump, wall and glide unlocks. Practice does not unlock native skills.");
             Hud=Config.Bind("General","ShowHUD",true,"Show the Madeline frame, dash crystals and climbing stamina around the native silk orb.");
@@ -63,6 +72,8 @@ namespace CelesteSilk
             {
                 Bridge.Validate(); harmony=new Harmony(Id);
                 SummitCrest.Install(harmony);
+                TheoDelivery.Install(harmony);
+                SurfaceSwim.Install(harmony);
                 try
                 {
                     harmony.Patch(AccessTools.Method(typeof(OverrideNeedolinLoop),nameof(OverrideNeedolinLoop.StartSyncedAudio)),
@@ -131,7 +142,7 @@ namespace CelesteSilk
                 Patch("RelinquishControlNotVelocity",nameof(Hooks.KeepMomentum));
                 foreach(string name in new[]{"RelinquishControl","OnDisable"}) Patch(name,nameof(Hooks.Interrupt));
                 Enabled.SettingChanged+=(_,__)=>{ if(!Enabled.Value) Runtime.Current?.Stop(); };
-                Logger.LogInfo("Celeste Silk 0.7.7 ready; Madeline crest hooks installed.");
+                Logger.LogInfo("Celeste Silk 0.7.9.11 ready; Madeline crest hooks installed.");
 #if DEVELOPER_TESTS
                 var args=Environment.GetCommandLineArgs();
                 int index=Array.IndexOf(args,"-celestesilk-fixture");
@@ -160,7 +171,16 @@ namespace CelesteSilk
             if(Runtime.Current!=null&&Runtime.Current.Hero==null)
             { Runtime.Current.Dispose(); Runtime.Current=null; }
             if(!Bindings.Capturing&&ToggleKey.Value!=KeyCode.None&&Input.GetKeyDown(ToggleKey.Value)) Enabled.Value=!Enabled.Value;
-            try { Runtime.Current?.Update(); }
+            try
+            {
+                var r=Runtime.Current;
+                r?.Update();
+                Heart.Update(r);
+                if(r!=null&&!Bindings.Capturing&&!Heart.HoldInput&&
+                    TheoPracticeKey.Value!=KeyCode.None&&TheoPracticeKey.Value!=ToggleKey.Value&&
+                    Input.GetKeyDown(TheoPracticeKey.Value))
+                    r.Delivery.TogglePractice(r);
+            }
             catch(Exception ex) { Fail(ex); }
         }
         void LateUpdate()
@@ -173,10 +193,12 @@ namespace CelesteSilk
         }
         internal void Fail(Exception ex)
         {
+            Heart?.Dispose();
             Enabled.Value=false;
             try { Runtime.Current?.Stop(); } finally { Logger.LogError(ex); }
         }
         SummitHud? hudArt;
-        void OnDestroy() { hudArt?.Dispose(); Runtime.Current?.Dispose(); RefillSound.Dispose(); NeedolinVoice.Dispose(); SummitCrest.Remove(); harmony?.UnpatchSelf(); Instance=null; }
+        void OnGUI() => Heart?.Overlay();
+        void OnDestroy() { Heart?.Dispose(); hudArt?.Dispose(); Runtime.Current?.Dispose(); RefillSound.Dispose(); NeedolinVoice.Dispose(); SummitCrest.Remove(); harmony?.UnpatchSelf(); Instance=null; }
     }
 }

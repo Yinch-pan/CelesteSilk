@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CelesteSilk
 {
-    internal sealed class UnityPixelWorld : IPixelWorld, IPixelSlopeWorld, IPixelWallWorld
+    internal sealed class UnityPixelWorld : IPixelWorld, IPixelSlopeWorld, IPixelWallWorld, IPixelWaterWorld
     {
         readonly Rigidbody2D body;
         readonly float scale,halfWidth;
@@ -13,6 +13,20 @@ namespace CelesteSilk
         Vector2 supportPosition;
         internal void ResetTransport() { support=null; supportPosition=default; }
         internal UnityPixelWorld(Rigidbody2D body, float scale,float halfWidth) { this.body=body; this.scale=scale; this.halfWidth=halfWidth; }
+        public float? FloatHeight(float x,float y,float unit)
+        {
+            // Query at the parcel, including pools the hero hasn't entered.
+            var filter=new ContactFilter2D { useTriggers=true };
+            int n=Physics2D.OverlapBox(new Vector2(x,y)*scale,new Vector2(5*unit*scale,2.4f),0,filter,hits);
+            for(int i=0;i<n;i++)
+            {
+                var region=hits[i].GetComponent<SurfaceWaterRegion>();
+                if(region==null||!region.isActiveAndEnabled||region.IsAngled||region.IsFlowHazard) continue;
+                float line=region.transform.position.y/scale-2*unit;
+                if(y>=line-10*unit&&y<=line+5*unit) return line;
+            }
+            return null;
+        }
         int Query(float x,float y,float w,float h)
         {
             var filter=new ContactFilter2D(); filter.SetLayerMask(8448); filter.useTriggers=false;

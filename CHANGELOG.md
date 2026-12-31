@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.7.9.11 (Lost deliveries)
+
+- Add a recovery choice to the Bellhart couriers' in-progress dialogue. Recovery moves the existing parcel without restoring durability or restarting the timer.
+- Check possession before starting a delivery conversation. Release the receiver's reward only once, after the corresponding order completes.
+
+## 0.7.9.10 (Room boundaries and swimming)
+
+- Leave loose orders in their original room during play. Retrieving them restores hand-in eligibility. Carried orders still follow the player.
+- Float thrown cargo on ordinary pools. Use the movement motor for surface swimming, variable jumps and directional water dashes. Keep native control in angled or hazardous currents.
+
+## 0.7.9.9 (Delivery and damage)
+
+- Drop carried deliveries on a damaging hit. Loose cargo takes its own contact and high-fall damage while native timers continue.
+- Require recovering loose cargo before handing it over. Allow damaged single-target parcels to be delivered with their actual remaining durability.
+
+## 0.7.9.8 (Consistent cargo rendering)
+
+- Keep the parcel and rasher at their carried size throughout throws, drops and catches. Cargo stays behind the cloak and in front of the hero light, avoiding a sudden brightness change on release.
+
+## 0.7.9.7 (Loaded walk)
+
+- Sample the native Weak Walk frames while carrying cargo on foot. The stride follows distance travelled, with a forward lean and a slight shift of the load after each footfall.
+- Keep existing movement speed, collision bounds, throw physics and sound cues.
+
+## 0.7.9.6 (Back carry)
+
+- Removed the custom courier drawings and pose overrides. Hornet keeps her normal animations with the native parcel or rasher on her back.
+- Caught cargo goes straight back onto the cloak. Throw physics, delivery rules and local Theo sounds are unchanged.
+
+## 0.7.9.5 (Hand carry and throw)
+
+- Added articulated arms, steps and cloak folds under the native mask. Catching, cradling, lowering, winding up and releasing now share the same hand positions as the parcel.
+- Local playtests use the Celeste Theo pickup, throw and impact cues. Added a softer landing variant and adjusted the pickup level.
+
+## 0.7.9.4 (Courier animations)
+
+- Hornet bends to pick up cargo and raises her needle to support it. Movement, jumps, throws and gentle drops use separate native animation frames.
+- Practice parcels and actual deliveries share the same poses. The visuals sample the game library without firing tool events or changing pickup timing, collisions or durability.
+
+## 0.7.9.3 (Courier deliveries)
+
+- Fixed missing carry mechanics on ordinary courier jobs such as Songclave Supplies. The mod now follows the active delivery list, including orders already in progress when loading a save.
+- Show native Silksong parcel and rasher sprites with their own damage effects. F9 uses the ordinary parcel. Carry, throw and catch physics remain unchanged.
+- Practice mode defers to active deliveries. Each order retains its own native durability and timer rules.
+
+## 0.7.9.2 (Mount Fay blue heart)
+
+- Reduced the summit heart, effects and contact box to 1.6 times the reference pixel scale.
+- The collection card displays 雪灵山 between the original ornaments. The confirmation controls are unchanged.
+
+## 0.7.9.1 (Local Theo practice)
+
+- Press F9 with Madeline equipped to summon or dismiss a practice crystal. Practice leaves the inventory and delivery timers alone. Active Courier's Rasher deliveries always take priority.
+
+## 0.7.9 (Local Theo edition)
+
+- Carry, throw, drop and catch the Courier's Rasher as a crystal while using the Madeline crest. The original delivery timer and damage rules remain active.
+- Added optional local sprites, shatter animation, sound effects and an independent volume setting. Builds without Theo media keep vanilla delivery behavior.
+
+## 0.7.8 (Local Blue Heart edition)
+
+- Find a blue crystal heart above the summit of Mount Fay while wearing Madeline. Touch it to bounce or dash through it to collect it. Rest at a bench to bring it back.
+- A normal touch refills dashes and stamina. A dash hit triggers a brief freeze, ten returning orbs and a slow fade into the heart screen. Press Jump or Enter to continue.
+
 ## 0.7.7 (Madeline)
 
 - Upward and diagonal upward dashes now aim the burst behind the player, on the ground and in the air.
